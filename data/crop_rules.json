@@ -1,0 +1,127 @@
+{
+  "crops": {
+    "rice": {
+      "name": "Rice (Paddy)",
+      "stages": [
+        { "id": "sowing", "label": "Sowing / Nursery", "startDay": 0, "endDay": 20 },
+        { "id": "vegetative", "label": "Vegetative / Tillering", "startDay": 21, "endDay": 60 },
+        { "id": "flowering", "label": "Flowering / Panicle", "startDay": 61, "endDay": 95 },
+        { "id": "maturity", "label": "Grain Fill / Maturity / Harvest", "startDay": 96, "endDay": 140 }
+      ],
+      "rules": [
+        {
+          "id": "rice_heavy_rain_sowing",
+          "stages": ["sowing"],
+          "when": { "rain_mm_min": 30 },
+          "advice": { "category": "Field Operations", "priority": "high", "action": "Delay sowing/transplanting", "message": "Heavy rain expected. Avoid sowing or transplanting to prevent seedling washout and waterlogging.", "reason": "Forecast rain >= 30 mm in a day" }
+        },
+        {
+          "id": "rice_dry_sowing",
+          "stages": ["sowing", "vegetative"],
+          "when": { "rain_mm_max_next3days": 2, "tmax_min": 35 },
+          "advice": { "category": "Irrigation", "priority": "high", "action": "Irrigate field", "message": "Dry spell with high temperature can stress young plants. Ensure standing moisture/irrigation.", "reason": "Very low rain next 3 days and max temp >= 35 C" }
+        },
+        {
+          "id": "rice_fungal_flowering",
+          "stages": ["flowering", "vegetative"],
+          "when": { "humidity_min": 85, "tmin_min": 20, "tmax_max": 32, "rain_mm_min": 2 },
+          "advice": { "category": "Pest & Disease", "priority": "medium", "action": "Monitor for blast/sheath blight", "message": "Warm, humid and wet conditions favor fungal diseases. Scout fields; avoid excess nitrogen; consult local expert before spraying.", "reason": "High humidity with moderate temperature and rain" }
+        },
+        {
+          "id": "rice_spray_wind",
+          "stages": ["vegetative", "flowering", "maturity"],
+          "when": { "wind_kmph_min": 15 },
+          "advice": { "category": "Spray Window", "priority": "medium", "action": "Avoid pesticide/fertilizer spraying", "message": "Windy conditions increase drift and reduce spray effectiveness. Pick a calm window.", "reason": "Wind speed >= 15 km/h" }
+        },
+        {
+          "id": "rice_spray_rain",
+          "stages": ["vegetative", "flowering", "maturity"],
+          "when": { "rain_mm_min": 5 },
+          "advice": { "category": "Spray Window", "priority": "medium", "action": "Avoid spraying today", "message": "Rain likely; spray may wash off. Schedule after rain when leaves are dry.", "reason": "Forecast rain >= 5 mm" }
+        },
+        {
+          "id": "rice_harvest_rain",
+          "stages": ["maturity"],
+          "when": { "rain_mm_min": 10 },
+          "advice": { "category": "Harvest", "priority": "high", "action": "Delay harvest / protect produce", "message": "Rain expected near harvest. Delay harvesting if possible and protect harvested grain from moisture.", "reason": "Rain >= 10 mm during maturity/harvest window" }
+        },
+        {
+          "id": "rice_heat",
+          "stages": ["flowering", "maturity"],
+          "when": { "tmax_min": 38 },
+          "advice": { "category": "Weather Stress", "priority": "high", "action": "Heat stress precaution", "message": "Very high temperature can affect flowering/grain filling. Maintain field moisture where possible and avoid field operations at midday.", "reason": "Max temperature >= 38 C" }
+        }
+      ]
+    },
+    "cotton": {
+      "name": "Cotton",
+      "stages": [
+        { "id": "sowing", "label": "Sowing / Establishment", "startDay": 0, "endDay": 20 },
+        { "id": "vegetative", "label": "Vegetative Growth", "startDay": 21, "endDay": 55 },
+        { "id": "flowering", "label": "Flowering / Boll Formation", "startDay": 56, "endDay": 110 },
+        { "id": "maturity", "label": "Boll Opening / Picking", "startDay": 111, "endDay": 170 }
+      ],
+      "rules": [
+        {
+          "id": "cotton_heavy_rain_sowing",
+          "stages": ["sowing"],
+          "when": { "rain_mm_min": 25 },
+          "advice": { "category": "Field Operations", "priority": "high", "action": "Delay sowing", "message": "Heavy rain can cause crusting and poor germination. Wait for workable soil moisture.", "reason": "Forecast rain >= 25 mm" }
+        },
+        {
+          "id": "cotton_dryspell",
+          "stages": ["vegetative", "flowering"],
+          "when": { "rain_mm_max_next3days": 2, "tmax_min": 36 },
+          "advice": { "category": "Irrigation", "priority": "high", "action": "Irrigate (critical moisture)", "message": "Dry and hot spell can reduce square/boll retention. Provide irrigation if available.", "reason": "Very low rain next 3 days and max temp >= 36 C" }
+        },
+        {
+          "id": "cotton_waterlogging",
+          "stages": ["vegetative", "flowering"],
+          "when": { "rain_mm_min": 40 },
+          "advice": { "category": "Drainage", "priority": "high", "action": "Ensure field drainage", "message": "Heavy rain may cause waterlogging, which cotton is sensitive to. Clear drainage channels.", "reason": "Forecast rain >= 40 mm" }
+        },
+        {
+          "id": "cotton_pest_humidity",
+          "stages": ["vegetative", "flowering"],
+          "when": { "humidity_min": 75, "tmin_min": 22, "tmax_max": 35 },
+          "advice": { "category": "Pest & Disease", "priority": "medium", "action": "Scout for sucking pests/aphids/whitefly", "message": "Favorable conditions for pest buildup. Monitor crop regularly and use threshold-based control.", "reason": "Warm and humid conditions" }
+        },
+        {
+          "id": "cotton_spray_wind",
+          "stages": ["vegetative", "flowering", "maturity"],
+          "when": { "wind_kmph_min": 15 },
+          "advice": { "category": "Spray Window", "priority": "medium", "action": "Avoid spraying", "message": "High wind causes drift and poor coverage. Spray in calm hours.", "reason": "Wind speed >= 15 km/h" }
+        },
+        {
+          "id": "cotton_spray_rain",
+          "stages": ["vegetative", "flowering", "maturity"],
+          "when": { "rain_mm_min": 5 },
+          "advice": { "category": "Spray Window", "priority": "medium", "action": "Postpone spray", "message": "Rain may wash off pesticide/nutrient spray. Wait for a dry window.", "reason": "Forecast rain >= 5 mm" }
+        },
+        {
+          "id": "cotton_picking_rain",
+          "stages": ["maturity"],
+          "when": { "rain_mm_min": 5 },
+          "advice": { "category": "Harvest", "priority": "high", "action": "Avoid cotton picking / protect kapas", "message": "Rain during boll opening/picking can stain kapas and reduce quality. Pick in dry weather and store safely.", "reason": "Rain >= 5 mm during picking stage" }
+        }
+      ]
+    }
+  },
+  "general_rules": [
+    {
+      "id": "gen_thunderstorm",
+      "when": { "warning_contains": "thunderstorm" },
+      "advice": { "category": "Weather Warning", "priority": "high", "action": "Take storm precautions", "message": "Thunderstorm/gusty winds possible. Secure inputs, avoid field work during storm, and keep livestock safe.", "reason": "IMD warning indicates thunderstorm" }
+    },
+    {
+      "id": "gen_heatwave",
+      "when": { "warning_contains": "heat" },
+      "advice": { "category": "Weather Warning", "priority": "high", "action": "Heatwave precaution", "message": "Heatwave conditions expected. Irrigate lightly if possible, mulch where feasible, and avoid midday operations.", "reason": "IMD warning indicates heatwave" }
+    },
+    {
+      "id": "gen_heavy_rain_warning",
+      "when": { "warning_contains": "heavy rain" },
+      "advice": { "category": "Weather Warning", "priority": "high", "action": "Prepare for heavy rain", "message": "Heavy rain warning. Clear drainage, postpone fertilizer/pesticide application, and protect harvested produce.", "reason": "IMD warning indicates heavy rain" }
+    }
+  ]
+}
