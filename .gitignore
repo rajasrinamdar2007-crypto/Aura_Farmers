@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+.eggs/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+
+# Project artifacts
+data/*.pdf
+output/batches
+
+# Environment variables (never commit secrets)
+.env
+secret.env
+
+# Third-party source checkout installed with --editable
+IndicTransToolkit/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
