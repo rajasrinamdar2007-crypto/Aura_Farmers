@@ -1,27 +1,36 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Animated, Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Animated, Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { schemes, tutorialSteps } from "@/constants/app-data";
 import { ActionButton, AnimatedEntrance, BrandMark, colors, CropMotif, Icon, IconButton, LanguageButton, Pill, ProgressBar, SchemeCard, SectionCard, SectionTitle, TopBar } from "@/components/farmer-ui";
+import { VoiceResultCard } from "@/components/voice-result-card";
 import { ScreenContainer } from "@/components/screen-container";
 import { useApp } from "@/lib/app-context";
+import { useVoiceQuery } from "@/lib/useVoiceQuery";
 
 export default function HomeScreen() {
   const { t, tutorialVisible, dismissTutorial } = useApp();
   const router = useRouter();
   const [tutorialStep, setTutorialStep] = useState(0);
-  const [showVoiceToast, setShowVoiceToast] = useState(false);
   const [pulse] = useState(() => new Animated.Value(1));
+  const voice = useVoiceQuery();
   const matchedSchemes = schemes.slice(0, 3);
 
-  const playPulse = () => {
+  const pulseOnce = () => {
     Animated.sequence([
       Animated.timing(pulse, { toValue: 1.06, duration: 180, useNativeDriver: true }),
       Animated.spring(pulse, { toValue: 1, useNativeDriver: true }),
     ]).start();
-    setShowVoiceToast(true);
-    setTimeout(() => setShowVoiceToast(false), 2200);
+  };
+
+  const handleMicPress = () => {
+    pulseOnce();
+    if (voice.status === "recording") {
+      void voice.stopRecording();
+      return;
+    }
+    void voice.startRecording();
   };
 
   return (
@@ -57,11 +66,47 @@ export default function HomeScreen() {
           <View style={styles.questionCard}>
             <View style={styles.questionIcon}><Icon name="graphic-eq" size={20} color={colors.leaf} /></View>
             <View style={styles.questionCopy}><Text style={styles.questionTitle}>{t("ask")}</Text><Text style={styles.questionHint}>{t("askHint")}</Text></View>
-            <Pressable onPress={playPulse} style={({ pressed }) => [styles.micButton, pressed && styles.micPressed]}><Icon name="mic-none" size={20} color={colors.paper} /></Pressable>
+            <Pressable
+              onPress={handleMicPress}
+              disabled={voice.status === "processing"}
+              style={({ pressed }) => [styles.micButton, voice.status === "recording" && styles.micRecording, pressed && styles.micPressed]}
+            >
+              <Icon name={voice.status === "recording" ? "stop" : "mic-none"} size={20} color={colors.paper} />
+            </Pressable>
           </View>
         </AnimatedEntrance>
 
-        {showVoiceToast ? <AnimatedEntrance><View style={styles.voiceToast}><Icon name="check-circle" size={17} color={colors.leaf} /><Text style={styles.voiceToastText}>{t("listen")} · Hindi, Marathi, English</Text></View></AnimatedEntrance> : null}
+        {voice.status === "recording" || voice.status === "processing" ? (
+          <AnimatedEntrance>
+            <View style={styles.voiceStatus}>
+              {voice.status === "processing" ? (
+                <ActivityIndicator size="small" color={colors.leaf} />
+              ) : (
+                <View style={styles.recordingDot} />
+              )}
+              <Text style={styles.voiceStatusText}>
+                {voice.status === "processing"
+                  ? t("processing")
+                  : `${t("recording")} · 0:${String(voice.recordingSeconds).padStart(2, "0")}`}
+              </Text>
+            </View>
+          </AnimatedEntrance>
+        ) : null}
+
+        {voice.error ? (
+          <AnimatedEntrance>
+            <View style={styles.voiceError}>
+              <Icon name="error-outline" size={17} color={colors.terracotta} />
+              <Text style={styles.voiceErrorText}>{voice.error}</Text>
+            </View>
+          </AnimatedEntrance>
+        ) : null}
+
+        {voice.result ? (
+          <AnimatedEntrance>
+            <VoiceResultCard result={voice.result} />
+          </AnimatedEntrance>
+        ) : null}
 
         <AnimatedEntrance delay={190}>
           <SectionCard style={styles.eligibilityCard}>
@@ -121,9 +166,13 @@ const styles = StyleSheet.create({
   questionTitle: { color: colors.ink, fontSize: 14, fontWeight: "800" },
   questionHint: { color: colors.muted, fontSize: 11, lineHeight: 15, marginTop: 3 },
   micButton: { width: 43, height: 43, borderRadius: 15, backgroundColor: colors.leaf, alignItems: "center", justifyContent: "center" },
+  micRecording: { backgroundColor: colors.terracotta },
   micPressed: { opacity: 0.72, transform: [{ scale: 0.95 }] },
-  voiceToast: { flexDirection: "row", alignItems: "center", gap: 7, alignSelf: "flex-start", paddingHorizontal: 12, paddingVertical: 8, backgroundColor: colors.mist, borderRadius: 12 },
-  voiceToastText: { color: colors.leaf, fontSize: 11, fontWeight: "800" },
+  voiceStatus: { flexDirection: "row", alignItems: "center", gap: 8, alignSelf: "flex-start", paddingHorizontal: 12, paddingVertical: 8, backgroundColor: colors.mist, borderRadius: 12 },
+  recordingDot: { width: 9, height: 9, borderRadius: 5, backgroundColor: colors.terracotta },
+  voiceStatusText: { color: colors.leaf, fontSize: 11, fontWeight: "800" },
+  voiceError: { flexDirection: "row", alignItems: "flex-start", gap: 7, backgroundColor: "#FCECE7", borderRadius: 12, padding: 10 },
+  voiceErrorText: { flex: 1, color: "#9A3C25", fontSize: 11, lineHeight: 16, fontWeight: "700" },
   eligibilityCard: { padding: 18 },
   eligibilityTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   eyebrow: { color: colors.terracotta, fontSize: 10, fontWeight: "900", letterSpacing: 1.1, textTransform: "uppercase" },

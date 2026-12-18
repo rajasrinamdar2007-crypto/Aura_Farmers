@@ -114,6 +114,16 @@ describe("Mobile API origin and cookie isolation", () => {
     expect(web.headers.get("vary")).toContain("Origin");
   });
 
+  it("allows the local 8081 Expo web origin during development", async () => {
+    vi.stubEnv("NODE_ENV", "development");
+    const base = await testServer();
+    for (const origin of ["http://localhost:8081", "http://127.0.0.1:8081"]) {
+      const response = await fetch(`${base}/read`, { headers: { Origin: origin } });
+      expect(response.status).toBe(200);
+      expect(response.headers.get("access-control-allow-origin")).toBe(origin);
+    }
+  });
+
   it("allows only the exact dynamic packager and Dashboard origins for a loopback API", async () => {
     vi.stubEnv("EXPO_PACKAGER_PROXY_URL", "http://localhost:48081");
     vi.stubEnv("EXPO_WEB_PREVIEW_URL", "http://127.0.0.1:48328");

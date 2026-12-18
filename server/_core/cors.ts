@@ -78,6 +78,13 @@ function configuredLocalExpoWebOrigins(): Set<string> {
   return origins;
 }
 
+function defaultDevelopmentWebOrigins(): Set<string> {
+  // Local `pnpm dev` runs Metro on 8081 and the API on 3000 without injected proxy
+  // URLs. Keep the allowance exact so a remote deployment is never widened.
+  if (process.env.NODE_ENV !== "development") return new Set();
+  return new Set(["http://localhost:8081", "http://127.0.0.1:8081"]);
+}
+
 export function createCorsMiddleware(
   allowedOrigins = trustedExpoWebOrigins(),
   localApiRequest = (hostname: string) => isLoopbackApiHost(hostname),
@@ -92,8 +99,11 @@ export function createCorsMiddleware(
       return;
     }
     const loopbackOrigin = originHasLoopbackHostname(origin);
-    const allowedLocalOrigin =
-      localApiRequest(req.hostname) && configuredLocalExpoWebOrigins().has(origin);
+    const localOrigins = new Set([
+      ...configuredLocalExpoWebOrigins(),
+      ...defaultDevelopmentWebOrigins(),
+    ]);
+    const allowedLocalOrigin = localApiRequest(req.hostname) && localOrigins.has(origin);
     const allowedConfiguredOrigin =
       !loopbackOrigin && allowedOrigins.has(origin);
     if (!allowedConfiguredOrigin && !allowedLocalOrigin) {
