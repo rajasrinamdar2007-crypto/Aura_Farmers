@@ -9,10 +9,10 @@
     ],
     "paths": {
       "@/*": [
-        "./*"
+        "./frontend/*"
       ],
       "@shared/*": [
-        "./shared/*"
+        "./backend/shared/*"
       ]
     }
   },

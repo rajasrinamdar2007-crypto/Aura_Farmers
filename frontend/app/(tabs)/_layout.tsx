@@ -23,6 +23,7 @@ export default function TabLayout() {
     }}>
       <Tabs.Screen name="index" options={{ title: t("home"), tabBarIcon: ({ color, size }) => <MaterialIcons name="home-filled" color={color as string} size={size} /> }} />
       <Tabs.Screen name="schemes" options={{ title: t("schemes"), tabBarIcon: ({ color, size }) => <MaterialIcons name="local-florist" color={color as string} size={size} /> }} />
+      <Tabs.Screen name="advisory" options={{ title: "Advisory", tabBarIcon: ({ color, size }) => <MaterialIcons name="eco" color={color as string} size={size} /> }} />
       <Tabs.Screen name="autofill" options={{ title: t("autofill"), tabBarIcon: ({ color, size }) => <MaterialIcons name="auto-awesome" color={color as string} size={size} /> }} />
       <Tabs.Screen name="vault" options={{ title: t("vault"), tabBarIcon: ({ color, size }) => <MaterialIcons name="folder-special" color={color as string} size={size} /> }} />
       <Tabs.Screen name="profile" options={{ title: t("profile"), tabBarIcon: ({ color, size }) => <MaterialIcons name="person" color={color as string} size={size} /> }} />
