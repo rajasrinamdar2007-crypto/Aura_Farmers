@@ -193,6 +193,16 @@ function normalizeText(s: string): string {
     .trim();
 }
 
+function candidateMatchesAlias(candidate: string, normAlias: string): boolean {
+  if (candidate === normAlias) return true;
+  // Require word boundary for short ASCII tokens like "age" so "village" never matches "age"
+  if (normAlias.length <= 4 && /^[a-z0-9]+$/.test(normAlias)) {
+    const tokens = candidate.split(" ");
+    return tokens.includes(normAlias);
+  }
+  return candidate.includes(normAlias);
+}
+
 function tokenJaccard(a: string, b: string): number {
   const ta = new Set(normalizeText(a).split(" ").filter((t) => t.length > 1));
   const tb = new Set(normalizeText(b).split(" ").filter((t) => t.length > 1));
@@ -248,7 +258,7 @@ export function mapFormFieldsToFarmerProfile(
       for (const [uniKey, aliases] of Object.entries(portal.fieldAliases)) {
         for (const alias of aliases) {
           const normAlias = normalizeText(alias);
-          if (searchCandidates.some((c) => c === normAlias || c.includes(normAlias))) {
+          if (searchCandidates.some((c) => candidateMatchesAlias(c, normAlias))) {
             matchedKey = uniKey;
             confidence = 0.96;
             mappingSource = "site_config";
@@ -263,7 +273,7 @@ export function mapFormFieldsToFarmerProfile(
       for (const [uniKey, aliases] of Object.entries(UNIVERSAL_LABEL_SYNONYMS)) {
         for (const alias of aliases) {
           const normAlias = normalizeText(alias);
-          if (searchCandidates.some((c) => c === normAlias || c.includes(normAlias))) {
+          if (searchCandidates.some((c) => candidateMatchesAlias(c, normAlias))) {
             matchedKey = uniKey;
             confidence = 0.9;
             mappingSource = "label_alias";

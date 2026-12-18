@@ -100,6 +100,10 @@ describe("Schemes DB, Farmers DB, Eligibility Engine, Ranking & Autofill", () =>
     expect(bundle.portal?.portalCode).toBe("PMKISAN");
     expect(bundle.mappedFields.length).toBeGreaterThan(8);
 
+    const villageField = bundle.mappedFields.find((f) => f.fieldKey === "village");
+    expect(villageField?.universalProfileField).toBe("address.village");
+    expect(villageField?.valueToFill).toBe("Malegaon Bk");
+
     const accountField = bundle.mappedFields.find((f) => f.universalProfileField === "financial.account_number");
     expect(accountField?.isSensitive).toBe(true);
     expect(accountField?.maskedPreview).toContain("****");
