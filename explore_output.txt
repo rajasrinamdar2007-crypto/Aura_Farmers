@@ -1,0 +1,232 @@
+=== SOURCE markers ===
+  Line 3: SOURCE: 12-Vegetable_20230913125651.pdf
+  Line 1918: SOURCE: 147.pdf
+  Line 2319: SOURCE: Recom-2025English.pdf
+
+=== Page count per source ===
+  SOURCE: 12-Vegetable_20230913125651.pdf: 27 pages (lines 3-1917)
+  SOURCE: 147.pdf: 10 pages (lines 1918-2318)
+  SOURCE: Recom-2025English.pdf: 15 pages (lines 2319-3744)
+
+=== Sample: First source, Page 1 (first 40 lines) ===
+Mahatma Phule Krishi Vidyapeeth, Rahuri  
+Information about Crop wise Improved / Hybrid Varieties Developed by University 
+ 
+Improved / Hybrid Varieties of Vegetable 
+ 
+Improved / Hybrid Varieties of Vegetable 
+ 
+Bitter gourd - Hirkani 
+ 
+Release year 
+1991 
+Name of Institute / 
+University 
+AICRP on Vegetable Crops, MPKV, Rahuri 
+Soil type 
+Sandy loam rich in organic matter 
+Climate 
+Moderate warm temperature 
+Sowing Time  / 
+Planting  period   
+Kharif : June-July first week 
+Summer : January-February 
+Seed Rate   
+(Per acre) 
+1 kg 
+Crop duration 
+180 days 
+Productivity 
+140 q/ha 
+Characters / 
+features 
+Fruits are dark green, 15-20 cm long, Prominent prickles on fruits, Fruits 
+are tapering both ends 
+ 
+ 
+ 
+Bitter gourd – Phule Green Gold 
+ 
+Release year 
+1996 
+
+=== Sample: Second source (147.pdf), Page 1 (first 40 lines) ===
+ 
+ 
+ 
+Bimonthly Advisory for Bearing Pomegranate Orchards 
+(December 2023 – January 2024) 
+Jyotsana Sharma; Somanth Pokhare; Manjunatha N.; Mallikarjun; Chandrakant 
+Awachare; Asis Maity; Mahadev Gogaon and Rajiv A. Marathe 
+I. Bahar: Mrig (i) May-Jun Crop regulation (ii) Late Mrig (July crop regulation) 
+Stage of Orchard: Fruit harvesting and allowing trees for rest 
+A. Horticultural Practices: Soon after harvest, main pruning should be done by removing 
+branches up to pencil thickness (up to 60 cm from top), removal of broken, criss-cross 
+or infected branches, removal of straight and fast growing water shoots from the centre 
+of the canopy for better light penetration and air circulation. 
+B. Nutrient Management: 
+1. After harvesting of the previous season fruits, apply 20 - 25 kg Farm Yard Manure 
+(FYM) OR 13 - 15 kg FYM + 2 kg Vermi-compost + 2 kg Neem-cake per plant OR 
+7.5 kg well decomposed poultry manures + 2 kg Neem-cake per plant. 
+2. Apply 205 g N (446 g Neem-coated urea per plant) 50 g P2O5 (315 g Single Super 
+Phosphate per plant) and 152 g K2O (254 g Murate of Potash OR 304 g Sulphate of 
+Potash per plant) followed by light irrigation for 2-3 months during rest period. 
+3. Light irrigation (15-20 litres/plant) in 1 or 2 days per week should be given depending 
+on climate and soil type. Irrigation or water quantity should be just sufficient to uptake 
+the nutrient applied in the soil without excess vegetative growth or new sprouts.  
+4. Application of bio formulations can be done 20 - 30 days after application of chemical 
+fertilizers. Apply any or combinations of following bio-formulation like Azospirillum 
+sp. OR Aspergillus niger OR Trichoderma viride @ 1 kg per acre and Penicillium 
+pinophilum @ 3 kg per acre (10 g/plant) after incubating separately with 200-500 kg 
+(or 1 ton) of well decomposed farmyard manure for 12 - 15 days under shade 
+maintaining 60 – 70% moisture content in the mixture and alternate day stirring. In 
+about 12-15 days, these beneficial bacteria/fungi grow in good number in the compost. 
+
+
+
+=== Sample: Third source (Recom-2025English.pdf), Page 1 (first 40 lines) ===
+1 
+ 
+                              
+ 
+ 
+Directorate of Research 
+Dr. Panjabrao Deshmukh Krishi Vidyapeeth, Akola 
+(Research recommendations approved during the Joint Agresco-2025) 
+__________________________________________________________________________________ 
+Research Recommendations 2024-25 
+1) Varieties released 
+S.N.
+Released 
+Variety 
+Salient features 
+Photograph of variety 
+1. 
+Sorghum 
+(Rabi): 
+PDKV 
+Shashvat 
+(AKASV 461 
+R) 
+ 
+ Grain yield: 31.8 q/ha. 
+ Fodder yield: 78.66 q/ha. 
+ Good 
+Roti 
+quality 
+and 
+Organoleptic quality. 
+ Moderately resistant to shoot 
+fly and stem borer. 
+ Moderately resistant to charcoal 
+rot, 
+rust 
+and 
+leaf 
+blight 
+diseases. 
+
+=== Catalog crops (42) ===
+  bajra: Bajra
+  banana: Banana
+  bitter_gourd: Bitter gourd
+  black_gram: Black gram
+  brinjal: Brinjal
+  cabbage: Cabbage
+  capsicum: Capsicum
+  cauliflower: Cauliflower
+  chickpea: Chickpea
+  chilli: Chilli
+  cotton: Cotton
+  cucumber: Cucumber
+  custard_apple: Custard apple
+  garlic: Garlic
+  gerbera: Gerbera
+  grape: Grape
+  green_gram: Green gram
+  groundnut: Groundnut
+  guava: Guava
+  jowar: Jowar
+  maize: Maize
+  mango: Mango
+  marigold: Marigold
+  mustard: Mustard
+  okra: Okra
+  onion: Onion
+  paddy: Paddy
+  papaya: Papaya
+  pigeon_pea: Pigeon pea
+  pomegranate: Pomegranate
+  potato: Potato
+  pumpkin: Pumpkin
+  rose: Rose
+  safflower: Safflower
+  sapota: Sapota
+  sesame: Sesame
+  soybean: Soybean
+  sponge_gourd: Sponge gourd
+  sugarcane: Sugarcane
+  sunflower: Sunflower
+  tomato: Tomato
+  wheat: Wheat
+
+=== Potential variety headings (Crop - Variety pattern) ===
+  Line 15: crop='bitter gourd' variety='Hirkani'
+  Line 44: crop='bitter gourd' variety='Phule Green Gold'
+  Line 80: crop='bitter gourd' variety='Phule Ujwala'
+  Line 155: crop='brinjal' variety='Manjari Gota'
+  Line 189: crop='brinjal' variety='Vaishali'
+  Line 232: crop='brinjal' variety='Pragati'
+  Line 386: crop='bottle gourd' variety='Samrat'
+  Line 415: crop='cucumber' variety='Himangi'
+  Line 466: crop='cucumber' variety='Phule Shubhangi'
+  Line 495: crop='cucumber' variety='Phule Prachi'
+  Line 530: crop='chilli' variety='Musalwadi Selection'
+  Line 562: crop='chilli' variety='Phule Jyoti'
+  Line 600: crop='chilli' variety='Agnirekha'
+  Line 631: crop='chilli' variety='Phule Suryamukhi'
+  Line 669: crop='chilli' variety='Phule Mukta'
+  Line 700: crop='chilli' variety='Phule Sai'
+  Line 747: crop='snake gourd' variety='Phule Vaibhav'
+  Line 776: crop='dolichos bean' variety='Phule Gauri'
+  Line 818: crop='dolichos bean' variety='Phule Ashwini'
+  Line 846: crop='dolichos bean' variety='Phule Suruchi'
+  Line 882: crop='sponge gourd' variety='Prajakta'
+  Line 956: crop='broccoli' variety='Ganesh Broccoli'
+  Line 970: crop='seed sowing' variety='25th  September to 25th  October'
+  Line 971: crop='transplanting' variety='25th  October to 25th  November'
+  Line 985: crop='cluster bean' variety='Phule Guar'
+  Line 1023: crop='okra' variety='Kirti'
+  Line 1054: crop='okra' variety='Phule Utkarsha'
+  Line 1090: crop='okra' variety='Phule Vimukta'
+  Line 1119: crop='lettuce' variety='Padma'
+  Line 1132: crop='seed sowing' variety='25th  September to 25th  October'
+  Line 1133: crop='transplanting' variety='25th  October to 25th  November'
+  Line 1157: crop='ridge gourd' variety='Phule Sucheta'
+  Line 1187: crop='pea' variety='Phule Priya'
+  Line 1221: crop='tomato' variety='Dhanshree'
+  Line 1250: crop='tomato' variety='Bhagyashree'
+  Line 1356: crop='tomato' variety='Phule Kesari'
+  Line 1387: crop='cherry tomato' variety='Phule Jayshree'
+  Line 1570: crop='onion' variety='Phule Suvarna'
+  Line 1604: crop='onion' variety='Phule Samarth'
+  Line 1648: crop='garlic' variety='Godavari'
+  Line 1675: crop='garlic' variety='Sweta'
+  Line 1723: crop='garlic' variety='Phule Baswant'
+  Line 1756: crop='garlic' variety='Phule Nilima'
+  Line 1795: crop='french bean' variety='Phule Surekha'
+  Line 1808: crop='kharif' variety='June to July'
+  Line 1825: crop='french bean' variety='Phule Suyash'
+  Line 1839: crop='rabi' variety='October to November'
+  Line 1861: crop='double bean' variety='Phule Suvarn'
+  Line 1887: crop='fenugreek' variety='Phule Kasturi'
+  Line 2389: crop='pdkv' variety='Varsha'
+  Line 2420: crop='kabuli' variety='5'
+  Line 2451: crop='pdkv' variety='Aadhar'
+  Line 2487: crop='akaw' variety='5100'
+  Line 2628: crop='bio' variety='Mass Based'
+  Line 3049: crop='for preparation of higher quality beetroot powder pre' variety='treatment steam blanching of 3 mm thick beetroot slices'
+  Line 3066: crop='dipping of hardwood cuttings of croton in iba' variety='400 ppm concentration solution for five minutes is'
+  Line 3621: crop='pdkv' variety='developed mocktail processing technology is recommended for preparation of mocktail from Nagpur'
+  Line 3648: crop='to these areas in agricultural technical schools for providing hands' variety='on technical training facilities to the'
+  Line 3689: crop='the productivity of nagpur mandarin under indo' variety='Israel High density plantation technology was increased by'

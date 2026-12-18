@@ -37,8 +37,7 @@ create table if not exists crops_catalog (
     crop_name_mr text,
     regions text[],
     varieties text[],
-    seed_treatment text[],
-    nutrient_schedule text[],
+    tips_advice jsonb,
     stage_operations text[],
     associated_pests text[],
     associated_diseases text[],
@@ -184,8 +183,7 @@ create or replace function upsert_crop_profile(
     p_crop_name_mr text,
     p_regions text[],
     p_varieties text[],
-    p_seed_treatment text[],
-    p_nutrient_schedule text[],
+    p_tips_advice jsonb,
     p_stage_operations text[],
     p_associated_pests text[],
     p_associated_diseases text[],
@@ -197,11 +195,11 @@ as $$
 begin
     insert into crops_catalog (
         crop_id, crop_name_en, crop_name_mr, regions, varieties,
-        seed_treatment, nutrient_schedule, stage_operations,
+        tips_advice, stage_operations,
         associated_pests, associated_diseases, source_refs
     ) values (
         p_crop_id, p_crop_name_en, p_crop_name_mr, p_regions, p_varieties,
-        p_seed_treatment, p_nutrient_schedule, p_stage_operations,
+        p_tips_advice, p_stage_operations,
         p_associated_pests, p_associated_diseases, p_source_refs
     )
     on conflict (crop_id) do update set
@@ -209,8 +207,7 @@ begin
         crop_name_mr = excluded.crop_name_mr,
         regions = excluded.regions,
         varieties = excluded.varieties,
-        seed_treatment = excluded.seed_treatment,
-        nutrient_schedule = excluded.nutrient_schedule,
+        tips_advice = excluded.tips_advice,
         stage_operations = excluded.stage_operations,
         associated_pests = excluded.associated_pests,
         associated_diseases = excluded.associated_diseases,

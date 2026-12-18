@@ -845,26 +845,6 @@ _NUMERIC_DOSE_RE = re.compile(
     re.IGNORECASE,
 )
 
-# ---------------------------------------------------------------------------
-# Helpers for seed treatment / nutrient schedule extraction
-# ---------------------------------------------------------------------------
-
-_SEED_TREATMENT_KEYWORDS: tuple[str, ...] = (
-    "seed treatment", "seed dressing", "treat the seed", "treatment of seed",
-    "g/kg seed", "ml/kg seed", "per kg of seed", "per kg seed",
-    "trichoderma viride", "carbendazim", "pseudomonas", "rhizobium",
-    "azotobacter", "psb", "phosphobacteria", "seed soaking", "soaking seed",
-    "seed treatment with", "seed dressing with", "seed coating",
-)
-
-_NUTRIENT_KEYWORDS: tuple[str, ...] = (
-    "npk", "fertilizer dose", "recommended dose", "urea", "dap", "mop",
-    "fym", "farmyard manure", "compost", "19:19:19", "basal dose",
-    "top dressing", "top-dressing", "kg/ha", "q/ha", "kg per hectare",
-    "quintal per hectare", "nitrogen", "phosphorus", "potassium",
-    "micronutrient", "zinc sulfate", "ferrous sulfate", "boron",
-)
-
 
 def _is_table_line(line: str) -> bool:
     stripped = line.strip()
@@ -905,6 +885,24 @@ def _is_garbled_ocr(line: str) -> bool:
 _NUMERIC_DOSE_RE = re.compile(
     r"(\d+(?:\.\d+)?)\s*(kg/ha|q/ha|ppm|%|ml/L|ml/liter|g/kg|g/ha|L/ha|ml/10\s*liters|ml per 10 liters|g per liter|g per kg|kg per hectare|traps per acre|traps/acre)",
     re.IGNORECASE,
+)
+
+
+# Keywords for seed translation / nutrient schedule extraction
+_SEED_TREATMENT_KEYWORDS: tuple[str, ...] = (
+    "seed treatment", "seed dressing", "treat the seed", "treatment of seed",
+    "g/kg seed", "ml/kg seed", "per kg of seed", "per kg seed",
+    "trichoderma viride", "carbendazim", "pseudomonas", "rhizobium",
+    "azotobacter", "psb", "phosphobacteria", "seed soaking", "soaking seed",
+    "seed treatment with", "seed dressing with", "seed coating",
+)
+
+_NUTRIENT_KEYWORDS: tuple[str, ...] = (
+    "npk", "fertilizer dose", "recommended dose", "urea", "dap", "mop",
+    "fym", "farmyard manure", "compost", "19:19:19", "basal dose",
+    "top dressing", "top-dressing", "kg/ha", "q/ha", "kg per hectare",
+    "quintal per hectare", "nitrogen", "phosphorus", "potassium",
+    "micronutrient", "zinc sulfate", "ferrous sulfate", "boron",
 )
 
 
@@ -1185,6 +1183,7 @@ def _extract_numeric_doses(text: str) -> list[dict[str, str]]:
 # Datastructures for catalogs
 # ---------------------------------------------------------------------------
 
+
 @dataclass
 class CropProfile:
     crop_id: str
@@ -1192,8 +1191,7 @@ class CropProfile:
     crop_name_mr: Optional[str] = None
     regions: list[str] = field(default_factory=list)
     varieties: list[str] = field(default_factory=list)
-    seed_treatment: list[str] = field(default_factory=list)
-    nutrient_schedule: list[str] = field(default_factory=list)
+    tips_advice: list[dict[str, str]] = field(default_factory=list)
     stage_operations: list[str] = field(default_factory=list)
     associated_pests: list[str] = field(default_factory=list)
     associated_diseases: list[str] = field(default_factory=list)
@@ -1206,8 +1204,7 @@ class CropProfile:
             "crop_name_mr": self.crop_name_mr,
             "regions": self.regions,
             "varieties": self.varieties,
-            "seed_treatment": self.seed_treatment,
-            "nutrient_schedule": self.nutrient_schedule,
+            "tips_advice": self.tips_advice,
             "stage_operations": self.stage_operations,
             "associated_pests": self.associated_pests,
             "associated_diseases": self.associated_diseases,
@@ -1372,17 +1369,21 @@ class KnowledgeBaseBuilder:
                 if kw.lower() in text_en.lower() and kw.title() not in profile.varieties:
                     profile.varieties.append(kw.title())
 
-            # Seed treatment — extract specific seed treatment sentences.
+            # Extract seed treatment sentences.
             seed_treatments = _extract_seed_treatment_segments(text_en, crop_id)
             for st in seed_treatments:
-                if st not in profile.seed_treatment:
-                    profile.seed_treatment.append(st)
+                _add_unique(profile["tips_advice"], {
+                    "category": "seed_treatment",
+                    "text": st,
+                })
 
-            # Nutrient schedule — extract specific nutrient/fertilizer sentences.
+            # Extract nutrient schedule sentences.
             nutrient_schedules = _extract_nutrient_schedule_segments(text_en, crop_id)
             for ns in nutrient_schedules:
-                if ns not in profile.nutrient_schedule:
-                    profile.nutrient_schedule.append(ns)
+                _add_unique(profile["nutrient_schedule"], {
+                    "category": "nutrient_management",
+                    "text": ns,
+                })
 
             for pid in pest_ids:
                 if pid not in profile.associated_pests:
@@ -1615,8 +1616,7 @@ create table if not exists crops_catalog (
     crop_name_mr text,
     regions text[],
     varieties text[],
-    seed_treatment text[],
-    nutrient_schedule text[],
+    tips_advice jsonb,
     stage_operations text[],
     associated_pests text[],
     associated_diseases text[],
@@ -1762,8 +1762,7 @@ create or replace function upsert_crop_profile(
     p_crop_name_mr text,
     p_regions text[],
     p_varieties text[],
-    p_seed_treatment text[],
-    p_nutrient_schedule text[],
+    p_tips_advice jsonb,
     p_stage_operations text[],
     p_associated_pests text[],
     p_associated_diseases text[],
@@ -1775,11 +1774,11 @@ as $$
 begin
     insert into crops_catalog (
         crop_id, crop_name_en, crop_name_mr, regions, varieties,
-        seed_treatment, nutrient_schedule, stage_operations,
+        tips_advice, stage_operations,
         associated_pests, associated_diseases, source_refs
     ) values (
         p_crop_id, p_crop_name_en, p_crop_name_mr, p_regions, p_varieties,
-        p_seed_treatment, p_nutrient_schedule, p_stage_operations,
+        p_tips_advice, p_stage_operations,
         p_associated_pests, p_associated_diseases, p_source_refs
     )
     on conflict (crop_id) do update set
@@ -1787,8 +1786,7 @@ begin
         crop_name_mr = excluded.crop_name_mr,
         regions = excluded.regions,
         varieties = excluded.varieties,
-        seed_treatment = excluded.seed_treatment,
-        nutrient_schedule = excluded.nutrient_schedule,
+        tips_advice = excluded.tips_advice,
         stage_operations = excluded.stage_operations,
         associated_pests = excluded.associated_pests,
         associated_diseases = excluded.associated_diseases,
@@ -1833,248 +1831,8 @@ begin
 end;
 $$;
 
--- Optional: enable Row Level Security if desired.
+-- 9b. RLS policies (optional — enable Row Level Security if desired).
 -- alter table kb_chunks enable row level security;
 -- alter table crops_catalog enable row level security;
 -- alter table diseases_pests_catalog enable row level security;
 """
-
-    # -- Supabase push ------------------------------------------------------
-
-    def push_supabase(
-        self,
-        *,
-        supabase_url: str,
-        supabase_key: str,
-        embed_fn: Optional[Any] = None,
-    ) -> dict[str, int]:
-        """Push artifacts to Supabase using the official supabase Python client.
-
-        Requires ``supabase`` package. Embeddings are generated per-chunk via
-        ``embed_fn(text) -> list[float]`` if provided, otherwise embedding
-        column is left null.
-        """
-        try:
-            from supabase import create_client, Client  # type: ignore
-        except ImportError as exc:
-            raise ImportError(
-                "supabase-py is required for --push-supabase. "
-                "Install it with: pip install supabase"
-            ) from exc
-
-        client: Client = create_client(supabase_url, supabase_key)
-
-        stats = {"chunks": 0, "crops": 0, "issues": 0}
-
-        # Push chunks.
-        for rec in self.chunks:
-            embedding = None
-            if embed_fn is not None and rec.get("text_en"):
-                try:
-                    embedding = embed_fn(rec["text_en"])
-                except Exception as exc:  # noqa: BLE001
-                    LOGGER.warning("Embedding failed for %s: %s", rec["chunk_id"], exc)
-
-            try:
-                client.table("kb_chunks").upsert({
-                    "chunk_id": rec["chunk_id"],
-                    "partition": rec.get("partition", "crop_practices_static"),
-                    "source_title": rec.get("source_title", SOURCE_TITLE),
-                    "doc_type": rec.get("doc_type", DOC_TYPE),
-                    "region": rec.get("region", DEFAULT_REGION),
-                    "topic": rec.get("topic", "general"),
-                    "crops": rec.get("crops", []),
-                    "issues": rec.get("issues", []),
-                    "page_numbers": rec.get("page_numbers", []),
-                    "batch_id": rec.get("batch_id", ""),
-                    "text_en": rec.get("text_en", ""),
-                    "text_original": rec.get("text_original", ""),
-                    "embedding": embedding,
-                    "metadata": rec.get("metadata", {}),
-                    "source_refs": rec.get("source_refs", []),
-                }).execute()
-                stats["chunks"] += 1
-            except Exception as exc:  # noqa: BLE001
-                LOGGER.warning(
-                    "Supabase upsert failed for chunk %s: %s", rec["chunk_id"], exc
-                )
-
-        # Push crops catalog.
-        for cid, prof in self.crops.items():
-            try:
-                client.table("crops_catalog").upsert({
-                    "crop_id": prof.crop_id,
-                    "crop_name_en": prof.crop_name_en,
-                    "crop_name_mr": prof.crop_name_mr,
-                    "regions": prof.regions,
-                    "varieties": prof.varieties,
-                    "seed_treatment": prof.seed_treatment,
-                    "nutrient_schedule": prof.nutrient_schedule,
-                    "stage_operations": prof.stage_operations,
-                    "associated_pests": prof.associated_pests,
-                    "associated_diseases": prof.associated_diseases,
-                    "source_refs": prof.source_refs,
-                }).execute()
-                stats["crops"] += 1
-            except Exception as exc:  # noqa: BLE001
-                LOGGER.warning(
-                    "Supabase upsert failed for crop %s: %s", prof.crop_id, exc
-                )
-
-        # Push issues catalog.
-        for iid, prof in self.issues.items():
-            try:
-                client.table("diseases_pests_catalog").upsert({
-                    "issue_id": prof.issue_id,
-                    "name_en": prof.name_en,
-                    "type": prof.issue_type,
-                    "affected_crops": prof.affected_crops,
-                    "chemical_controls": prof.chemical_controls,
-                    "biological_and_mechanical_controls": prof.biological_and_mechanical_controls,
-                    "cultural_preventive_measures": prof.cultural_preventive_measures,
-                    "source_refs": prof.source_refs,
-                }).execute()
-                stats["issues"] += 1
-            except Exception as exc:  # noqa: BLE001
-                LOGGER.warning(
-                    "Supabase upsert failed for issue %s: %s", prof.issue_id, exc
-                )
-
-        LOGGER.info("Supabase upsert complete: %s", stats)
-        return stats
-
-
-# ---------------------------------------------------------------------------
-# CLI
-# ---------------------------------------------------------------------------
-
-def _build_arg_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(
-        prog="python -m ingest.build_kb",
-        description="Build MPKV Krishidarshani 2026 knowledge base artifacts from translated batches.",
-    )
-    parser.add_argument(
-        "--batches-dir", type=str, default=str(BATCHES_SUBDIR),
-        help="Directory containing translated *_chunks.jsonl files (default: output/batches_final).",
-    )
-    parser.add_argument(
-        "--skip-batches", type=str, nargs="*", default=list(DEFAULT_SKIP_BATCHES),
-        help="Batch IDs to skip (default: batch4 / p322_423 due to garbled OCR).",
-    )
-    parser.add_argument(
-        "--crop-only", action="store_true",
-        help="Exclude dairy/livestock records entirely (default: route to livestock_static partition).",
-    )
-    parser.add_argument(
-        "--push-supabase", action="store_true",
-        help="Also upsert artifacts to Supabase (requires SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY).",
-    )
-    parser.add_argument(
-        "--no-schema", action="store_true",
-        help="Do not write supabase/schema.sql (useful for local-only runs).",
-    )
-    parser.add_argument(
-        "--verbose", action="store_true", help="Enable debug logging.",
-    )
-    return parser
-
-
-def main(argv: Optional[list[str]] = None) -> int:
-    args = _build_arg_parser().parse_args(argv)
-    logging.basicConfig(
-        level=logging.DEBUG if args.verbose else logging.INFO,
-        format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
-    )
-
-    builder = KnowledgeBaseBuilder(
-        batches_dir=Path(args.batches_dir),
-        skip_batches=tuple(args.skip_batches),
-        crop_only=args.crop_only,
-    )
-
-    summary = builder.build()
-
-    # Write local artifacts.
-    builder.write_kb_ready()
-    builder.write_crops_catalog()
-    builder.write_diseases_pests_catalog()
-    if not args.no_schema:
-        builder.write_schema_sql()
-
-    # Optional Supabase push.
-    if args.push_supabase:
-        import os
-        from dotenv import load_dotenv
-        load_dotenv(".env", override=False)
-
-        supabase_url = os.getenv("SUPABASE_URL")
-        supabase_key = os.getenv("SUPABASE_SERVICE_ROLE_KEY")
-        if not supabase_url or not supabase_key:
-            LOGGER.error(
-                "SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY must be set for --push-supabase."
-            )
-            return 2
-
-        # Strip trailing /rest/v1 or /rest/v1/ to avoid double prefixing
-        # by the supabase-py client (it appends /rest/v1 automatically).
-        supabase_url = re.sub(r"/rest/v1/?$", "", supabase_url)
-
-        embed_fn = None
-        try:
-            from google import genai  # type: ignore
-            gemini_key = os.getenv("GEMINI_API_KEY")
-            if gemini_key:
-                # Test the key quickly with a tiny embedding call; if invalid,
-                # skip embeddings entirely rather than failing per-chunk.
-                _gemini_client = genai.Client(api_key=gemini_key)
-                embed_model = os.getenv("GEMINI_EMBED_MODEL", "text-embedding-004")
-
-                def _embed(text: str) -> list[float]:
-                    resp = _gemini_client.models.embed_content(
-                        model=embed_model,
-                        contents=text,
-                    )
-                    return resp.embeddings[0].values  # type: ignore[attr-defined]
-
-                embed_fn = _embed
-        except Exception as exc:  # noqa: BLE001
-            LOGGER.warning("Embeddings disabled (%s); embedding column will be null.", exc)
-
-        builder.push_supabase(
-            supabase_url=supabase_url,
-            supabase_key=supabase_key,
-            embed_fn=embed_fn,
-        )
-
-    # Print summary table.
-    print("\n" + "=" * 60)
-    print("Knowledge Base Build Summary")
-    print("=" * 60)
-    print(f"Total clean chunks in kb_ready.jsonl : {summary['total_records']}")
-    print(f"Dairy/livestock chunks excluded        : {summary['dairy_livestock_excluded']}")
-    print(f"Unique crops in crops_catalog.json     : {summary['unique_crops']}")
-    print(f"Unique pests/diseases in catalog.json  : {summary['unique_issues']}")
-    print(f"Skip batches                           : {', '.join(args.skip_batches) or 'none'}")
-    print(f"Crop-only mode                         : {args.crop_only}")
-    print("=" * 60 + "\n")
-
-    # Per-batch / per-topic breakdown.
-    batch_counts: Counter[str] = Counter()
-    topic_counts: Counter[str] = Counter()
-    for rec in builder.chunks:
-        batch_counts[rec.get("batch_id", "unknown")] += 1
-        topic_counts[rec.get("topic", "general")] += 1
-
-    print("Chunks by batch:")
-    for bid, cnt in sorted(batch_counts.items()):
-        print(f"  {bid}: {cnt}")
-    print("Chunks by topic:")
-    for topic, cnt in sorted(topic_counts.items()):
-        print(f"  {topic}: {cnt}")
-    print()
-
-    return 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())
