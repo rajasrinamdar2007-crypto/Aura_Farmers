@@ -16,7 +16,6 @@ output/batches
 
 # Environment variables (never commit secrets)
 .env
-secret.env
 
 # Third-party source checkout installed with --editable
 IndicTransToolkit/

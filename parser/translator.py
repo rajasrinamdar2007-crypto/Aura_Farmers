@@ -20,9 +20,8 @@ from dataclasses import dataclass
 
 from dotenv import load_dotenv
 
-# Shell-exported vars take precedence, then secret.env (real key), then .env
-# (placeholder). override=False keeps higher-precedence values intact.
-load_dotenv("secret.env", override=False)
+# Shell-exported vars take precedence, then .env. override=False keeps
+# higher-precedence values intact.
 load_dotenv(".env", override=False)
 
 LOGGER = logging.getLogger("parser.translator")
@@ -42,16 +41,16 @@ def _load_api_keys() -> list[str]:
     """Load all configured Gemini API keys in priority order.
 
     Reads ``GEMINI_API_KEY``, ``GEMINI_API_KEY2``, ``GEMINI_API_KEY3``, … until
-    no more keys are found.
+    no more keys are found. Skips missing keys so a higher-numbered key can
+    still be loaded if a lower-numbered one is absent.
     """
     keys: list[str] = []
     idx = 1
-    while True:
+    while idx <= 10:  # safety cap to avoid infinite loop
         env_name = "GEMINI_API_KEY" if idx == 1 else f"GEMINI_API_KEY{idx}"
         key = os.getenv(env_name)
-        if not key:
-            break
-        keys.append(key)
+        if key:
+            keys.append(key)
         idx += 1
     return keys
 

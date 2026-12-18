@@ -1,0 +1,4251 @@
+{
+  "bajra": {
+    "crop_id": "bajra",
+    "crop_name_en": "Bajra",
+    "crop_name_mr": null,
+    "regions": [
+      "Western Maharashtra"
+    ],
+    "varieties": [],
+    "seed_treatment": [],
+    "nutrient_schedule": [
+      "In Maharashtra, during the year 2024-2025, an area of 4.43 lakh hectares was under pearl millet cultivation, yielding 5.65 lakh metric tonnes of production, while the average productivity was 1274 kg per hectare."
+    ],
+    "stage_operations": [],
+    "associated_pests": [
+      "fruit_fly",
+      "fruit_borer",
+      "thrips",
+      "mites",
+      "fruit_and_shoot_borer",
+      "stem_borer",
+      "pod_borer",
+      "diamondback_moth",
+      "onion_maggot",
+      "leaf_miner",
+      "whiteflies",
+      "bollworms",
+      "red_spider_mite",
+      "spider_mite"
+    ],
+    "associated_diseases": [
+      "blight",
+      "wilt",
+      "collar_rot",
+      "root_rot",
+      "sterility_mosaic",
+      "blast",
+      "bacterial_leaf_blight",
+      "sheath_blight",
+      "downy_mildew",
+      "mosaic_virus",
+      "yellow_mosaic_virus",
+      "stem_rot",
+      "bud_necrosis"
+    ],
+    "source_refs": [
+      {
+        "batch": "p016_117",
+        "pages": [
+          22,
+          23,
+          24
+        ]
+      },
+      {
+        "batch": "p016_117",
+        "pages": [
+          53,
+          54,
+          55,
+          56,
+          57
+        ]
+      },
+      {
+        "batch": "p016_117",
+        "pages": [
+          57
+        ]
+      },
+      {
+        "batch": "p016_117",
+        "pages": [
+          82,
+          83,
+          84
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          261,
+          262
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          266,
+          267
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          282,
+          283
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          304,
+          305,
+          306,
+          307,
+          308
+        ]
+      },
+      {
+        "batch": "p424_525",
+        "pages": [
+          452,
+          453,
+          454,
+          455
+        ]
+      },
+      {
+        "batch": "p424_525",
+        "pages": [
+          475,
+          476
+        ]
+      }
+    ]
+  },
+  "banana": {
+    "crop_id": "banana",
+    "crop_name_en": "Banana",
+    "crop_name_mr": null,
+    "regions": [
+      "Western Maharashtra",
+      "Konkan"
+    ],
+    "varieties": [
+      "Konkan"
+    ],
+    "seed_treatment": [],
+    "nutrient_schedule": [],
+    "stage_operations": [],
+    "associated_pests": [],
+    "associated_diseases": [
+      "rust"
+    ],
+    "source_refs": [
+      {
+        "batch": "p016_117",
+        "pages": [
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53
+        ]
+      },
+      {
+        "batch": "p424_525",
+        "pages": [
+          475,
+          476
+        ]
+      },
+      {
+        "batch": "p424_525",
+        "pages": [
+          507,
+          508,
+          509
+        ]
+      }
+    ]
+  },
+  "bitter_gourd": {
+    "crop_id": "bitter_gourd",
+    "crop_name_en": "Bitter gourd",
+    "crop_name_mr": null,
+    "regions": [
+      "Western Maharashtra",
+      "Konkan"
+    ],
+    "varieties": [
+      "Konkan Tara",
+      "Konkan",
+      "Phule Hirkani",
+      "Phule Mukhatai",
+      "Dhbh-21075",
+      "Phule Green Gold",
+      "Phule Priyanka",
+      "Phule Utkarsha"
+    ],
+    "seed_treatment": [],
+    "nutrient_schedule": [
+      "Recommended Fertilizer Dose for Bitter Gourd (per hectare): 100:50:50 kg NPK.",
+      "Crop: Bitter gourd\nVariety: Phule Green Gold (Selection 2004)\nSpacing: 1.5 x 1.0 meters (pandal system)\nSeed rate: 2.0 to 2.5 kg per hectare."
+    ],
+    "stage_operations": [],
+    "associated_pests": [
+      "aphids",
+      "fruit_fly",
+      "thrips",
+      "fruit_borer",
+      "diamondback_moth",
+      "pod_borer",
+      "whiteflies",
+      "stem_borer",
+      "jassid",
+      "fruit_and_shoot_borer",
+      "red_pumpkin_beetle",
+      "bollworms"
+    ],
+    "associated_diseases": [
+      "root_rot",
+      "powdery_mildew",
+      "blight",
+      "collar_rot",
+      "wilt",
+      "leaf_spot",
+      "rust",
+      "downy_mildew"
+    ],
+    "source_refs": [
+      {
+        "batch": "p016_117",
+        "pages": [
+          58,
+          59,
+          60,
+          61
+        ]
+      },
+      {
+        "batch": "p016_117",
+        "pages": [
+          61,
+          62,
+          63
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          118,
+          119,
+          120
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          154,
+          155,
+          156,
+          157
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          157,
+          158,
+          159,
+          160
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          163,
+          164,
+          165
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          168,
+          169,
+          170
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          170,
+          171,
+          172
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          208,
+          209,
+          210,
+          211
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          299,
+          300,
+          301,
+          302
+        ]
+      },
+      {
+        "batch": "p424_525",
+        "pages": [
+          446,
+          447,
+          448
+        ]
+      }
+    ]
+  },
+  "black_gram": {
+    "crop_id": "black_gram",
+    "crop_name_en": "Black gram",
+    "crop_name_mr": null,
+    "regions": [
+      "Western Maharashtra",
+      "Konkan"
+    ],
+    "varieties": [
+      "Konkan",
+      "Phule Green Gold"
+    ],
+    "seed_treatment": [],
+    "nutrient_schedule": [],
+    "stage_operations": [],
+    "associated_pests": [
+      "stem_borer",
+      "mites",
+      "mealybugs",
+      "aphids",
+      "fruit_borer",
+      "thrips",
+      "whiteflies",
+      "bollworms",
+      "jassid"
+    ],
+    "associated_diseases": [
+      "wilt",
+      "stem_rot",
+      "collar_rot",
+      "blight",
+      "anthracnose",
+      "mosaic_virus",
+      "yellow_mosaic_virus",
+      "powdery_mildew",
+      "leaf_spot",
+      "root_rot"
+    ],
+    "source_refs": [
+      {
+        "batch": "p016_117",
+        "pages": [
+          28,
+          29,
+          30
+        ]
+      },
+      {
+        "batch": "p016_117",
+        "pages": [
+          82,
+          83,
+          84
+        ]
+      },
+      {
+        "batch": "p016_117",
+        "pages": [
+          99,
+          100,
+          101,
+          102
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          223,
+          224,
+          225,
+          226,
+          227
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          240,
+          241,
+          242,
+          243,
+          244,
+          245,
+          246
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          261,
+          262
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          282,
+          283
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          299,
+          300,
+          301,
+          302
+        ]
+      }
+    ]
+  },
+  "brinjal": {
+    "crop_id": "brinjal",
+    "crop_name_en": "Brinjal",
+    "crop_name_mr": null,
+    "regions": [
+      "Western Maharashtra",
+      "Konkan"
+    ],
+    "varieties": [
+      "Konkan"
+    ],
+    "seed_treatment": [
+      "For the integrated management of insect pests in brinjal, apply 4000 kg FYM, 2000 kg vermicompost, 25 kg N, 50 kg P2O5, 50 kg K2O per hectare, along with seed treatment and soil application of bio-fertilizers."
+    ],
+    "nutrient_schedule": [
+      "For the integrated management of insect pests in brinjal, apply 4000 kg FYM, 2000 kg vermicompost, 25 kg N, 50 kg P2O5, 50 kg K2O per hectare, along with seed treatment and soil application of bio-fertilizers."
+    ],
+    "stage_operations": [],
+    "associated_pests": [
+      "fruit_fly",
+      "fruit_borer",
+      "thrips",
+      "mites",
+      "fruit_and_shoot_borer",
+      "stem_borer",
+      "pod_borer",
+      "diamondback_moth",
+      "onion_maggot",
+      "aphids",
+      "whiteflies",
+      "jassid",
+      "red_spider_mite",
+      "spider_mite"
+    ],
+    "associated_diseases": [
+      "blight",
+      "wilt",
+      "collar_rot",
+      "root_rot",
+      "sterility_mosaic",
+      "powdery_mildew",
+      "anthracnose",
+      "leaf_spot",
+      "mosaic_virus"
+    ],
+    "source_refs": [
+      {
+        "batch": "p016_117",
+        "pages": [
+          22,
+          23,
+          24
+        ]
+      },
+      {
+        "batch": "p016_117",
+        "pages": [
+          61,
+          62,
+          63
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          126,
+          127,
+          128
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          168,
+          169,
+          170
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          227,
+          228
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          240,
+          241,
+          242,
+          243,
+          244,
+          245,
+          246
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          268,
+          269,
+          270
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          302,
+          303,
+          304
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          304,
+          305,
+          306,
+          307,
+          308
+        ]
+      },
+      {
+        "batch": "p424_525",
+        "pages": [
+          428,
+          429,
+          430
+        ]
+      },
+      {
+        "batch": "p424_525",
+        "pages": [
+          433,
+          434,
+          435,
+          436,
+          437
+        ]
+      }
+    ]
+  },
+  "cabbage": {
+    "crop_id": "cabbage",
+    "crop_name_en": "Cabbage",
+    "crop_name_mr": null,
+    "regions": [
+      "Western Maharashtra",
+      "Konkan"
+    ],
+    "varieties": [
+      "Konkan",
+      "Phule Green Gold",
+      "Phule Utkarsha"
+    ],
+    "seed_treatment": [],
+    "nutrient_schedule": [],
+    "stage_operations": [],
+    "associated_pests": [
+      "fruit_fly",
+      "fruit_borer",
+      "thrips",
+      "mites",
+      "fruit_and_shoot_borer",
+      "stem_borer",
+      "pod_borer",
+      "diamondback_moth",
+      "onion_maggot",
+      "aphids",
+      "whiteflies",
+      "jassid"
+    ],
+    "associated_diseases": [
+      "blight",
+      "wilt",
+      "collar_rot",
+      "root_rot",
+      "sterility_mosaic"
+    ],
+    "source_refs": [
+      {
+        "batch": "p016_117",
+        "pages": [
+          22,
+          23,
+          24
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          154,
+          155,
+          156,
+          157
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          168,
+          169,
+          170
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          198,
+          199,
+          200,
+          201
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          240,
+          241,
+          242,
+          243,
+          244,
+          245,
+          246
+        ]
+      }
+    ]
+  },
+  "capsicum": {
+    "crop_id": "capsicum",
+    "crop_name_en": "Capsicum",
+    "crop_name_mr": null,
+    "regions": [
+      "Western Maharashtra",
+      "Konkan"
+    ],
+    "varieties": [
+      "Phule Green Gold"
+    ],
+    "seed_treatment": [],
+    "nutrient_schedule": [
+      "General Information:\n- Scientific Name: Capsicum annuum\n- Family: Solanaceae\n- Origin: Tropical America\n- Seed Rate: 600 to 800 g per acre\n- Spacing: 60 x 45 cm, 45 x 30 cm\n- Manures and Fertilizers: 15 tonnes FYM, N:P:K 50:32:32 kg/ha."
+    ],
+    "stage_operations": [],
+    "associated_pests": [
+      "aphids",
+      "fruit_borer",
+      "thrips",
+      "whiteflies",
+      "mites",
+      "jassid",
+      "red_spider_mite",
+      "spider_mite"
+    ],
+    "associated_diseases": [
+      "blight",
+      "leaf_spot",
+      "red_rot"
+    ],
+    "source_refs": [
+      {
+        "batch": "p016_117",
+        "pages": [
+          79,
+          80,
+          81
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          192,
+          193,
+          194
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          302,
+          303,
+          304
+        ]
+      }
+    ]
+  },
+  "cauliflower": {
+    "crop_id": "cauliflower",
+    "crop_name_en": "Cauliflower",
+    "crop_name_mr": null,
+    "regions": [
+      "Western Maharashtra",
+      "Konkan"
+    ],
+    "varieties": [
+      "Konkan",
+      "Phule Green Gold",
+      "Phule Utkarsha"
+    ],
+    "seed_treatment": [],
+    "nutrient_schedule": [],
+    "stage_operations": [],
+    "associated_pests": [
+      "fruit_fly",
+      "fruit_borer",
+      "thrips",
+      "mites",
+      "fruit_and_shoot_borer",
+      "stem_borer",
+      "pod_borer",
+      "diamondback_moth",
+      "onion_maggot",
+      "aphids",
+      "whiteflies",
+      "jassid"
+    ],
+    "associated_diseases": [
+      "blight",
+      "wilt",
+      "collar_rot",
+      "root_rot",
+      "sterility_mosaic"
+    ],
+    "source_refs": [
+      {
+        "batch": "p016_117",
+        "pages": [
+          22,
+          23,
+          24
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          154,
+          155,
+          156,
+          157
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          168,
+          169,
+          170
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          198,
+          199,
+          200,
+          201
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          240,
+          241,
+          242,
+          243,
+          244,
+          245,
+          246
+        ]
+      }
+    ]
+  },
+  "chickpea": {
+    "crop_id": "chickpea",
+    "crop_name_en": "Chickpea",
+    "crop_name_mr": null,
+    "regions": [
+      "Western Maharashtra",
+      "Konkan"
+    ],
+    "varieties": [
+      "Phule Green Gold",
+      "Konkan"
+    ],
+    "seed_treatment": [
+      "Seed Treatment - To protect the crop from seed-borne and seedling stage diseases, treat each kilogram of seed with 2.5 grams of Mancozeb or 4 grams of Trichoderma biological fungicide before sowing.",
+      "Afterward, coat 1 kilogram of seeds with 25 grams of Rhizobium and 25 grams of phosphate-solubilizing bacterial inoculant (powder or liquid form)."
+    ],
+    "nutrient_schedule": [
+      "A fertilizer dose of 50:50:50 grams NPK per pole in the first year, increasing it gradually up to 500:500:500 grams NPK per pole from the fourth year onwards, is recommended."
+    ],
+    "stage_operations": [],
+    "associated_pests": [
+      "fruit_fly",
+      "fruit_borer",
+      "thrips",
+      "mites",
+      "fruit_and_shoot_borer",
+      "stem_borer",
+      "pod_borer",
+      "diamondback_moth",
+      "onion_maggot",
+      "scale_insects",
+      "mealybugs",
+      "tea_mosquito_bug",
+      "aphids",
+      "jassid",
+      "whiteflies",
+      "bollworms"
+    ],
+    "associated_diseases": [
+      "blight",
+      "wilt",
+      "collar_rot",
+      "root_rot",
+      "sterility_mosaic",
+      "powdery_mildew",
+      "leaf_spot",
+      "anthracnose",
+      "stem_rot",
+      "downy_mildew",
+      "red_rot",
+      "mosaic_virus",
+      "yellow_mosaic_virus"
+    ],
+    "source_refs": [
+      {
+        "batch": "p016_117",
+        "pages": [
+          22,
+          23,
+          24
+        ]
+      },
+      {
+        "batch": "p016_117",
+        "pages": [
+          24,
+          25,
+          26,
+          27
+        ]
+      },
+      {
+        "batch": "p016_117",
+        "pages": [
+          28,
+          29,
+          30
+        ]
+      },
+      {
+        "batch": "p016_117",
+        "pages": [
+          37,
+          38,
+          39,
+          40,
+          41
+        ]
+      },
+      {
+        "batch": "p016_117",
+        "pages": [
+          82,
+          83,
+          84
+        ]
+      },
+      {
+        "batch": "p016_117",
+        "pages": [
+          89,
+          90,
+          91,
+          92,
+          93,
+          94
+        ]
+      },
+      {
+        "batch": "p016_117",
+        "pages": [
+          99,
+          100,
+          101,
+          102
+        ]
+      },
+      {
+        "batch": "p016_117",
+        "pages": [
+          102,
+          103,
+          104,
+          105
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          175,
+          176,
+          177,
+          178,
+          179
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          192,
+          193,
+          194
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          240,
+          241,
+          242,
+          243,
+          244,
+          245,
+          246
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          252,
+          253,
+          254
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          254,
+          255,
+          256
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          256,
+          257,
+          258,
+          259,
+          260
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          261,
+          262
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          262,
+          263,
+          264,
+          265
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          282,
+          283
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          283,
+          284,
+          285
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          299,
+          300,
+          301,
+          302
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          308,
+          309
+        ]
+      },
+      {
+        "batch": "p424_525",
+        "pages": [
+          452,
+          453,
+          454,
+          455
+        ]
+      }
+    ]
+  },
+  "chilli": {
+    "crop_id": "chilli",
+    "crop_name_en": "Chilli",
+    "crop_name_mr": null,
+    "regions": [
+      "Western Maharashtra",
+      "Konkan"
+    ],
+    "varieties": [
+      "Konkan"
+    ],
+    "seed_treatment": [],
+    "nutrient_schedule": [],
+    "stage_operations": [],
+    "associated_pests": [
+      "fruit_fly",
+      "fruit_borer",
+      "thrips",
+      "mites",
+      "fruit_and_shoot_borer",
+      "stem_borer",
+      "pod_borer",
+      "diamondback_moth",
+      "onion_maggot",
+      "aphids",
+      "whiteflies",
+      "jassid",
+      "mealybugs"
+    ],
+    "associated_diseases": [
+      "blight",
+      "wilt",
+      "collar_rot",
+      "root_rot",
+      "sterility_mosaic",
+      "powdery_mildew",
+      "anthracnose",
+      "stem_rot"
+    ],
+    "source_refs": [
+      {
+        "batch": "p016_117",
+        "pages": [
+          22,
+          23,
+          24
+        ]
+      },
+      {
+        "batch": "p016_117",
+        "pages": [
+          61,
+          62,
+          63
+        ]
+      },
+      {
+        "batch": "p016_117",
+        "pages": [
+          79,
+          80,
+          81
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          168,
+          169,
+          170
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          223,
+          224,
+          225,
+          226,
+          227
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          240,
+          241,
+          242,
+          243,
+          244,
+          245,
+          246
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          268,
+          269,
+          270
+        ]
+      },
+      {
+        "batch": "p424_525",
+        "pages": [
+          452,
+          453,
+          454,
+          455
+        ]
+      },
+      {
+        "batch": "p424_525",
+        "pages": [
+          519,
+          520,
+          521,
+          522,
+          523,
+          524
+        ]
+      }
+    ]
+  },
+  "cotton": {
+    "crop_id": "cotton",
+    "crop_name_en": "Cotton",
+    "crop_name_mr": null,
+    "regions": [
+      "Western Maharashtra",
+      "Konkan"
+    ],
+    "varieties": [
+      "Phule Green Gold",
+      "Konkan"
+    ],
+    "seed_treatment": [
+      "Seed Treatment Method: To protect the cotton crop from fungal diseases, treat the seeds with Azotobacter and Phosphorus Solubilizing Bacteria (PSB) (liquid/powder) @ 25 ml/kg of seed before sowing."
+    ],
+    "nutrient_schedule": [
+      "Seed rate: 1.5 to 2 kg/ha for Bt cotton and 10 to 15 kg/ha for desi cotton.",
+      "Fertilizer management: Apply 100 kg nitrogen, 50 kg phosphorus, and 50 kg potassium per hectare for irrigated cotton.",
+      "Seed Treatment Method: To protect the cotton crop from fungal diseases, treat the seeds with Azotobacter and Phosphorus Solubilizing Bacteria (PSB) (liquid/powder) @ 25 ml/kg of seed before sowing."
+    ],
+    "stage_operations": [],
+    "associated_pests": [
+      "scale_insects",
+      "aphids",
+      "bollworms",
+      "pod_borer",
+      "plume_moth",
+      "mites",
+      "mealybugs",
+      "whiteflies",
+      "jassid",
+      "webber",
+      "leaf_webber",
+      "stem_borer",
+      "leaf_miner",
+      "fruit_borer",
+      "thrips",
+      "red_spider_mite",
+      "spider_mite"
+    ],
+    "associated_diseases": [
+      "blight",
+      "sterility_mosaic",
+      "powdery_mildew",
+      "wilt",
+      "stem_rot",
+      "collar_rot",
+      "alternaria_blight",
+      "rust",
+      "leaf_spot",
+      "root_rot",
+      "anthracnose"
+    ],
+    "source_refs": [
+      {
+        "batch": "p016_117",
+        "pages": [
+          24,
+          25,
+          26,
+          27
+        ]
+      },
+      {
+        "batch": "p016_117",
+        "pages": [
+          28,
+          29,
+          30
+        ]
+      },
+      {
+        "batch": "p016_117",
+        "pages": [
+          34,
+          35,
+          36,
+          37
+        ]
+      },
+      {
+        "batch": "p016_117",
+        "pages": [
+          84,
+          85,
+          86
+        ]
+      },
+      {
+        "batch": "p016_117",
+        "pages": [
+          99,
+          100,
+          101,
+          102
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          128,
+          129,
+          130
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          132,
+          133,
+          134,
+          135,
+          137,
+          138
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          215,
+          216,
+          217,
+          218,
+          219
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          223,
+          224,
+          225,
+          226,
+          227
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          282,
+          283
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          283,
+          284,
+          285
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          299,
+          300,
+          301,
+          302
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          304,
+          305,
+          306,
+          307,
+          308
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          318,
+          319,
+          320,
+          321
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          321
+        ]
+      },
+      {
+        "batch": "p424_525",
+        "pages": [
+          452,
+          453,
+          454,
+          455
+        ]
+      },
+      {
+        "batch": "p424_525",
+        "pages": [
+          475,
+          476
+        ]
+      },
+      {
+        "batch": "p424_525",
+        "pages": [
+          505,
+          506
+        ]
+      },
+      {
+        "batch": "p424_525",
+        "pages": [
+          507,
+          508,
+          509
+        ]
+      }
+    ]
+  },
+  "cucumber": {
+    "crop_id": "cucumber",
+    "crop_name_en": "Cucumber",
+    "crop_name_mr": null,
+    "regions": [
+      "Western Maharashtra"
+    ],
+    "varieties": [],
+    "seed_treatment": [],
+    "nutrient_schedule": [],
+    "stage_operations": [],
+    "associated_pests": [
+      "aphids",
+      "fruit_borer",
+      "thrips",
+      "whiteflies",
+      "mites",
+      "stem_borer",
+      "jassid"
+    ],
+    "associated_diseases": [
+      "blight"
+    ],
+    "source_refs": [
+      {
+        "batch": "p016_117",
+        "pages": [
+          79,
+          80,
+          81
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          168,
+          169,
+          170
+        ]
+      }
+    ]
+  },
+  "custard_apple": {
+    "crop_id": "custard_apple",
+    "crop_name_en": "Custard apple",
+    "crop_name_mr": null,
+    "regions": [
+      "Western Maharashtra"
+    ],
+    "varieties": [],
+    "seed_treatment": [],
+    "nutrient_schedule": [],
+    "stage_operations": [],
+    "associated_pests": [
+      "aphids",
+      "fruit_and_shoot_borer",
+      "stem_borer",
+      "pod_borer",
+      "fruit_fly",
+      "mango_hopper",
+      "fruit_borer",
+      "whiteflies",
+      "jassid"
+    ],
+    "associated_diseases": [
+      "leaf_spot",
+      "rust",
+      "powdery_mildew",
+      "anthracnose",
+      "blight",
+      "wilt",
+      "mosaic_virus"
+    ],
+    "source_refs": [
+      {
+        "batch": "p118_219",
+        "pages": [
+          170,
+          171,
+          172
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          246,
+          247,
+          248,
+          249
+        ]
+      },
+      {
+        "batch": "p424_525",
+        "pages": [
+          433,
+          434,
+          435,
+          436,
+          437
+        ]
+      }
+    ]
+  },
+  "garlic": {
+    "crop_id": "garlic",
+    "crop_name_en": "Garlic",
+    "crop_name_mr": null,
+    "regions": [
+      "Western Maharashtra",
+      "Konkan"
+    ],
+    "varieties": [
+      "Konkan Tara",
+      "Konkan",
+      "Phule Hirkani",
+      "Phule Mukhatai",
+      "Dhbh-21075",
+      "Phule Green Gold",
+      "Phule Priyanka",
+      "Phule Utkarsha"
+    ],
+    "seed_treatment": [
+      "* For the management of collar rot disease in garlic, seed treatment with Trichoderma viride @ 2.5 g/kg of seeds should be done (2024).",
+      "* To increase yield and net returns in garlic, seed treatment with Azotobacter and PSB @ 25 g/kg of seeds followed by soil application of biofertilizers (Azotobacter + PSB) along with 50% recommended dose of fertilizers and 50% nitrogen through FYM is recommended (2024)."
+    ],
+    "nutrient_schedule": [
+      "* For drip irrigation in garlic, apply 80% of the recommended pan evaporation through drip system + 2.24 kg/ha foliar spray of water-soluble fertilizer (19:19:19) at 30 days interval up to 60 days after planting, which saves water and increases yield (2024).",
+      "* In garlic, soil application of 40% nitrogen and 25% phosphorus through organic manure increases the yield and net returns (2024).",
+      "* Under drip irrigation in garlic, apply 80% pan evaporation through drip system + 2 kg/ha foliar spray of water-soluble fertilizer (19:19:19) at 30 days interval up to 60 days after planting, followed by 80% pan evaporation through drip system + 2.24 kg/ha foliar spray of water-soluble fertilizer (0:0:50) at 30 days interval up to 60 days after planting (2024).",
+      "* To increase yield and net returns in garlic, seed treatment with Azotobacter and PSB @ 25 g/kg of seeds followed by soil application of biofertilizers (Azotobacter + PSB) along with 50% recommended dose of fertilizers and 50% nitrogen through FYM is recommended (2024).",
+      "For garlic crop, apply 50 kg nitrogen, 50 kg phosphorus and 30 kg potash per hectare through fertilizers at the time of planting."
+    ],
+    "stage_operations": [],
+    "associated_pests": [
+      "fruit_fly",
+      "fruit_borer",
+      "thrips",
+      "mites",
+      "fruit_and_shoot_borer",
+      "stem_borer",
+      "pod_borer",
+      "diamondback_moth",
+      "onion_maggot",
+      "whiteflies",
+      "aphids",
+      "jassid",
+      "leaf_miner"
+    ],
+    "associated_diseases": [
+      "blight",
+      "wilt",
+      "collar_rot",
+      "root_rot",
+      "sterility_mosaic",
+      "leaf_spot",
+      "red_rot"
+    ],
+    "source_refs": [
+      {
+        "batch": "p016_117",
+        "pages": [
+          22,
+          23,
+          24
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          118,
+          119,
+          120
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          120,
+          121,
+          122,
+          123
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          168,
+          169,
+          170
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          192,
+          193,
+          194
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          198,
+          199,
+          200,
+          201
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          229,
+          230,
+          231,
+          232,
+          233,
+          234
+        ]
+      },
+      {
+        "batch": "p424_525",
+        "pages": [
+          505,
+          506
+        ]
+      }
+    ]
+  },
+  "gerbera": {
+    "crop_id": "gerbera",
+    "crop_name_en": "Gerbera",
+    "crop_name_mr": null,
+    "regions": [
+      "Western Maharashtra"
+    ],
+    "varieties": [],
+    "seed_treatment": [],
+    "nutrient_schedule": [],
+    "stage_operations": [],
+    "associated_pests": [
+      "fruit_borer",
+      "thrips",
+      "whiteflies"
+    ],
+    "associated_diseases": [
+      "blight",
+      "root_rot"
+    ],
+    "source_refs": [
+      {
+        "batch": "p220_321",
+        "pages": [
+          234,
+          235,
+          236,
+          237,
+          238,
+          239,
+          240
+        ]
+      }
+    ]
+  },
+  "grape": {
+    "crop_id": "grape",
+    "crop_name_en": "Grape",
+    "crop_name_mr": null,
+    "regions": [
+      "Western Maharashtra",
+      "Konkan"
+    ],
+    "varieties": [
+      "Konkan"
+    ],
+    "seed_treatment": [],
+    "nutrient_schedule": [],
+    "stage_operations": [],
+    "associated_pests": [],
+    "associated_diseases": [
+      "rust"
+    ],
+    "source_refs": [
+      {
+        "batch": "p220_321",
+        "pages": [
+          318,
+          319,
+          320,
+          321
+        ]
+      },
+      {
+        "batch": "p424_525",
+        "pages": [
+          475,
+          476
+        ]
+      },
+      {
+        "batch": "p424_525",
+        "pages": [
+          507,
+          508,
+          509
+        ]
+      }
+    ]
+  },
+  "green_gram": {
+    "crop_id": "green_gram",
+    "crop_name_en": "Green gram",
+    "crop_name_mr": null,
+    "regions": [
+      "Western Maharashtra",
+      "Konkan"
+    ],
+    "varieties": [
+      "Konkan",
+      "Phule Green Gold"
+    ],
+    "seed_treatment": [],
+    "nutrient_schedule": [],
+    "stage_operations": [],
+    "associated_pests": [
+      "aphids",
+      "fruit_borer",
+      "thrips",
+      "mealybugs",
+      "stem_borer",
+      "whiteflies",
+      "bollworms",
+      "jassid"
+    ],
+    "associated_diseases": [
+      "blight",
+      "anthracnose",
+      "wilt",
+      "mosaic_virus",
+      "yellow_mosaic_virus",
+      "powdery_mildew",
+      "leaf_spot",
+      "root_rot"
+    ],
+    "source_refs": [
+      {
+        "batch": "p220_321",
+        "pages": [
+          223,
+          224,
+          225,
+          226,
+          227
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          240,
+          241,
+          242,
+          243,
+          244,
+          245,
+          246
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          261,
+          262
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          282,
+          283
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          299,
+          300,
+          301,
+          302
+        ]
+      }
+    ]
+  },
+  "groundnut": {
+    "crop_id": "groundnut",
+    "crop_name_en": "Groundnut",
+    "crop_name_mr": null,
+    "regions": [
+      "Western Maharashtra",
+      "Konkan"
+    ],
+    "varieties": [
+      "Phule Green Gold"
+    ],
+    "seed_treatment": [],
+    "nutrient_schedule": [],
+    "stage_operations": [],
+    "associated_pests": [
+      "stem_borer",
+      "fruit_fly",
+      "fruit_borer",
+      "thrips",
+      "mealybugs",
+      "aphids",
+      "bollworms",
+      "whiteflies",
+      "jassid",
+      "webber",
+      "leaf_webber",
+      "leaf_miner",
+      "pod_borer",
+      "mites"
+    ],
+    "associated_diseases": [
+      "wilt",
+      "powdery_mildew",
+      "leaf_spot",
+      "anthracnose",
+      "root_rot",
+      "red_rot",
+      "collar_rot",
+      "stem_rot",
+      "bud_necrosis"
+    ],
+    "source_refs": [
+      {
+        "batch": "p016_117",
+        "pages": [
+          28,
+          29,
+          30
+        ]
+      },
+      {
+        "batch": "p016_117",
+        "pages": [
+          82,
+          83,
+          84
+        ]
+      },
+      {
+        "batch": "p016_117",
+        "pages": [
+          87,
+          88,
+          89
+        ]
+      },
+      {
+        "batch": "p016_117",
+        "pages": [
+          89,
+          90,
+          91,
+          92,
+          93,
+          94
+        ]
+      },
+      {
+        "batch": "p016_117",
+        "pages": [
+          105,
+          106
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          132,
+          133,
+          134,
+          135,
+          137,
+          138
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          151,
+          152,
+          153
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          192,
+          193,
+          194
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          198,
+          199,
+          200,
+          201
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          254,
+          255,
+          256
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          266,
+          267
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          279,
+          280,
+          281,
+          282
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          282,
+          283
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          308,
+          309
+        ]
+      },
+      {
+        "batch": "p424_525",
+        "pages": [
+          452,
+          453,
+          454,
+          455
+        ]
+      }
+    ]
+  },
+  "guava": {
+    "crop_id": "guava",
+    "crop_name_en": "Guava",
+    "crop_name_mr": null,
+    "regions": [
+      "Konkan",
+      "Western Maharashtra"
+    ],
+    "varieties": [
+      "Konkan"
+    ],
+    "seed_treatment": [],
+    "nutrient_schedule": [],
+    "stage_operations": [],
+    "associated_pests": [
+      "fruit_fly",
+      "mango_hopper"
+    ],
+    "associated_diseases": [
+      "leaf_spot",
+      "powdery_mildew",
+      "anthracnose"
+    ],
+    "source_refs": [
+      {
+        "batch": "p118_219",
+        "pages": [
+          148,
+          149,
+          150,
+          151
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          246,
+          247,
+          248,
+          249
+        ]
+      }
+    ]
+  },
+  "jowar": {
+    "crop_id": "jowar",
+    "crop_name_en": "Jowar",
+    "crop_name_mr": null,
+    "regions": [
+      "Western Maharashtra"
+    ],
+    "varieties": [],
+    "seed_treatment": [
+      "For the management of shoot fly and stem borer in sorghum, seed treatment with Imidacloprid 70% WS @ 5 g/kg seed should be done."
+    ],
+    "nutrient_schedule": [],
+    "stage_operations": [],
+    "associated_pests": [
+      "fruit_fly",
+      "fruit_borer",
+      "thrips",
+      "mites",
+      "fruit_and_shoot_borer",
+      "stem_borer",
+      "pod_borer",
+      "diamondback_moth",
+      "onion_maggot",
+      "leaf_miner",
+      "aphids",
+      "mealybugs",
+      "whiteflies",
+      "red_spider_mite",
+      "spider_mite"
+    ],
+    "associated_diseases": [
+      "blight",
+      "wilt",
+      "collar_rot",
+      "root_rot",
+      "sterility_mosaic",
+      "leaf_spot",
+      "stem_rot",
+      "rust",
+      "anthracnose",
+      "mosaic_virus",
+      "yellow_mosaic_virus",
+      "bud_necrosis"
+    ],
+    "source_refs": [
+      {
+        "batch": "p016_117",
+        "pages": [
+          22,
+          23,
+          24
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          215,
+          216,
+          217,
+          218,
+          219
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          223,
+          224,
+          225,
+          226,
+          227
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          261,
+          262
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          262,
+          263,
+          264,
+          265
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          266,
+          267
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          304,
+          305,
+          306,
+          307,
+          308
+        ]
+      },
+      {
+        "batch": "p424_525",
+        "pages": [
+          475,
+          476
+        ]
+      }
+    ]
+  },
+  "maize": {
+    "crop_id": "maize",
+    "crop_name_en": "Maize",
+    "crop_name_mr": null,
+    "regions": [
+      "Western Maharashtra"
+    ],
+    "varieties": [],
+    "seed_treatment": [],
+    "nutrient_schedule": [],
+    "stage_operations": [],
+    "associated_pests": [
+      "fruit_fly",
+      "fruit_borer",
+      "thrips",
+      "mites",
+      "fruit_and_shoot_borer",
+      "stem_borer",
+      "pod_borer",
+      "diamondback_moth",
+      "onion_maggot",
+      "leaf_miner",
+      "red_spider_mite",
+      "spider_mite"
+    ],
+    "associated_diseases": [
+      "blight",
+      "wilt",
+      "collar_rot",
+      "root_rot",
+      "sterility_mosaic",
+      "alternaria_blight",
+      "rust",
+      "leaf_spot",
+      "stem_rot",
+      "bud_necrosis"
+    ],
+    "source_refs": [
+      {
+        "batch": "p016_117",
+        "pages": [
+          22,
+          23,
+          24
+        ]
+      },
+      {
+        "batch": "p016_117",
+        "pages": [
+          82,
+          83,
+          84
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          128,
+          129,
+          130
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          130,
+          131,
+          132
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          140,
+          141
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          215,
+          216,
+          217,
+          218,
+          219
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          266,
+          267
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          304,
+          305,
+          306,
+          307,
+          308
+        ]
+      },
+      {
+        "batch": "p424_525",
+        "pages": [
+          452,
+          453,
+          454,
+          455
+        ]
+      },
+      {
+        "batch": "p424_525",
+        "pages": [
+          475,
+          476
+        ]
+      }
+    ]
+  },
+  "mango": {
+    "crop_id": "mango",
+    "crop_name_en": "Mango",
+    "crop_name_mr": null,
+    "regions": [
+      "Konkan",
+      "Western Maharashtra"
+    ],
+    "varieties": [
+      "Konkan"
+    ],
+    "seed_treatment": [],
+    "nutrient_schedule": [],
+    "stage_operations": [],
+    "associated_pests": [
+      "aphids",
+      "fruit_borer",
+      "thrips",
+      "whiteflies",
+      "fruit_fly",
+      "mango_hopper"
+    ],
+    "associated_diseases": [
+      "powdery_mildew",
+      "anthracnose"
+    ],
+    "source_refs": [
+      {
+        "batch": "p220_321",
+        "pages": [
+          240,
+          241,
+          242,
+          243,
+          244,
+          245,
+          246
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          246,
+          247,
+          248,
+          249
+        ]
+      }
+    ]
+  },
+  "marigold": {
+    "crop_id": "marigold",
+    "crop_name_en": "Marigold",
+    "crop_name_mr": null,
+    "regions": [
+      "Western Maharashtra",
+      "Konkan"
+    ],
+    "varieties": [
+      "Konkan"
+    ],
+    "seed_treatment": [],
+    "nutrient_schedule": [],
+    "stage_operations": [],
+    "associated_pests": [
+      "fruit_fly",
+      "fruit_borer",
+      "thrips",
+      "fruit_and_shoot_borer",
+      "aphids",
+      "whiteflies",
+      "stem_borer",
+      "red_pumpkin_beetle"
+    ],
+    "associated_diseases": [
+      "blight",
+      "anthracnose",
+      "downy_mildew",
+      "wilt",
+      "collar_rot"
+    ],
+    "source_refs": [
+      {
+        "batch": "p118_219",
+        "pages": [
+          126,
+          127,
+          128
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          240,
+          241,
+          242,
+          243,
+          244,
+          245,
+          246
+        ]
+      },
+      {
+        "batch": "p424_525",
+        "pages": [
+          446,
+          447,
+          448
+        ]
+      }
+    ]
+  },
+  "mustard": {
+    "crop_id": "mustard",
+    "crop_name_en": "Mustard",
+    "crop_name_mr": null,
+    "regions": [
+      "Western Maharashtra"
+    ],
+    "varieties": [],
+    "seed_treatment": [],
+    "nutrient_schedule": [],
+    "stage_operations": [],
+    "associated_pests": [
+      "aphids",
+      "bollworms",
+      "whiteflies",
+      "jassid",
+      "webber",
+      "leaf_webber"
+    ],
+    "associated_diseases": [
+      "leaf_spot",
+      "blight",
+      "downy_mildew",
+      "root_rot",
+      "stem_rot"
+    ],
+    "source_refs": [
+      {
+        "batch": "p016_117",
+        "pages": [
+          102,
+          103,
+          104,
+          105
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          132,
+          133,
+          134,
+          135,
+          137,
+          138
+        ]
+      },
+      {
+        "batch": "p424_525",
+        "pages": [
+          424,
+          425,
+          426,
+          427,
+          428
+        ]
+      }
+    ]
+  },
+  "okra": {
+    "crop_id": "okra",
+    "crop_name_en": "Okra",
+    "crop_name_mr": null,
+    "regions": [
+      "Western Maharashtra"
+    ],
+    "varieties": [],
+    "seed_treatment": [],
+    "nutrient_schedule": [],
+    "stage_operations": [],
+    "associated_pests": [
+      "fruit_fly",
+      "fruit_borer",
+      "thrips",
+      "mites",
+      "fruit_and_shoot_borer",
+      "stem_borer",
+      "pod_borer",
+      "diamondback_moth",
+      "onion_maggot",
+      "aphids",
+      "whiteflies",
+      "jassid",
+      "mealybugs",
+      "bollworms"
+    ],
+    "associated_diseases": [
+      "blight",
+      "wilt",
+      "collar_rot",
+      "root_rot",
+      "sterility_mosaic",
+      "anthracnose"
+    ],
+    "source_refs": [
+      {
+        "batch": "p016_117",
+        "pages": [
+          22,
+          23,
+          24
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          168,
+          169,
+          170
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          223,
+          224,
+          225,
+          226,
+          227
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          279,
+          280,
+          281,
+          282
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          283,
+          284,
+          285
+        ]
+      }
+    ]
+  },
+  "onion": {
+    "crop_id": "onion",
+    "crop_name_en": "Onion",
+    "crop_name_mr": null,
+    "regions": [
+      "Western Maharashtra",
+      "Konkan"
+    ],
+    "varieties": [
+      "Konkan Tara",
+      "Konkan",
+      "Phule Hirkani",
+      "Phule Mukhatai",
+      "Dhbh-21075",
+      "Phule Green Gold",
+      "Phule Priyanka",
+      "Phule Utkarsha"
+    ],
+    "seed_treatment": [
+      "13) For the management of purple blotch and stemphylium blight diseases in onion crops, apply a tank mix of mancozeb 75% WP at 25 g, carbendazim 50% WP at 10 g, and spreader at 5 ml per 10 liters of water at 15-day intervals, alternating with sprays of boric acid and zinc sulfate at 30, 45, and 60 days after planting.",
+      "15) For the management of bulb rot and root-knot nematodes in onion crops, apply 20 kg of *Trichoderma viride* mixed with 250 kg of farmyard manure (incubated for 8 days in the shade) per hectare to the soil during land preparation.",
+      "• For growth regulation in onion, apply carbendazim 50% WP at 1 g per litre of water as a prophylactic measure against fungal diseases.",
+      "Onion (Rabi)\n: Phule Samarth, Phule Safed, N-2-4-1, Bhima Super, Bhima Shakti\n: Well-drained, fertile, medium black to deep black soils\n: Ridge and furrow, flat bed with drip irrigation\n: 4.5 X 3.0 feet (paired row)\n: 75 to 90 seedlings / square meter\n: Before planting, dip roots in Azospirillum and Phosphate Solubilizing Bacteria (PSB) @ 25-30 g/kg of seeds or apply through drip irrigation.",
+      "For onion crop, apply 50 fertilizers per hectare (urea 72,240 kg bag, single super phosphate 312 kg bag, potassium chloride 84 kg bag, zinc sulphate 25 kg bag, gypsum 100 kg bag, bentonite sulphur 60 kg bag), 4 cartloads of well-rotted farmyard manure, 4 kg Azospirillum and 4 kg phosphate solubilizing bacteria (PSB) cultures, and plant at a spacing of (15 + 7.5 cm) in paired row method for higher yield.",
+      "Management of Onion Thrips\nManagement:\nA) Seed treatment: Treat seeds with Trichoderma viride @ 4 g/kg seed before sowing.",
+      "Integrated Nutrient Management in Onion\nManagement:\nA) Apply well-decomposed FYM @ 20 to 25 t/ha along with Azospirillum and PSB @ 2.5 kg/ha each through soil application."
+    ],
+    "nutrient_schedule": [
+      "13) For the management of purple blotch and stemphylium blight diseases in onion crops, apply a tank mix of mancozeb 75% WP at 25 g, carbendazim 50% WP at 10 g, and spreader at 5 ml per 10 liters of water at 15-day intervals, alternating with sprays of boric acid and zinc sulfate at 30, 45, and 60 days after planting.",
+      "15) For the management of bulb rot and root-knot nematodes in onion crops, apply 20 kg of *Trichoderma viride* mixed with 250 kg of farmyard manure (incubated for 8 days in the shade) per hectare to the soil during land preparation.",
+      "18) For the management of onion maggot, apply phorate 10G at 25 kg/ha to the soil, followed by irrigation.",
+      "AGRICULTURAL ADVISORY\n19) For the management of stemphylium blight and purple blotch diseases in seed onion crops, apply a foliar spray of water-soluble fertilizer 0:0:50 at 10 g along with boron and micronutrients at 2 g per liter of water at 60 days after seed formation, repeat at 15-day intervals as needed.",
+      "In graded onions, 300 kg Nitrogen, 150 kg Phosphorus, and 150 kg Potash per hectare should be applied through chemical fertilizers.",
+      "For onion cultivation, apply 100 kg nitrogen (through 217 kg urea), 50 kg phosphorus (through 313 kg single super phosphate), and 50 kg potassium (through 83 kg muriate of potash) per hectare.",
+      "Integrated Weed Management\nFor effective weed management in onion crops, apply 2% potassium nitrate (200 g / 10 litres of water) 30 days after planting, along with weeding, or apply 3% liquid fertilizer (200 g / 10 litres of water).",
+      "For onion crop, apply 50 fertilizers per hectare (urea 72,240 kg bag, single super phosphate 312 kg bag, potassium chloride 84 kg bag, zinc sulphate 25 kg bag, gypsum 100 kg bag, bentonite sulphur 60 kg bag), 4 cartloads of well-rotted farmyard manure, 4 kg Azospirillum and 4 kg phosphate solubilizing bacteria (PSB) cultures, and plant at a spacing of (15 + 7.5 cm) in paired row method for higher yield.",
+      "A fertilizer dose of 48:24:24 kg NPK per hectare should be applied for Kharif onion, out of which half the nitrogen and full phosphorus and potash should be applied as basal dose at the time of transplanting, and the remaining half nitrogen should be applied 30 days after transplanting.",
+      "In the nursery management of onion, apply 50% nitrogen through water-soluble fertilizers (19:19:19 NPK + 12:61:00 NPK + 00:00:50 NPK) along with the irrigation water at 8 to 10 days intervals to produce healthy seedlings, which helps in reducing seedling mortality in the nursery and produces vigorous seedlings for transplanting.",
+      "Integrated Nutrient Management in Onion\nManagement:\nA) Apply well-decomposed FYM @ 20 to 25 t/ha along with Azospirillum and PSB @ 2.5 kg/ha each through soil application.",
+      "Crop: Kharif Onion\nSowing Time: Nursery sowing: End of May to June, Transplanting: July to August\nImproved Varieties: N-2-4-1, Basant Panchami, Phule Samarth, Bhima Super, Bhima Dark Red, Bhima Raj, Bhima Kiran, Bhima Shakti\nSeed Rate: 8 to 10 kg per hectare for nursery."
+    ],
+    "stage_operations": [],
+    "associated_pests": [
+      "fruit_fly",
+      "fruit_borer",
+      "thrips",
+      "mites",
+      "fruit_and_shoot_borer",
+      "stem_borer",
+      "pod_borer",
+      "diamondback_moth",
+      "onion_maggot",
+      "leaf_miner",
+      "aphids",
+      "whiteflies",
+      "bollworms",
+      "jassid",
+      "webber",
+      "leaf_webber",
+      "tea_mosquito_bug",
+      "scale_insects",
+      "red_pumpkin_beetle",
+      "mealybugs"
+    ],
+    "associated_diseases": [
+      "blight",
+      "wilt",
+      "collar_rot",
+      "root_rot",
+      "sterility_mosaic",
+      "blast",
+      "bacterial_leaf_blight",
+      "sheath_blight",
+      "leaf_spot",
+      "stem_rot",
+      "red_rot",
+      "mosaic_virus",
+      "powdery_mildew",
+      "downy_mildew",
+      "rust",
+      "anthracnose"
+    ],
+    "source_refs": [
+      {
+        "batch": "p016_117",
+        "pages": [
+          22,
+          23,
+          24
+        ]
+      },
+      {
+        "batch": "p016_117",
+        "pages": [
+          53,
+          54,
+          55,
+          56,
+          57
+        ]
+      },
+      {
+        "batch": "p016_117",
+        "pages": [
+          79,
+          80,
+          81
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          118,
+          119,
+          120
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          120,
+          121,
+          122,
+          123
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          132,
+          133,
+          134,
+          135,
+          137,
+          138
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          140,
+          141
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          148,
+          149,
+          150,
+          151
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          151,
+          152,
+          153
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          160,
+          161,
+          162,
+          163
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          168,
+          169,
+          170
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          175,
+          176,
+          177,
+          178,
+          179
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          192,
+          193,
+          194
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          198,
+          199,
+          200,
+          201
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          207,
+          208
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          208,
+          209,
+          210,
+          211
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          215,
+          216,
+          217,
+          218,
+          219
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          223,
+          224,
+          225,
+          226,
+          227
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          229,
+          230,
+          231,
+          232,
+          233,
+          234
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          254,
+          255,
+          256
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          268,
+          269,
+          270
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          270,
+          271,
+          272,
+          273
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          273,
+          274,
+          275,
+          276,
+          277
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          279,
+          280,
+          281,
+          282
+        ]
+      },
+      {
+        "batch": "p424_525",
+        "pages": [
+          437,
+          438,
+          439,
+          440
+        ]
+      },
+      {
+        "batch": "p424_525",
+        "pages": [
+          440,
+          441,
+          442,
+          443,
+          444
+        ]
+      },
+      {
+        "batch": "p424_525",
+        "pages": [
+          452,
+          453,
+          454,
+          455
+        ]
+      },
+      {
+        "batch": "p424_525",
+        "pages": [
+          464,
+          465
+        ]
+      },
+      {
+        "batch": "p424_525",
+        "pages": [
+          475,
+          476
+        ]
+      },
+      {
+        "batch": "p424_525",
+        "pages": [
+          505,
+          506
+        ]
+      },
+      {
+        "batch": "p424_525",
+        "pages": [
+          519,
+          520,
+          521,
+          522,
+          523,
+          524
+        ]
+      }
+    ]
+  },
+  "paddy": {
+    "crop_id": "paddy",
+    "crop_name_en": "Paddy",
+    "crop_name_mr": null,
+    "regions": [
+      "Western Maharashtra"
+    ],
+    "varieties": [],
+    "seed_treatment": [
+      "25) For the management of stem borer, leaf folder, and gall midge in paddy, seed treatment with 20% SG Chlorantraniliprole (0.3 g/kg seed) or nursery soil application with 0.3% G Fipronil (33 g per 10 sq."
+    ],
+    "nutrient_schedule": [
+      "Apply half dose of nitrogen (20 kg/ha) along with a recommendation of 50:25:25 NPK kg/ha for upland paddy (apply 20 kg nitrogen after the first weeding)."
+    ],
+    "stage_operations": [],
+    "associated_pests": [
+      "fruit_fly",
+      "fruit_borer",
+      "thrips",
+      "mites",
+      "fruit_and_shoot_borer",
+      "stem_borer",
+      "pod_borer",
+      "diamondback_moth",
+      "onion_maggot",
+      "leaf_miner",
+      "aphids",
+      "mealybugs"
+    ],
+    "associated_diseases": [
+      "blight",
+      "wilt",
+      "collar_rot",
+      "root_rot",
+      "sterility_mosaic",
+      "blast",
+      "bacterial_leaf_blight",
+      "sheath_blight"
+    ],
+    "source_refs": [
+      {
+        "batch": "p016_117",
+        "pages": [
+          22,
+          23,
+          24
+        ]
+      },
+      {
+        "batch": "p016_117",
+        "pages": [
+          53,
+          54,
+          55,
+          56,
+          57
+        ]
+      },
+      {
+        "batch": "p016_117",
+        "pages": [
+          114,
+          115,
+          116,
+          117
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          179,
+          180,
+          181
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          184,
+          185
+        ]
+      }
+    ]
+  },
+  "papaya": {
+    "crop_id": "papaya",
+    "crop_name_en": "Papaya",
+    "crop_name_mr": null,
+    "regions": [
+      "Western Maharashtra"
+    ],
+    "varieties": [],
+    "seed_treatment": [],
+    "nutrient_schedule": [],
+    "stage_operations": [],
+    "associated_pests": [
+      "aphids",
+      "fruit_and_shoot_borer",
+      "stem_borer",
+      "pod_borer"
+    ],
+    "associated_diseases": [
+      "leaf_spot",
+      "rust"
+    ],
+    "source_refs": [
+      {
+        "batch": "p118_219",
+        "pages": [
+          170,
+          171,
+          172
+        ]
+      }
+    ]
+  },
+  "pigeon_pea": {
+    "crop_id": "pigeon_pea",
+    "crop_name_en": "Pigeon pea",
+    "crop_name_mr": null,
+    "regions": [
+      "Western Maharashtra"
+    ],
+    "varieties": [],
+    "seed_treatment": [
+      "41) Apply a mixture of 64% Mancozeb + 8% Metalaxyl WP @ 25 g, 20% Carbendazim WP @ 20 g, and 0.4% Streptocycline (antibiotic) per 10 liters of water around the base of the ginger crop.",
+      "48) For managing storage rots in ginger rhizomes, dip the healthy harvested rhizomes in a solution of Mancozeb and Carbendazim before storing them in well-ventilated, dry storage structures.",
+      "Seed Treatment\nTreat the seeds with 25 g of Rhizobium culture and 25 g of phosphate-solubilizing bacteria (PSB) per 10 kg of seeds.",
+      "Seed Treatment: Before sowing, treat seeds with Azotobacter and PSB culture at 25 g each per kg of seed.",
+      "Seed Treatment : Treat seeds with Rhizobium, Azotobacter, Trichoderma, Pseudomonas, and PSB cultures.",
+      "Seed treatment with Rhizobium culture @ 25 g/kg seed and PSB @ 25 g/kg seed should be done."
+    ],
+    "nutrient_schedule": [
+      "AGRICULTURAL ADVISORY\n19) For the management of stemphylium blight and purple blotch diseases in seed onion crops, apply a foliar spray of water-soluble fertilizer 0:0:50 at 10 g along with boron and micronutrients at 2 g per liter of water at 60 days after seed formation, repeat at 15-day intervals as needed.",
+      "For rainfed pigeonpea, apply 20 kg nitrogen and 40 kg phosphorus per hectare.",
+      "Spacing and Pit Digging: Pits of size 60 x 60 x 60 cm are dug and filled with a mixture of topsoil, well-decomposed FYM (Farm Yard Manure), and 250 g single superphosphate per pit.",
+      "To protect the crop from moisture stress during prolonged dry spells of 20 to 25 days, spray 2% potassium nitrate (KNO3) or 2.5% urea solution.",
+      "After digging the pits, they should be filled with a mixture of topsoil, well-decomposed farmyard manure, single superphosphate (1 kg), and chlorpyriphos powder (50 g) to protect against termites."
+    ],
+    "stage_operations": [],
+    "associated_pests": [
+      "fruit_fly",
+      "fruit_borer",
+      "thrips",
+      "mites",
+      "fruit_and_shoot_borer",
+      "stem_borer",
+      "pod_borer",
+      "diamondback_moth",
+      "onion_maggot",
+      "scale_insects",
+      "plume_moth",
+      "leaf_miner",
+      "aphids",
+      "mealybugs",
+      "whiteflies",
+      "jassid"
+    ],
+    "associated_diseases": [
+      "blight",
+      "wilt",
+      "collar_rot",
+      "root_rot",
+      "sterility_mosaic",
+      "downy_mildew",
+      "leaf_spot",
+      "stem_rot",
+      "rust",
+      "anthracnose",
+      "bud_necrosis",
+      "powdery_mildew"
+    ],
+    "source_refs": [
+      {
+        "batch": "p016_117",
+        "pages": [
+          22,
+          23,
+          24
+        ]
+      },
+      {
+        "batch": "p016_117",
+        "pages": [
+          24,
+          25,
+          26,
+          27
+        ]
+      },
+      {
+        "batch": "p016_117",
+        "pages": [
+          28,
+          29,
+          30
+        ]
+      },
+      {
+        "batch": "p016_117",
+        "pages": [
+          57
+        ]
+      },
+      {
+        "batch": "p016_117",
+        "pages": [
+          82,
+          83,
+          84
+        ]
+      },
+      {
+        "batch": "p016_117",
+        "pages": [
+          84,
+          85,
+          86
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          215,
+          216,
+          217,
+          218,
+          219
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          223,
+          224,
+          225,
+          226,
+          227
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          266,
+          267
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          273,
+          274,
+          275,
+          276,
+          277
+        ]
+      },
+      {
+        "batch": "p424_525",
+        "pages": [
+          452,
+          453,
+          454,
+          455
+        ]
+      }
+    ]
+  },
+  "pomegranate": {
+    "crop_id": "pomegranate",
+    "crop_name_en": "Pomegranate",
+    "crop_name_mr": null,
+    "regions": [
+      "Western Maharashtra",
+      "Konkan"
+    ],
+    "varieties": [
+      "Konkan",
+      "Phule Green Gold",
+      "Phule Utkarsha"
+    ],
+    "seed_treatment": [],
+    "nutrient_schedule": [],
+    "stage_operations": [],
+    "associated_pests": [
+      "fruit_fly",
+      "fruit_borer",
+      "thrips",
+      "mites",
+      "fruit_and_shoot_borer",
+      "stem_borer",
+      "pod_borer",
+      "diamondback_moth",
+      "onion_maggot",
+      "aphids",
+      "tea_mosquito_bug",
+      "mealybugs",
+      "red_pumpkin_beetle",
+      "whiteflies",
+      "mango_hopper",
+      "jassid",
+      "bollworms"
+    ],
+    "associated_diseases": [
+      "blight",
+      "wilt",
+      "collar_rot",
+      "root_rot",
+      "sterility_mosaic",
+      "anthracnose",
+      "rust",
+      "leaf_spot",
+      "powdery_mildew",
+      "downy_mildew",
+      "mosaic_virus"
+    ],
+    "source_refs": [
+      {
+        "batch": "p016_117",
+        "pages": [
+          22,
+          23,
+          24
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          123,
+          124,
+          125,
+          126
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          126,
+          127,
+          128
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          130,
+          131,
+          132
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          154,
+          155,
+          156,
+          157
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          170,
+          171,
+          172
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          175,
+          176,
+          177,
+          178,
+          179
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          181,
+          182,
+          183
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          184,
+          185
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          208,
+          209,
+          210,
+          211
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          223,
+          224,
+          225,
+          226,
+          227
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          240,
+          241,
+          242,
+          243,
+          244,
+          245,
+          246
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          246,
+          247,
+          248,
+          249
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          273,
+          274,
+          275,
+          276,
+          277
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          283,
+          284,
+          285
+        ]
+      },
+      {
+        "batch": "p424_525",
+        "pages": [
+          433,
+          434,
+          435,
+          436,
+          437
+        ]
+      },
+      {
+        "batch": "p424_525",
+        "pages": [
+          440,
+          441,
+          442,
+          443,
+          444
+        ]
+      },
+      {
+        "batch": "p424_525",
+        "pages": [
+          444,
+          445,
+          446
+        ]
+      },
+      {
+        "batch": "p424_525",
+        "pages": [
+          446,
+          447,
+          448
+        ]
+      },
+      {
+        "batch": "p424_525",
+        "pages": [
+          505,
+          506
+        ]
+      },
+      {
+        "batch": "p424_525",
+        "pages": [
+          507,
+          508,
+          509
+        ]
+      }
+    ]
+  },
+  "potato": {
+    "crop_id": "potato",
+    "crop_name_en": "Potato",
+    "crop_name_mr": null,
+    "regions": [
+      "Western Maharashtra"
+    ],
+    "varieties": [],
+    "seed_treatment": [],
+    "nutrient_schedule": [],
+    "stage_operations": [],
+    "associated_pests": [],
+    "associated_diseases": [],
+    "source_refs": [
+      {
+        "batch": "p016_117",
+        "pages": [
+          108,
+          109,
+          110,
+          111
+        ]
+      },
+      {
+        "batch": "p424_525",
+        "pages": [
+          452,
+          453,
+          454,
+          455
+        ]
+      }
+    ]
+  },
+  "pumpkin": {
+    "crop_id": "pumpkin",
+    "crop_name_en": "Pumpkin",
+    "crop_name_mr": null,
+    "regions": [
+      "Konkan",
+      "Western Maharashtra"
+    ],
+    "varieties": [
+      "Phule Green Gold"
+    ],
+    "seed_treatment": [],
+    "nutrient_schedule": [],
+    "stage_operations": [],
+    "associated_pests": [
+      "aphids",
+      "fruit_fly",
+      "thrips",
+      "red_pumpkin_beetle",
+      "stem_borer"
+    ],
+    "associated_diseases": [
+      "powdery_mildew",
+      "downy_mildew",
+      "wilt",
+      "collar_rot"
+    ],
+    "source_refs": [
+      {
+        "batch": "p118_219",
+        "pages": [
+          208,
+          209,
+          210,
+          211
+        ]
+      },
+      {
+        "batch": "p424_525",
+        "pages": [
+          446,
+          447,
+          448
+        ]
+      }
+    ]
+  },
+  "rose": {
+    "crop_id": "rose",
+    "crop_name_en": "Rose",
+    "crop_name_mr": null,
+    "regions": [
+      "Western Maharashtra"
+    ],
+    "varieties": [],
+    "seed_treatment": [],
+    "nutrient_schedule": [],
+    "stage_operations": [],
+    "associated_pests": [
+      "fruit_borer",
+      "thrips",
+      "whiteflies",
+      "pod_borer"
+    ],
+    "associated_diseases": [
+      "blight",
+      "root_rot",
+      "wilt",
+      "collar_rot"
+    ],
+    "source_refs": [
+      {
+        "batch": "p220_321",
+        "pages": [
+          234,
+          235,
+          236,
+          237,
+          238,
+          239,
+          240
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          254,
+          255,
+          256
+        ]
+      }
+    ]
+  },
+  "safflower": {
+    "crop_id": "safflower",
+    "crop_name_en": "Safflower",
+    "crop_name_mr": null,
+    "regions": [
+      "Western Maharashtra"
+    ],
+    "varieties": [],
+    "seed_treatment": [],
+    "nutrient_schedule": [],
+    "stage_operations": [],
+    "associated_pests": [
+      "fruit_borer",
+      "aphids",
+      "stem_borer"
+    ],
+    "associated_diseases": [
+      "leaf_spot",
+      "blight",
+      "downy_mildew",
+      "collar_rot",
+      "root_rot"
+    ],
+    "source_refs": [
+      {
+        "batch": "p016_117",
+        "pages": [
+          102,
+          103,
+          104,
+          105
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          252,
+          253,
+          254
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          262,
+          263,
+          264,
+          265
+        ]
+      },
+      {
+        "batch": "p424_525",
+        "pages": [
+          452,
+          453,
+          454,
+          455
+        ]
+      },
+      {
+        "batch": "p424_525",
+        "pages": [
+          475,
+          476
+        ]
+      }
+    ]
+  },
+  "sapota": {
+    "crop_id": "sapota",
+    "crop_name_en": "Sapota",
+    "crop_name_mr": null,
+    "regions": [
+      "Western Maharashtra"
+    ],
+    "varieties": [],
+    "seed_treatment": [],
+    "nutrient_schedule": [],
+    "stage_operations": [],
+    "associated_pests": [
+      "fruit_fly",
+      "mango_hopper"
+    ],
+    "associated_diseases": [
+      "powdery_mildew",
+      "anthracnose"
+    ],
+    "source_refs": [
+      {
+        "batch": "p220_321",
+        "pages": [
+          246,
+          247,
+          248,
+          249
+        ]
+      }
+    ]
+  },
+  "sesame": {
+    "crop_id": "sesame",
+    "crop_name_en": "Sesame",
+    "crop_name_mr": null,
+    "regions": [
+      "Western Maharashtra"
+    ],
+    "varieties": [],
+    "seed_treatment": [],
+    "nutrient_schedule": [],
+    "stage_operations": [],
+    "associated_pests": [
+      "stem_borer"
+    ],
+    "associated_diseases": [
+      "wilt"
+    ],
+    "source_refs": [
+      {
+        "batch": "p016_117",
+        "pages": [
+          82,
+          83,
+          84
+        ]
+      }
+    ]
+  },
+  "soybean": {
+    "crop_id": "soybean",
+    "crop_name_en": "Soybean",
+    "crop_name_mr": null,
+    "regions": [
+      "Western Maharashtra",
+      "Konkan"
+    ],
+    "varieties": [
+      "Phule Green Gold"
+    ],
+    "seed_treatment": [
+      "For soybean, rhizobium is not required if the soil already contains adequate nitrogen-fixing bacteria, but seed treatment with PSB is necessary."
+    ],
+    "nutrient_schedule": [],
+    "stage_operations": [],
+    "associated_pests": [
+      "aphids",
+      "bollworms",
+      "stem_borer",
+      "mites",
+      "mealybugs",
+      "whiteflies",
+      "jassid",
+      "webber",
+      "leaf_webber",
+      "leaf_miner",
+      "thrips",
+      "fruit_fly",
+      "fruit_borer",
+      "semilooper"
+    ],
+    "associated_diseases": [
+      "powdery_mildew",
+      "wilt",
+      "stem_rot",
+      "collar_rot",
+      "leaf_spot",
+      "blight",
+      "downy_mildew",
+      "root_rot",
+      "red_rot",
+      "rust",
+      "bud_necrosis",
+      "anthracnose",
+      "mosaic_virus",
+      "yellow_mosaic_virus"
+    ],
+    "source_refs": [
+      {
+        "batch": "p016_117",
+        "pages": [
+          28,
+          29,
+          30
+        ]
+      },
+      {
+        "batch": "p016_117",
+        "pages": [
+          34,
+          35,
+          36,
+          37
+        ]
+      },
+      {
+        "batch": "p016_117",
+        "pages": [
+          82,
+          83,
+          84
+        ]
+      },
+      {
+        "batch": "p016_117",
+        "pages": [
+          99,
+          100,
+          101,
+          102
+        ]
+      },
+      {
+        "batch": "p016_117",
+        "pages": [
+          102,
+          103,
+          104,
+          105
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          132,
+          133,
+          134,
+          135,
+          137,
+          138
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          192,
+          193,
+          194
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          215,
+          216,
+          217,
+          218,
+          219
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          266,
+          267
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          308,
+          309
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          310,
+          311
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          316,
+          317,
+          318
+        ]
+      },
+      {
+        "batch": "p424_525",
+        "pages": [
+          452,
+          453,
+          454,
+          455
+        ]
+      }
+    ]
+  },
+  "sponge_gourd": {
+    "crop_id": "sponge_gourd",
+    "crop_name_en": "Sponge gourd",
+    "crop_name_mr": null,
+    "regions": [
+      "Konkan"
+    ],
+    "varieties": [
+      "Konkan Tara",
+      "Konkan",
+      "Phule Hirkani",
+      "Phule Mukhatai",
+      "Dhbh-21075",
+      "Phule Green Gold",
+      "Phule Priyanka",
+      "Phule Utkarsha"
+    ],
+    "seed_treatment": [],
+    "nutrient_schedule": [],
+    "stage_operations": [],
+    "associated_pests": [
+      "fruit_fly",
+      "thrips"
+    ],
+    "associated_diseases": [
+      "blight"
+    ],
+    "source_refs": [
+      {
+        "batch": "p118_219",
+        "pages": [
+          118,
+          119,
+          120
+        ]
+      }
+    ]
+  },
+  "sugarcane": {
+    "crop_id": "sugarcane",
+    "crop_name_en": "Sugarcane",
+    "crop_name_mr": null,
+    "regions": [
+      "Western Maharashtra",
+      "Konkan"
+    ],
+    "varieties": [
+      "Konkan",
+      "Phule Green Gold"
+    ],
+    "seed_treatment": [
+      "For the management of red rot disease in sugarcane, apply Carbendazim 50% WP 20 g per 20 litres of water for seed treatment."
+    ],
+    "nutrient_schedule": [
+      "For higher sett yield and economic benefits in sugarcane nursery, sugarcane planting through seedlings is recommended, along with applying 70% of the recommended fertilizer dose (420:161:81 kg Nitrogen:Phosphorus:Potash per hectare, respectively) and 25 tonnes of farmyard manure per hectare, applied in 31 installments at the rate of one per week as per the table below."
+    ],
+    "stage_operations": [],
+    "associated_pests": [
+      "scale_insects",
+      "aphids",
+      "webber",
+      "leaf_webber",
+      "jassid",
+      "fruit_fly",
+      "fruit_borer",
+      "thrips",
+      "mites",
+      "mealybugs"
+    ],
+    "associated_diseases": [
+      "blight",
+      "sterility_mosaic",
+      "blast",
+      "wilt",
+      "leaf_spot",
+      "red_rot",
+      "anthracnose"
+    ],
+    "source_refs": [
+      {
+        "batch": "p016_117",
+        "pages": [
+          24,
+          25,
+          26,
+          27
+        ]
+      },
+      {
+        "batch": "p016_117",
+        "pages": [
+          28,
+          29,
+          30
+        ]
+      },
+      {
+        "batch": "p016_117",
+        "pages": [
+          107,
+          108
+        ]
+      },
+      {
+        "batch": "p016_117",
+        "pages": [
+          108,
+          109,
+          110,
+          111
+        ]
+      },
+      {
+        "batch": "p016_117",
+        "pages": [
+          111,
+          112,
+          113
+        ]
+      },
+      {
+        "batch": "p016_117",
+        "pages": [
+          114,
+          115,
+          116,
+          117
+        ]
+      },
+      {
+        "batch": "p016_117",
+        "pages": [
+          117
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          185,
+          186,
+          187,
+          188,
+          189
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          192,
+          193,
+          194
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          308,
+          309
+        ]
+      },
+      {
+        "batch": "p424_525",
+        "pages": [
+          452,
+          453,
+          454,
+          455
+        ]
+      },
+      {
+        "batch": "p424_525",
+        "pages": [
+          491,
+          492,
+          493,
+          494
+        ]
+      }
+    ]
+  },
+  "sunflower": {
+    "crop_id": "sunflower",
+    "crop_name_en": "Sunflower",
+    "crop_name_mr": null,
+    "regions": [
+      "Western Maharashtra"
+    ],
+    "varieties": [],
+    "seed_treatment": [],
+    "nutrient_schedule": [],
+    "stage_operations": [],
+    "associated_pests": [
+      "stem_borer"
+    ],
+    "associated_diseases": [
+      "wilt"
+    ],
+    "source_refs": [
+      {
+        "batch": "p016_117",
+        "pages": [
+          82,
+          83,
+          84
+        ]
+      },
+      {
+        "batch": "p424_525",
+        "pages": [
+          452,
+          453,
+          454,
+          455
+        ]
+      }
+    ]
+  },
+  "tomato": {
+    "crop_id": "tomato",
+    "crop_name_en": "Tomato",
+    "crop_name_mr": null,
+    "regions": [
+      "Western Maharashtra",
+      "Konkan"
+    ],
+    "varieties": [
+      "Konkan"
+    ],
+    "seed_treatment": [
+      "Drench the roots of tomato seedlings with a mixture of *Trichoderma* and *Pseudomonas* (5 g each per litre of water) just before transplanting."
+    ],
+    "nutrient_schedule": [],
+    "stage_operations": [],
+    "associated_pests": [
+      "fruit_fly",
+      "fruit_borer",
+      "thrips",
+      "mites",
+      "fruit_and_shoot_borer",
+      "stem_borer",
+      "pod_borer",
+      "diamondback_moth",
+      "onion_maggot",
+      "aphids",
+      "whiteflies",
+      "jassid",
+      "leaf_miner",
+      "bollworms"
+    ],
+    "associated_diseases": [
+      "blight",
+      "wilt",
+      "collar_rot",
+      "root_rot",
+      "sterility_mosaic"
+    ],
+    "source_refs": [
+      {
+        "batch": "p016_117",
+        "pages": [
+          22,
+          23,
+          24
+        ]
+      },
+      {
+        "batch": "p016_117",
+        "pages": [
+          79,
+          80,
+          81
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          123,
+          124,
+          125,
+          126
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          168,
+          169,
+          170
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          229,
+          230,
+          231,
+          232,
+          233,
+          234
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          234,
+          235,
+          236,
+          237,
+          238,
+          239,
+          240
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          240,
+          241,
+          242,
+          243,
+          244,
+          245,
+          246
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          268,
+          269,
+          270
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          283,
+          284,
+          285
+        ]
+      }
+    ]
+  },
+  "wheat": {
+    "crop_id": "wheat",
+    "crop_name_en": "Wheat",
+    "crop_name_mr": null,
+    "regions": [
+      "Western Maharashtra",
+      "Konkan"
+    ],
+    "varieties": [
+      "Konkan"
+    ],
+    "seed_treatment": [],
+    "nutrient_schedule": [
+      "Fertilizer management: For irrigated wheat, apply a chemical fertilizer dose of 120:60:60 kg NPK per half hectare (or adjust based on soil test)."
+    ],
+    "stage_operations": [],
+    "associated_pests": [
+      "scale_insects",
+      "stem_borer",
+      "fruit_fly",
+      "fruit_borer",
+      "thrips",
+      "mealybugs",
+      "mites",
+      "red_spider_mite",
+      "spider_mite"
+    ],
+    "associated_diseases": [
+      "blight",
+      "sterility_mosaic",
+      "wilt",
+      "powdery_mildew",
+      "leaf_spot",
+      "anthracnose",
+      "downy_mildew",
+      "alternaria_blight",
+      "rust",
+      "root_rot",
+      "collar_rot"
+    ],
+    "source_refs": [
+      {
+        "batch": "p016_117",
+        "pages": [
+          24,
+          25,
+          26,
+          27
+        ]
+      },
+      {
+        "batch": "p016_117",
+        "pages": [
+          28,
+          29,
+          30
+        ]
+      },
+      {
+        "batch": "p016_117",
+        "pages": [
+          82,
+          83,
+          84
+        ]
+      },
+      {
+        "batch": "p016_117",
+        "pages": [
+          89,
+          90,
+          91,
+          92,
+          93,
+          94
+        ]
+      },
+      {
+        "batch": "p016_117",
+        "pages": [
+          102,
+          103,
+          104,
+          105
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          128,
+          129,
+          130
+        ]
+      },
+      {
+        "batch": "p118_219",
+        "pages": [
+          130,
+          131,
+          132
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          252,
+          253,
+          254
+        ]
+      },
+      {
+        "batch": "p220_321",
+        "pages": [
+          304,
+          305,
+          306,
+          307,
+          308
+        ]
+      },
+      {
+        "batch": "p424_525",
+        "pages": [
+          452,
+          453,
+          454,
+          455
+        ]
+      },
+      {
+        "batch": "p424_525",
+        "pages": [
+          475,
+          476
+        ]
+      },
+      {
+        "batch": "p424_525",
+        "pages": [
+          501,
+          502
+        ]
+      },
+      {
+        "batch": "p424_525",
+        "pages": [
+          507,
+          508,
+          509
+        ]
+      }
+    ]
+  }
+}
