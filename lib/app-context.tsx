@@ -2,6 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as SecureStore from "expo-secure-store";
 import { File } from "expo-file-system";
 import { createContext, useContext, useEffect, useMemo, useState, type PropsWithChildren } from "react";
+import { Platform } from "react-native";
 
 import { copy, farmerProfile as demoProfile, type FarmerDocument, type FarmerProfile, type Language } from "@/constants/app-data";
 
@@ -22,6 +23,30 @@ type AppContextValue = {
 
 const AppContext = createContext<AppContextValue | null>(null);
 
+async function readSensitiveProfile() {
+  if (Platform.OS === "web") {
+    return AsyncStorage.getItem("farmer-assistant-sensitive-profile");
+  }
+  try {
+    return await SecureStore.getItemAsync("farmer-assistant-sensitive-profile");
+  } catch {
+    return AsyncStorage.getItem("farmer-assistant-sensitive-profile");
+  }
+}
+
+async function saveSensitiveProfile(value: string) {
+  if (Platform.OS === "web") {
+    await AsyncStorage.setItem("farmer-assistant-sensitive-profile", value);
+    return;
+  }
+  try {
+    await SecureStore.setItemAsync("farmer-assistant-sensitive-profile", value);
+  } catch {
+    // Fallback so profile save still completes (e.g. web/unsupported secure storage).
+    await AsyncStorage.setItem("farmer-assistant-sensitive-profile", value);
+  }
+}
+
 export function AppProvider({ children }: PropsWithChildren) {
   const [language, setLanguageState] = useState<Language>("English");
   const [tutorialVisible, setTutorialVisible] = useState(true);
@@ -39,7 +64,7 @@ export function AppProvider({ children }: PropsWithChildren) {
         if (profileEntry[1]) {
           try {
             const storedProfile = JSON.parse(profileEntry[1]) as FarmerProfile;
-            const secureValues = await SecureStore.getItemAsync("farmer-assistant-sensitive-profile");
+            const secureValues = await readSensitiveProfile();
             setFarmerProfile({ ...demoProfile, ...storedProfile, ...(secureValues ? JSON.parse(secureValues) as Partial<FarmerProfile> : { mobileNumber: storedProfile.mobileNumber ?? "" }) });
           } catch {
             setFarmerProfile(demoProfile);
@@ -73,7 +98,7 @@ export function AppProvider({ children }: PropsWithChildren) {
       ["farmer-assistant-profile", JSON.stringify(nonSensitiveProfile)],
       ["farmer-assistant-test-login", "done"],
     ]);
-    await SecureStore.setItemAsync("farmer-assistant-sensitive-profile", JSON.stringify({ mobileNumber, aadhaarNumber, farmerId, bankAccountNumber, ifscCode }));
+    await saveSensitiveProfile(JSON.stringify({ mobileNumber, aadhaarNumber, farmerId, bankAccountNumber, ifscCode }));
     setFarmerProfile(profile);
     setHasTestLogin(true);
   };
