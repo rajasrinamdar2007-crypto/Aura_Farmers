@@ -1,71 +1,37 @@
 # Aura Farmers — Crop Advisory Prototype
 
-A small, runnable prototype for IMD-weather-based crop management advice. It demonstrates the architecture discussed: weather adapter (sample data), crop-stage calculation, rule-based advisory engine, explainable advice, and a simple web UI.
+A farm advisory app. The home screen shows a weather badge backed by live Open-Meteo data (free, no API key). The advisory engine from the earlier prototype is preserved in `data/crop_rules.json` for later wiring; the app UI itself is unchanged apart from replacing the hardcoded weather values.
 
-> This is **not** connected to live IMD data. It uses local sample IMD-like forecasts so the full flow can be tested without API credentials.
+> Weather source is **Open-Meteo**, not official IMD data/warnings.
+
+## Weather data flow
+
+```
+Home screen (app/(tabs)/index.tsx)
+  -> fetchLiveWeather()  (lib/weather.ts)
+      -> Open-Meteo /v1/forecast?current=temperature_2m,weather_code
+      -> { tempC, label, source }
+  -> weather badge (previously hardcoded 28° / warm)
+```
+
+Location defaults to Nashik, Maharashtra (`19.9975, 73.7898`), matching the demo farmer profile. Pass `lat`/`lon` to `fetchLiveWeather` to use another location. If the fetch fails, the badge shows `--° / live` and the rest of the UI continues unchanged.
 
 ## Run
 
 ```bash
-python server.py
+pnpm install
+pnpm dev
 ```
 
-Open: http://localhost:8000
+Web: http://localhost:8081 · API: http://localhost:3000
 
-Optional: set a custom port:
+## Files involved in the weather change
 
-```powershell
-$env:PORT = 8123
-python server.py
-```
+- `lib/weather.ts` — new Open-Meteo client + weather-code labels.
+- `app/(tabs)/index.tsx` — only the weather badge values are dynamic now; layout/styles unchanged.
+- `data/crop_rules.json` — crop-stage rules from the prototype (unchanged).
 
-## What is included
+## Notes
 
-- `server.py` — zero-dependency Python HTTP server + advisory API
-- `index.html`, `app.js`, `styles.css` — simple web UI
-- `data/crop_rules.json` — crop stages and weather-triggered rules (rice, cotton)
-- `data/imd_sample.json` — sample 7-day IMD-like forecast for two locations
-
-## API
-
-### `GET /api/meta`
-
-Returns available locations, crops, and data source note.
-
-### `GET /api/advisory?location=<key>&crop=<key>&sowing_date=YYYY-MM-DD`
-
-Returns:
-
-- `meta` — source, location, crop, derived current crop stage, disclaimer
-- `top_actions` — highest priority actions for the next 3 days
-- `forecast` — day-wise weather + crop-stage-specific advisories
-
-Example:
-
-```text
-http://localhost:8000/api/advisory?location=anantapur&crop=cotton&sowing_date=2026-05-01
-```
-
-## How the prototype works
-
-```text
-User inputs (location, crop, sowing date)
-        |
-Sample IMD forecast (7 days)
-        |
-Crop stage derived from sowing date
-        |
-Rule engine checks weather thresholds per crop stage
-        |
-Explainable advice: action + message + reason + priority + trigger values
-        |
-UI shows top actions and day-wise forecast/advice
-```
-
-## Production notes (not implemented here)
-
-- Replace `data/imd_sample.json` with a real IMD adapter (district/block/grid forecast + warnings), with caching and stale-data fallback.
-- Add more crops/varieties, local language templates, and agronomist-validated thresholds.
-- Add authentication, farm profiles, push notifications, and feedback capture.
-- Keep every advisory traceable to forecast timestamp and rule version.
-- Always show source and disclaimer; avoid overconfident prescriptions for critical decisions.
+- No frontend/layout changes beyond swapping the dummy `28° warm` badge for live values.
+- Open-Meteo is free and keyless; for official India warnings, swap the fetch URL/adapter to IMD (requires registration, API key + JWT, static server IP).

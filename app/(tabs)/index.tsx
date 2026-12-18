@@ -1,5 +1,7 @@
 import { useRouter } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+
+import { fetchLiveWeather } from "@/lib/weather";
 import { Animated, Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { schemes, tutorialSteps } from "@/constants/app-data";
@@ -13,7 +15,16 @@ export default function HomeScreen() {
   const [tutorialStep, setTutorialStep] = useState(0);
   const [showVoiceToast, setShowVoiceToast] = useState(false);
   const [pulse] = useState(() => new Animated.Value(1));
+  const [weather, setWeather] = useState<{ tempC: number; label: string } | null>(null);
   const matchedSchemes = schemes.slice(0, 3);
+
+  useEffect(() => {
+    let active = true;
+    fetchLiveWeather()
+      .then((w) => { if (active) setWeather({ tempC: w.tempC, label: w.label }); })
+      .catch(() => { /* keep UI unchanged if weather fetch fails */ });
+    return () => { active = false; };
+  }, []);
 
   const playPulse = () => {
     Animated.sequence([
@@ -47,8 +58,8 @@ export default function HomeScreen() {
             </View>
             <Animated.View style={[styles.sunBadge, { transform: [{ scale: pulse }] }]}>
               <Icon name="wb-sunny" size={27} color={colors.paper} />
-              <Text style={styles.sunTemp}>28°</Text>
-              <Text style={styles.sunLabel}>warm</Text>
+              <Text style={styles.sunTemp}>{weather ? `${weather.tempC}°` : "--°"}</Text>
+              <Text style={styles.sunLabel}>{weather?.label ?? "live"}</Text>
             </Animated.View>
           </View>
         </AnimatedEntrance>
