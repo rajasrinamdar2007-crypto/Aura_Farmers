@@ -1,0 +1,75 @@
+import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import { Tabs } from "expo-router";
+import { Platform, StyleSheet } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+import { HapticTab } from "@/components/haptic-tab";
+import { colors } from "@/components/farmer-ui";
+import { useApp } from "@/lib/app-context";
+
+export default function TabLayout() {
+  const { t } = useApp();
+  const insets = useSafeAreaInsets();
+  const bottomPadding = Platform.OS === "web" ? 12 : Math.max(insets.bottom, 8);
+
+  return (
+    <Tabs
+      screenOptions={{
+        headerShown: false,
+        tabBarActiveTintColor: colors.leaf,
+        tabBarInactiveTintColor: colors.muted,
+        tabBarButton: HapticTab,
+        tabBarLabelStyle: styles.tabLabel,
+        tabBarStyle: [styles.tabBar, { height: 66 + bottomPadding, paddingBottom: bottomPadding }],
+      }}
+    >
+      <Tabs.Screen
+        name="index"
+        options={{
+          title: t("home"),
+          tabBarIcon: ({ color, size }) => <MaterialIcons name="home-filled" color={color as string} size={size} />,
+        }}
+      />
+      <Tabs.Screen
+        name="schemes"
+        options={{
+          title: t("schemes"),
+          tabBarIcon: ({ color, size }) => <MaterialIcons name="local-florist" color={color as string} size={size} />,
+        }}
+      />
+      <Tabs.Screen
+        name="autofill"
+        options={{
+          title: t("autofill"),
+          tabBarIcon: ({ color, size }) => <MaterialIcons name="auto-awesome" color={color as string} size={size} />,
+        }}
+      />
+      <Tabs.Screen
+        name="vault"
+        options={{
+          title: t("vault"),
+          tabBarIcon: ({ color, size }) => <MaterialIcons name="folder-special" color={color as string} size={size} />,
+        }}
+      />
+      <Tabs.Screen
+        name="database"
+        options={{
+          title: "Database",
+          tabBarIcon: ({ color, size }) => <MaterialIcons name="storage" color={color as string} size={size} />,
+        }}
+      />
+      <Tabs.Screen
+        name="profile"
+        options={{
+          title: t("profile"),
+          tabBarIcon: ({ color, size }) => <MaterialIcons name="person" color={color as string} size={size} />,
+        }}
+      />
+    </Tabs>
+  );
+}
+
+const styles = StyleSheet.create({
+  tabBar: { backgroundColor: colors.paper, borderTopColor: colors.line, borderTopWidth: 1, paddingTop: 8 },
+  tabLabel: { fontSize: 10, fontWeight: "800" },
+});
