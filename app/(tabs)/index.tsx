@@ -10,21 +10,57 @@ import { ScreenContainer } from "@/components/screen-container";
 import { useApp } from "@/lib/app-context";
 
 export default function HomeScreen() {
-  const { t, tutorialVisible, dismissTutorial } = useApp();
+  const {
+    t,
+    tutorialVisible,
+    dismissTutorial,
+    farmerProfile,
+    profileLoaded,
+  } = useApp();
   const router = useRouter();
   const [tutorialStep, setTutorialStep] = useState(0);
   const [showVoiceToast, setShowVoiceToast] = useState(false);
   const [pulse] = useState(() => new Animated.Value(1));
-  const [weather, setWeather] = useState<{ tempC: number; label: string } | null>(null);
+  const [weatherResult, setWeatherResult] = useState<{
+    locationKey: string;
+    weather: { tempC: number; label: string } | null;
+    unavailable: boolean;
+  } | null>(null);
+  const locationKey = JSON.stringify([
+    farmerProfile.district,
+    farmerProfile.state,
+  ]);
   const matchedSchemes = schemes.slice(0, 3);
 
   useEffect(() => {
+    if (!profileLoaded) return;
+
     let active = true;
-    fetchLiveWeather()
-      .then((w) => { if (active) setWeather({ tempC: w.tempC, label: w.label }); })
-      .catch(() => { /* keep UI unchanged if weather fetch fails */ });
+    fetchLiveWeather({
+      district: farmerProfile.district,
+      state: farmerProfile.state,
+    })
+      .then((weather) => {
+        if (active) {
+          setWeatherResult({
+            locationKey,
+            weather: { tempC: weather.tempC, label: weather.label },
+            unavailable: false,
+          });
+        }
+      })
+      .catch((error: unknown) => {
+        if (!active) return;
+        console.error("Could not load weather for the farmer's location.", error);
+        setWeatherResult({ locationKey, weather: null, unavailable: true });
+      });
     return () => { active = false; };
-  }, []);
+  }, [farmerProfile.district, farmerProfile.state, locationKey, profileLoaded]);
+
+  const locationWeather =
+    weatherResult?.locationKey === locationKey ? weatherResult : null;
+  const weather = locationWeather?.weather ?? null;
+  const weatherUnavailable = locationWeather?.unavailable ?? false;
 
   const playPulse = () => {
     Animated.sequence([
@@ -41,7 +77,7 @@ export default function HomeScreen() {
         <AnimatedEntrance>
           <TopBar
             title={t("greeting")}
-            subtitle={t("location")}
+            subtitle={`${farmerProfile.district}, ${farmerProfile.state}`}
             right={<View style={styles.headerActions}><LanguageButton /><IconButton name="notifications-none" label="Notifications" /></View>}
           />
         </AnimatedEntrance>
@@ -56,11 +92,18 @@ export default function HomeScreen() {
               <Text style={styles.heroBody}>{t("advisoryBody")}</Text>
               <View style={styles.heroMeta}><Pill tone="yellow" icon="verified">{t("verified")}</Pill><Text style={styles.heroSource}>IMD · Soil & Water note</Text></View>
             </View>
-            <Animated.View style={[styles.sunBadge, { transform: [{ scale: pulse }] }]}>
-              <Icon name="wb-sunny" size={27} color={colors.paper} />
-              <Text style={styles.sunTemp}>{weather ? `${weather.tempC}°` : "--°"}</Text>
-              <Text style={styles.sunLabel}>{weather?.label ?? "live"}</Text>
-            </Animated.View>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t("cropAdvice")}
+              onPress={() => router.push("/advisory")}
+              style={styles.sunBadge}
+            >
+              <Animated.View style={{ transform: [{ scale: pulse }] }}>
+                <Text style={styles.sunTemp}>{weather ? `${weather.tempC}°` : "--°"}</Text>
+                {weatherUnavailable ? <Text style={styles.sunCondition}>unavailable</Text> : null}
+                {weather ? <Text style={styles.sunCondition}>{weather.label}</Text> : null}
+              </Animated.View>
+            </Pressable>
           </View>
         </AnimatedEntrance>
 
@@ -123,9 +166,9 @@ const styles = StyleSheet.create({
   heroBody: { color: "#D8EEE0", fontSize: 13, lineHeight: 19, marginTop: 10 },
   heroMeta: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 16 },
   heroSource: { color: "#B7D4C2", fontSize: 10, fontWeight: "700" },
-  sunBadge: { position: "absolute", right: 18, top: 20, width: 70, height: 80, borderRadius: 24, backgroundColor: "#D88D3B", alignItems: "center", justifyContent: "center", transform: [{ rotate: "4deg" }] },
-  sunTemp: { color: colors.paper, fontSize: 16, fontWeight: "900", marginTop: 2 },
-  sunLabel: { color: "#FFE9B3", fontSize: 10, fontWeight: "700" },
+  sunBadge: { position: "absolute", right: 18, top: 20, width: 70, height: 60, borderRadius: 20, backgroundColor: "#D88D3B", alignItems: "center", justifyContent: "center", transform: [{ rotate: "4deg" }] },
+  sunTemp: { color: colors.paper, fontSize: 20, fontWeight: "900" },
+  sunCondition: { color: "#FFE9B3", fontSize: 10, fontWeight: "700", textTransform: "capitalize" },
   questionCard: { flexDirection: "row", alignItems: "center", gap: 11, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, borderRadius: 20, padding: 12, shadowColor: colors.deepLeaf, shadowOpacity: 0.05, shadowRadius: 12, shadowOffset: { width: 0, height: 5 }, elevation: 2 },
   questionIcon: { width: 40, height: 40, backgroundColor: colors.mist, borderRadius: 14, alignItems: "center", justifyContent: "center" },
   questionCopy: { flex: 1 },

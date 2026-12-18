@@ -38,6 +38,11 @@ export function getApiBaseUrl(): string {
     return API_BASE_URL.replace(/\/$/, "");
   }
 
+  // Android emulators reach the host machine through this development-only alias.
+  if (ReactNative.Platform.OS === "android" && typeof __DEV__ !== "undefined" && __DEV__) {
+    return "http://10.0.2.2:3000";
+  }
+
   // On web, derive from current hostname by replacing port 8081 with 3000
   if (ReactNative.Platform.OS === "web" && typeof window !== "undefined" && window.location) {
     const { protocol, hostname } = window.location;

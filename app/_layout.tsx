@@ -24,6 +24,7 @@ function AppNavigation() {
   return <>
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="(tabs)" />
+      <Stack.Screen name="advisory" />
       <Stack.Screen name="login" />
       <Stack.Screen name="oauth/callback" />
     </Stack>

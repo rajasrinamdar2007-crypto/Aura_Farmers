@@ -1,8 +1,17 @@
 import { useState } from "react";
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+  Alert,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { useRouter } from "expo-router";
 import * as DocumentPicker from "expo-document-picker";
 import { Directory, File, Paths } from "expo-file-system";
+import * as FileSystemLegacy from "expo-file-system/legacy";
 
 import { ActionButton, AnimatedEntrance, colors, Icon, LanguageButton, SectionCard, SectionTitle, TopBar } from "@/components/farmer-ui";
 import { ScreenContainer } from "@/components/screen-container";
@@ -17,6 +26,12 @@ const documentTypes = [
   { label: "Other proof", icon: "assignment" as const },
 ];
 
+let nextDocumentId = 0;
+
+function createDocumentId(category: string) {
+  return `${Date.now()}-${nextDocumentId++}-${category}`;
+}
+
 export default function VaultScreen() {
   const { t, farmerDocuments, addFarmerDocument, removeFarmerDocument } = useApp();
   const router = useRouter();
@@ -24,29 +39,47 @@ export default function VaultScreen() {
 
   const pickDocument = async (category: string) => {
     setBusyType(category);
+    let failedStep = "open the document picker";
     try {
       const result = await DocumentPicker.getDocumentAsync({
         type: ["application/pdf", "image/*"],
-        copyToCacheDirectory: true,
+        // Android's picker cache is outside Expo Go's FileSystem read scope.
+        copyToCacheDirectory: Platform.OS !== "android",
         multiple: false,
       });
       if (result.canceled || !result.assets[0]) return;
       const asset = result.assets[0];
+      failedStep = "prepare local storage";
       const documentDirectory = new Directory(Paths.document, "farmer-documents");
       documentDirectory.create({ idempotent: true, intermediates: true });
       const safeName = asset.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-      const localFile = new File(documentDirectory, `${Date.now()}-${safeName}`);
-      await new File(asset.uri).copy(localFile);
+      const id = createDocumentId(category);
+      const localFile = new File(documentDirectory, `${id}-${safeName}`);
+      failedStep = "copy the selected file";
+      if (Platform.OS === "android") {
+        await FileSystemLegacy.copyAsync({
+          from: asset.uri,
+          to: localFile.uri,
+        });
+      } else {
+        await new File(asset.uri).copy(localFile);
+      }
+      failedStep = "save the attachment";
       await addFarmerDocument({
-        id: `${Date.now()}-${category}`,
+        id,
         category,
         name: asset.name,
         uri: localFile.uri,
         mimeType: asset.mimeType ?? null,
         size: asset.size ?? null,
       });
-    } catch {
-      Alert.alert("Could not attach this file", "Choose a PDF or image stored on this device and try again.");
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      console.error(`[Vault] Failed to ${failedStep}`, error);
+      Alert.alert(
+        "Could not attach this file",
+        `Could not ${failedStep}. ${message || "Please choose a PDF or image stored on this device and try again."}`,
+      );
     } finally {
       setBusyType(null);
     }

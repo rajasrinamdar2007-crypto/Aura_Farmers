@@ -107,6 +107,74 @@
       ]
     }
   },
+  "weather_rules": [
+    {
+      "id": "weather_heavy_rain",
+      "when": { "rain_mm_min": 30 },
+      "advice": {
+        "category": "Rain & drainage",
+        "priority": "high",
+        "action": "Check drainage and protect harvested produce",
+        "message": "Heavy rainfall is forecast. Clear field drains, postpone fertilizer or pesticide application, and protect harvested produce from moisture.",
+        "reason": "Forecast rainfall >= 30 mm in a day"
+      }
+    },
+    {
+      "id": "weather_rain_spray",
+      "when": { "rain_mm_min": 5 },
+      "advice": {
+        "category": "Spray window",
+        "priority": "medium",
+        "action": "Wait for a dry spray window",
+        "message": "Rain may wash off a spray. Check the product label and local advice, and wait until conditions are suitable.",
+        "reason": "Forecast rainfall >= 5 mm"
+      }
+    },
+    {
+      "id": "weather_wind_spray",
+      "when": { "wind_kmph_min": 15 },
+      "advice": {
+        "category": "Spray window",
+        "priority": "medium",
+        "action": "Avoid spraying in strong wind",
+        "message": "Wind can carry spray away from the target area. Follow the product label and wait for a calmer period.",
+        "reason": "Maximum forecast wind speed >= 15 km/h"
+      }
+    },
+    {
+      "id": "weather_heat_stress",
+      "when": { "tmax_min": 38 },
+      "advice": {
+        "category": "Heat",
+        "priority": "high",
+        "action": "Reduce heat exposure",
+        "message": "Very high temperatures are forecast. Avoid strenuous field work during the hottest hours and check crop moisture needs.",
+        "reason": "Forecast maximum temperature >= 38 C"
+      }
+    },
+    {
+      "id": "weather_hot_dry_spell",
+      "when": { "rain_mm_max_next3days": 2, "tmax_min": 35 },
+      "advice": {
+        "category": "Dry spell",
+        "priority": "high",
+        "action": "Check soil moisture",
+        "message": "A hot, dry spell is forecast. Check soil moisture and use available irrigation according to the crop and local guidance.",
+        "reason": "Forecast rainfall <= 2 mm over three days and maximum temperature >= 35 C"
+      }
+    },
+    {
+      "id": "weather_thunderstorm",
+      "when": { "weather_code_any": [95, 96, 99] },
+      "advice": {
+        "category": "Storm risk",
+        "priority": "high",
+        "action": "Pause outdoor work during storms",
+        "message": "Thunderstorms are forecast. Move people and livestock to shelter and secure loose equipment; follow local official alerts.",
+        "reason": "Open-Meteo forecast indicates thunderstorm conditions"
+      }
+    }
+  ],
   "general_rules": [
     {
       "id": "gen_thunderstorm",
