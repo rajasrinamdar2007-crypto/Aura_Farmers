@@ -1,0 +1,20 @@
+{
+  "pdf": "data\\ICAR-En-Kharif-Agro-Advisories-for-Farmers-2025-155-177.pdf",
+  "completed": [
+    "p001_023"
+  ],
+  "batches": {
+    "p001_023": {
+      "pages": [
+        1,
+        23
+      ],
+      "markdown_path": "output\\batches\\ICAR-En-Kharif-Agro-Advisories-for-Farmers-2025-155-177_p001_023.md",
+      "jsonl_path": "output\\batches\\ICAR-En-Kharif-Agro-Advisories-for-Farmers-2025-155-177_p001_023_chunks.jsonl",
+      "chunk_count": 12,
+      "average_ocr_confidence": null,
+      "low_confidence_pages": []
+    }
+  },
+  "last_run": "2026-12-18T16:23:25"
+}
