@@ -1,5 +1,36 @@
 import { z } from "zod";
 import { publicProcedure, router } from "./_core/trpc";
+import { cropReferenceMatches, resolveCropAlias } from "./crop-aliases";
+import { resolveKvkHelpline, type KvkHelpline } from "./kvk-helplines";
+
+/**
+ * Advisory fields extracted from a voice query. They are passed to askAdvisor
+ * so KB retrieval is driven by the farmer's intent + metadata, not only raw text.
+ */
+const advisorHintsSchema = z.object({
+  crop: z.string().nullable().optional(),
+  cropVariety: z.string().nullable().optional(),
+  growthStage: z.string().nullable().optional(),
+  diseaseOrPest: z.string().nullable().optional(),
+  symptoms: z.string().nullable().optional(),
+  soilType: z.string().nullable().optional(),
+  irrigation: z.string().nullable().optional(),
+  location: z.string().nullable().optional(),
+  weather: z.string().nullable().optional(),
+  specificIntent: z.string().nullable().optional(),
+});
+
+export type AdvisorHints = z.infer<typeof advisorHintsSchema>;
+
+/** Drop null/blank extracted fields so they never pollute retrieval or prompts. */
+function cleanHints(hints: AdvisorHints | undefined): Record<string, string> {
+  const cleaned: Record<string, string> = {};
+  if (!hints) return cleaned;
+  for (const [key, value] of Object.entries(hints)) {
+    if (typeof value === "string" && value.trim()) cleaned[key] = value.trim();
+  }
+  return cleaned;
+}
 
 const getSupabaseConfig = () => {
   const url = process.env.SUPABASE_URL;
@@ -47,7 +78,7 @@ async function supabaseRpc<T>(fn: string, body: Record<string, unknown>): Promis
 }
 
 async function embedQuery(text: string): Promise<number[] | null> {
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = process.env.GEMINI_API_KEY || process.env.GEMINI_API_KEY_LLM;
   if (!apiKey) return null;
   const model = process.env.GEMINI_EMBEDDING_MODEL || "text-embedding-004";
   try {
@@ -87,9 +118,13 @@ async function searchKbChunks(query: string, cropId: string | null): Promise<Chu
     const filtered = cropId
       ? rows.filter((r) => {
           const meta = r.metadata ?? {};
-          return (
-            meta.crop_id === cropId ||
-            (Array.isArray(meta.affected_crops) && meta.affected_crops.includes(cropId))
+          const references = [meta.crop_id, meta.affected_crops, meta.crops];
+          return references.some((reference) =>
+            Array.isArray(reference)
+              ? reference.some((value) =>
+                  cropReferenceMatches(typeof value === "string" ? value : null, cropId),
+                )
+              : cropReferenceMatches(typeof reference === "string" ? reference : null, cropId),
           );
         })
       : rows;
@@ -138,10 +173,13 @@ export interface IssueRow {
  */
 function selectRelevantTips(tips: CropTip[], query: string, maxTips = 4): CropTip[] {
   const ql = query.toLowerCase();
+  // Generic terms appear in almost every category name; counting them would
+  // pull unrelated tips (e.g. "weed management" for "nutrient management").
+  const genericWords = new Set(["management", "treatment", "control", "practice", "practices", "advice", "care", "should", "about"]);
   const words = ql
     .replace(/[^a-z0-9\s]/g, " ")
     .split(/\s+/)
-    .filter((w) => w.length >= 3);
+    .filter((w) => w.length >= 3 && !genericWords.has(w));
 
   const topicBoost: Record<string, string[]> = {
     seed_treatment: ["seed", "treat", "sow", "germination", "rhizobium", "trichoderma", "psb"],
@@ -163,8 +201,10 @@ function selectRelevantTips(tips: CropTip[], query: string, maxTips = 4): CropTi
       if (cl.includes(w)) score += 4;
     }
     for (const [cat, kws] of Object.entries(topicBoost)) {
-      if (cl.includes(cat) && kws.some((k) => ql.includes(k))) {
-        score += 5;
+      if (cl.includes(cat)) {
+        // The intent named this exact topic: strongest signal.
+        if (ql.includes(cat) || ql.includes(cat.replace(/_/g, " "))) score += 8;
+        else if (kws.some((k) => ql.includes(k))) score += 5;
       }
     }
     return { tip, score };
@@ -182,8 +222,9 @@ async function callGeminiAdvisor(
   relevantTips: CropTip[],
   issues: IssueRow[],
   chunks: ChunkMatch[],
+  hints: Record<string, string>,
 ): Promise<{ answerMarkdown: string; citations: Array<{ source_title: string; pages: number[] }>; safetyNote: string }> {
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = process.env.GEMINI_API_KEY || process.env.GEMINI_API_KEY_LLM;
   const langName = language === "mr" ? "Marathi" : language === "hi" ? "Hindi" : "English";
 
   const chunkCitations = chunks
@@ -254,6 +295,14 @@ async function callGeminiAdvisor(
           .join("\n"),
     );
   }
+  if (Object.keys(hints).length > 0) {
+    contextParts.push(
+      "Farmer's stated details (use these to stay on the asked intent):\n" +
+        Object.entries(hints)
+          .map(([key, value]) => `- ${key}: ${value}`)
+          .join("\n"),
+    );
+  }
 
   const prompt = [
     `You are an expert Indian agricultural advisor. Answer the farmer's question in ${langName}.`,
@@ -261,6 +310,8 @@ async function callGeminiAdvisor(
     `- Use ONLY the CONTEXT below. Do not invent doses, products, or facts.`,
     `- Answer ONLY what the farmer asked, for the specific crop mentioned. Do NOT dump unrelated crops or unrelated sections.`,
     `- If the question is about one crop, never include advice for other crops.`,
+    `- Match the farmer's stated intent (for example "nutrient management") to the corresponding KB tip category and answer that only.`,
+    `- Treat alternative crop names in the question as the canonical crop given in context (e.g. millet/pearl millet = bajra; eggplant/bringal/baingan = brinjal).`,
     `- Be concise and practical. Prefer short bullet points with exact doses/units when present in context.`,
     `- If the context does not contain the answer, say clearly what is missing.`,
     ``,
@@ -329,11 +380,17 @@ export const kbRouter = router({
         "crops_catalog?select=crop_id,crop_name_en,crop_name_mr,regions,varieties,tips_advice&order=crop_name_en.asc",
       );
       const search = input?.search?.trim().toLowerCase();
+      const resolvedSearchCrop = resolveCropAlias(search);
       const region = input?.region?.trim().toLowerCase();
 
       return rows
         .filter((r) => {
-          if (search && !r.crop_name_en.toLowerCase().includes(search) && !r.crop_id.includes(search)) {
+          if (
+            search &&
+            !r.crop_name_en.toLowerCase().includes(search) &&
+            !r.crop_id.includes(search) &&
+            r.crop_id !== resolvedSearchCrop
+          ) {
             return false;
           }
           if (region && !r.regions.some((reg) => reg.toLowerCase().includes(region))) {
@@ -354,8 +411,9 @@ export const kbRouter = router({
   getCrop: publicProcedure
     .input(z.object({ cropId: z.string(), category: z.string().optional() }))
     .query(async ({ input }) => {
+      const cropId = resolveCropAlias(input.cropId) ?? input.cropId;
       const rows = await supabaseGet<CropRow[]>(
-        `crops_catalog?crop_id=eq.${encodeURIComponent(input.cropId)}&limit=1`,
+        `crops_catalog?crop_id=eq.${encodeURIComponent(cropId)}&limit=1`,
       );
       const crop = rows[0] ?? null;
       if (!crop) return null;
@@ -380,9 +438,10 @@ export const kbRouter = router({
         "diseases_pests_catalog?select=issue_id,name_en,type,affected_crops&order=name_en.asc",
       );
       const search = input?.search?.trim().toLowerCase();
+      const cropId = resolveCropAlias(input?.cropId);
       return rows.filter((r) => {
         if (input?.type && r.type !== input.type) return false;
-        if (input?.cropId && !r.affected_crops.includes(input.cropId)) return false;
+        if (cropId && !r.affected_crops.includes(cropId)) return false;
         if (search && !r.name_en.toLowerCase().includes(search) && !r.issue_id.includes(search)) {
           return false;
         }
@@ -406,6 +465,7 @@ export const kbRouter = router({
         cropId: z.string().optional(),
         region: z.string().optional(),
         language: z.enum(["en", "mr", "hi"]).default("en"),
+        metadata: advisorHintsSchema.optional(),
       }),
     )
     .mutation(async ({ input }) => {
@@ -413,37 +473,77 @@ export const kbRouter = router({
         "crops_catalog?select=crop_id,crop_name_en,crop_name_mr,regions,varieties,tips_advice,source_refs",
       );
 
-      const ql = input.query.toLowerCase();
+      // Intent + extracted metadata drive retrieval. Only non-null extracted fields are used.
+      const hints = cleanHints(input.metadata);
+      const searchQuery = [
+        input.query,
+        hints.specificIntent,
+        hints.diseaseOrPest,
+        hints.symptoms,
+        hints.growthStage,
+        hints.cropVariety,
+        hints.soilType,
+        hints.irrigation,
+      ]
+        .filter(Boolean)
+        .join(". ");
+      const searchLower = searchQuery.toLowerCase();
+
       const regionNorm = input.region?.trim().toLowerCase();
       const cropPool = regionNorm
         ? allCrops.filter((c) => c.regions?.some((r) => r.toLowerCase().includes(regionNorm)))
         : allCrops;
+      const metaCropId = resolveCropAlias(hints.crop);
+      const queryCropId = resolveCropAlias(searchQuery);
+      const metaCrop = hints.crop?.toLowerCase();
+      const cropNameMatches = (crop: CropRow, name: string) =>
+        [crop.crop_name_en, crop.crop_name_mr, crop.crop_id]
+          .filter((value): value is string => typeof value === "string" && value.trim().length > 0)
+          .map((value) => value.toLowerCase().replace(/_/g, " "))
+          .some((candidate) => candidate === name || candidate.includes(name));
       const matchedCrop =
         (input.cropId ? allCrops.find((c) => c.crop_id === input.cropId) : undefined) ||
+        (metaCropId ? allCrops.find((c) => c.crop_id === metaCropId) : undefined) ||
+        (queryCropId ? allCrops.find((c) => c.crop_id === queryCropId) : undefined) ||
+        (metaCrop ? allCrops.find((c) => cropNameMatches(c, metaCrop)) : undefined) ||
         (cropPool.length ? cropPool : allCrops).find(
           (c) =>
-            ql.includes(c.crop_name_en.toLowerCase()) ||
-            ql.includes(c.crop_id.replace(/_/g, " ")) ||
-            (c.crop_name_mr && ql.includes(c.crop_name_mr.toLowerCase())),
+            searchLower.includes(c.crop_name_en.toLowerCase()) ||
+            searchLower.includes(c.crop_id.replace(/_/g, " ")) ||
+            (c.crop_name_mr && searchLower.includes(c.crop_name_mr.toLowerCase())),
         ) ||
         null;
 
+      // Normalize colloquial names so the prompt and UI show the KB crop name.
+      if (matchedCrop && hints.crop && resolveCropAlias(hints.crop) === matchedCrop.crop_id) {
+        hints.crop = matchedCrop.crop_name_en;
+      }
+
       const relevantTips = matchedCrop
-        ? selectRelevantTips(matchedCrop.tips_advice ?? [], input.query, 4)
+        ? selectRelevantTips(matchedCrop.tips_advice ?? [], searchQuery, 4)
         : [];
 
       const allIssues = await supabaseGet<IssueRow[]>(
         "diseases_pests_catalog?select=issue_id,name_en,type,affected_crops,chemical_controls,biological_and_mechanical_controls,cultural_preventive_measures,source_refs",
       );
+      const issueHint = hints.diseaseOrPest?.toLowerCase();
       // Filter issues to the asked crop and/or explicitly named issue; never dump unrelated crop issues.
       const relevantIssues = allIssues.filter((iss) => {
-        const nameMatch = ql.includes(iss.name_en.toLowerCase());
+        const issueName = iss.name_en.toLowerCase();
+        const namedInQuery = searchLower.includes(issueName);
+        const namedInHints =
+          !!issueHint && (issueName.includes(issueHint) || issueHint.includes(issueName));
         const cropMatch = matchedCrop ? iss.affected_crops.includes(matchedCrop.crop_id) : false;
-        if (matchedCrop) return nameMatch || (cropMatch && (ql.includes("pest") || ql.includes("disease") || ql.includes("control") || ql.includes("spray") || ql.includes("dose")));
-        return nameMatch;
+        const wantsControl =
+          !!hints.diseaseOrPest ||
+          /pest|disease|insect|fungus|blight|wilt|mildew|spray|dose|chemical|fungicide|insecticide/.test(
+            searchLower,
+          );
+        if (matchedCrop) return namedInQuery || namedInHints || (cropMatch && wantsControl);
+        return namedInQuery || namedInHints;
       });
 
-      const chunks = await searchKbChunks(input.query, matchedCrop?.crop_id ?? null);
+      const chunks = await searchKbChunks(searchQuery, matchedCrop?.crop_id ?? null);
 
       const { answerMarkdown, citations, safetyNote } = await callGeminiAdvisor(
         input.query,
@@ -452,15 +552,27 @@ export const kbRouter = router({
         relevantTips,
         relevantIssues.slice(0, 4),
         chunks,
+        hints,
       );
+
+      // Region comes from the farmer's location/district, the selected filter,
+      // or the crop's known growing regions. Adds a tap-to-call KVK contact.
+      const helpline: KvkHelpline | null = resolveKvkHelpline(
+        input.region || hints.district || hints.location,
+        matchedCrop?.regions?.[0],
+      );
+      const answerWithHelpline = helpline
+        ? `${answerMarkdown}\n\nFor local guidance, contact ${helpline.kvkName} on ${helpline.number}. ${helpline.note}`
+        : answerMarkdown;
 
       return {
         cropId: matchedCrop?.crop_id ?? null,
         cropName: matchedCrop?.crop_name_en ?? null,
-        answerMarkdown,
+        answerMarkdown: answerWithHelpline,
         relevantTips,
         citations,
         safetyNote,
+        helpline,
       };
     }),
 });

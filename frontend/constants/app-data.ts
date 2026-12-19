@@ -136,6 +136,9 @@ export const copy = {
     confidence: "Confidence",
     clarify: "Need one more detail",
     extractedDetails: "Extracted details",
+    advisorAnswer: "Answer from your knowledge base",
+    noGroundedAnswer: "No focused answer found for this crop yet.",
+    understood: "Understood",
     voiceError: "Voice request failed",
   },
   "हिंदी": {
@@ -217,6 +220,9 @@ export const copy = {
     confidence: "विश्वास",
     clarify: "एक और जानकारी चाहिए",
     extractedDetails: "निकाली गई जानकारी",
+    advisorAnswer: "आपके ज्ञान आधार से उत्तर",
+    noGroundedAnswer: "इस फसल के लिए अभी कोई केंद्रित उत्तर नहीं मिला।",
+    understood: "समझा गया",
     voiceError: "वॉइस अनुरोध विफल",
   },
   "मराठी": {
@@ -298,6 +304,9 @@ export const copy = {
     confidence: "विश्वास",
     clarify: "एक अतिरिक्त माहिती हवी आहे",
     extractedDetails: "काढलेली माहिती",
+    advisorAnswer: "तुमच्या ज्ञान आधारातील उत्तर",
+    noGroundedAnswer: "या पिकासाठी अद्याप केंद्रित उत्तर मिळालेले नाही.",
+    understood: "समजले",
     voiceError: "व्हॉइस विनंती अयशस्वी",
   },
 } as const;

@@ -29,12 +29,30 @@ export function createTRPCClient() {
           const token = await Auth.getSessionToken();
           return token ? { Authorization: `Bearer ${token}` } : {};
         },
-        // Custom fetch to include credentials for cookie-based auth
-        fetch(url, options) {
-          return fetch(url, {
+        // Custom fetch to include credentials for cookie-based auth and to
+        // turn a non-JSON reply into an actionable error instead of the
+        // cryptic "Json parse error" React Native shows for Metro's HTML page.
+        async fetch(url, options) {
+          const requestUrl = String(url);
+          if (!/^https?:\/\//i.test(requestUrl)) {
+            throw new Error(
+              "API URL is not configured for this device. Set EXPO_PUBLIC_API_BASE_URL=http://<computer-LAN-IP>:3000 in .env and restart Expo.",
+            );
+          }
+          const response = await fetch(requestUrl, {
             ...options,
             credentials: "include",
           });
+          const contentType = response.headers.get("content-type") ?? "";
+          if (!contentType.toLowerCase().includes("json")) {
+            const snippet = (await response.text().catch(() => "")).trim().slice(0, 180);
+            throw new Error(
+              `API returned a non-JSON response (${response.status}) from ${requestUrl}.` +
+                (snippet ? ` Response: ${snippet}` : "") +
+                " Check that the backend is running on port 3000 and that EXPO_PUBLIC_API_BASE_URL points to your computer's LAN IP (not localhost).",
+            );
+          }
+          return response;
         },
       }),
     ],

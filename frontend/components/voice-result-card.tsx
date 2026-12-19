@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from "react-native";
+import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
 
 import { colors, Icon } from "@/components/farmer-ui";
 import { useApp } from "@/lib/app-context";
@@ -13,6 +13,17 @@ const CATEGORY_LABELS: Record<VoiceCategory, string> = {
 
 export function VoiceResultCard({ result, advisor }: { result: VoiceAnalysisResult; advisor?: AdvisorAnswer | null }) {
   const { t } = useApp();
+
+  // Show only what the farmer asked about, never the full extracted-metadata dump.
+  const understood = [
+    advisor?.cropName || result.metadata.crop,
+    result.metadata.schemeName,
+    result.metadata.diseaseOrPest,
+    result.metadata.growthStage,
+    result.metadata.specificIntent,
+  ]
+    .filter((value): value is string => typeof value === "string" && value.trim().length > 0)
+    .join(" · ");
 
   return (
     <View style={styles.card}>
@@ -30,10 +41,6 @@ export function VoiceResultCard({ result, advisor }: { result: VoiceAnalysisResu
       </View>
 
       <View style={styles.row}>
-        <Text style={styles.label}>{t("originalSpeech")}</Text>
-        <Text style={styles.value}>{result.originalTranscription}</Text>
-      </View>
-      <View style={styles.row}>
         <Text style={styles.label}>{t("englishText")}</Text>
         <Text style={styles.value}>{result.englishTranslation}</Text>
       </View>
@@ -47,12 +54,45 @@ export function VoiceResultCard({ result, advisor }: { result: VoiceAnalysisResu
         </View>
       ) : null}
 
-      <Text style={styles.label}>{t("extractedDetails")}</Text>
-      <View style={styles.jsonBox}>
-        <Text style={styles.jsonText} selectable>
-          {JSON.stringify(result.metadata, null, 2)}
+      <Text style={styles.label}>{t("advisorAnswer")}</Text>
+      {advisor ? (
+        <View style={styles.answerBox}>
+          <Text style={styles.answerText} selectable>
+            {advisor.answerMarkdown}
+          </Text>
+        </View>
+      ) : (
+        <Text style={styles.pending}>{t("noGroundedAnswer")}</Text>
+      )}
+
+      {understood ? (
+        <Text style={styles.understood}>
+          {t("understood")}: {understood}
         </Text>
-      </View>
+      ) : null}
+
+      {advisor?.helpline ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Call ${advisor.helpline.kvkName}`}
+          onPress={() => void Linking.openURL(`tel:${advisor.helpline?.number}`)}
+          style={styles.helplineButton}
+        >
+          <Icon name="phone" size={16} color={colors.paper} />
+          <Text style={styles.helplineText}>
+            {advisor.helpline.kvkName} · {advisor.helpline.number}
+            {advisor.helpline.demo ? " (demo)" : ""}
+          </Text>
+        </Pressable>
+      ) : null}
+
+      {advisor?.citations?.length ? (
+        <Text style={styles.metaLine}>
+          Sources: {advisor.citations.map((citation) => citation.source_title).join(", ")}
+        </Text>
+      ) : null}
+
+      {advisor?.safetyNote ? <Text style={styles.safety}>{advisor.safetyNote}</Text> : null}
     </View>
   );
 }
@@ -90,11 +130,24 @@ const styles = StyleSheet.create({
     padding: 10,
   },
   clarificationText: { flex: 1, color: "#75520F", fontSize: 12, lineHeight: 17 },
-  jsonBox: {
-    backgroundColor: colors.ink,
+  answerBox: {
+    backgroundColor: colors.mist,
     borderRadius: 12,
     padding: 12,
-    maxHeight: 260,
   },
-  jsonText: { color: "#D8EEE0", fontSize: 10, lineHeight: 14, fontFamily: "monospace" },
+  answerText: { color: colors.ink, fontSize: 13, lineHeight: 19 },
+  pending: { color: colors.muted, fontSize: 12, lineHeight: 18 },
+  understood: { color: colors.leaf, fontSize: 11, lineHeight: 16 },
+  helplineButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 7,
+    backgroundColor: colors.leaf,
+    borderRadius: 12,
+    paddingVertical: 9,
+    paddingHorizontal: 11,
+  },
+  helplineText: { color: colors.paper, fontSize: 12, fontWeight: "700" },
+  metaLine: { color: colors.muted, fontSize: 10, lineHeight: 15 },
+  safety: { color: "#805E20", fontSize: 10, lineHeight: 15 },
 });

@@ -4,6 +4,7 @@ import { useRouter } from "expo-router";
 import React, { useEffect, useState } from "react";
 import {
   ActivityIndicator,
+  Linking,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -44,10 +45,12 @@ export default function AdvisoryScreen() {
 
   useEffect(() => {
     AsyncStorage.getItem(CACHE_CROPS_KEY).then((raw) => {
-      if (raw) setCachedCrops(JSON.parse(raw));
+      if (!raw) return;
+      try { setCachedCrops(JSON.parse(raw)); } catch { /* ignore corrupt cache */ }
     });
     AsyncStorage.getItem(CACHE_ISSUES_KEY).then((raw) => {
-      if (raw) setCachedIssues(JSON.parse(raw));
+      if (!raw) return;
+      try { setCachedIssues(JSON.parse(raw)); } catch { /* ignore corrupt cache */ }
     });
   }, []);
 
@@ -70,7 +73,11 @@ export default function AdvisoryScreen() {
   const handleAsk = () => {
     const q = question.trim();
     if (q.length < 2) return;
-    advisorMutation.mutate({ query: q, language: langCode });
+    advisorMutation.mutate({
+      query: q,
+      language: langCode,
+      region: region === "All" ? undefined : region,
+    });
   };
 
   return (
@@ -209,6 +216,20 @@ export default function AdvisoryScreen() {
                   <Text style={styles.badge}>Crop: {advisorMutation.data.cropName}</Text>
                 )}
                 <Text style={styles.answerText}>{advisorMutation.data.answerMarkdown}</Text>
+                {advisorMutation.data.helpline && (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`Call ${advisorMutation.data.helpline.kvkName}`}
+                    onPress={() => void Linking.openURL(`tel:${advisorMutation.data.helpline?.number}`)}
+                    style={styles.helplineButton}
+                  >
+                    <MaterialIcons name="phone" size={16} color={colors.paper} />
+                    <Text style={styles.helplineButtonText}>
+                      {advisorMutation.data.helpline.kvkName} · {advisorMutation.data.helpline.number}
+                      {advisorMutation.data.helpline.demo ? " (demo)" : ""}
+                    </Text>
+                  </Pressable>
+                )}
                 {advisorMutation.data.citations.length > 0 && (
                   <Text style={styles.citationText}>
                     Sources: {advisorMutation.data.citations.map((c: any) => c.source_title).join(", ")}
@@ -252,6 +273,8 @@ const styles = StyleSheet.create({
   answerCard: { backgroundColor: colors.paper, borderRadius: 12, padding: 14, borderWidth: 1, borderColor: colors.line, gap: 8 },
   badge: { fontSize: 12, fontWeight: "700", color: colors.leaf },
   answerText: { fontSize: 14, lineHeight: 20, color: colors.ink },
+  helplineButton: { flexDirection: "row", alignItems: "center", gap: 7, backgroundColor: colors.leaf, borderRadius: 10, paddingVertical: 10, paddingHorizontal: 12 },
+  helplineButtonText: { color: colors.paper, fontSize: 12, fontWeight: "700" },
   citationText: { fontSize: 12, color: colors.muted, fontStyle: "italic" },
   safetyText: { fontSize: 12, color: "#92400e", backgroundColor: "#fef3c7", padding: 8, borderRadius: 8 },
   offlineBanner: { fontSize: 12, color: "#92400e", backgroundColor: "#fef3c7", padding: 8, borderRadius: 8 },

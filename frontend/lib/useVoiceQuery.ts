@@ -22,6 +22,12 @@ export type AdvisorAnswer = {
   relevantTips: { category: string; text: string }[];
   citations: { source_title: string; pages?: number[] }[];
   safetyNote: string;
+  helpline?: {
+    kvkName: string;
+    number: string;
+    note: string;
+    demo: boolean;
+  } | null;
 };
 
 type RecordedAudio = {
@@ -201,8 +207,13 @@ export function useVoiceQuery(options?: { language?: "en" | "mr" | "hi" }) {
             try {
               const ans = await advisorMutation.mutateAsync({
                 query: queryText,
-                // Let server match crop from the query/metadata text; avoids wrong ID guessing.
                 language,
+                // Region from the farmer's own words lets the answer include
+                // the right Krishi Vigyan Kendra helpline.
+                region: response.metadata.district || response.metadata.location || undefined,
+                // Let the KB match intent + extracted metadata (crop, symptoms,
+                // growth stage, specific intent) and answer from that evidence.
+                metadata: response.metadata,
               });
               setAdvisor(ans);
             } catch {

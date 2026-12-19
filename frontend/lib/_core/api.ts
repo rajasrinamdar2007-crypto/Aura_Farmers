@@ -64,7 +64,13 @@ export async function apiCall<T>(endpoint: string, options: RequestInit = {}): P
 
     const text = await response.text();
     console.log("[API] Text response received");
-    return (text ? JSON.parse(text) : {}) as T;
+    if (!text) return {} as T;
+    try {
+      return JSON.parse(text) as T;
+    } catch {
+      // Non-JSON response (e.g. empty/HTML error page) ? return as-is for debugging.
+      return text as unknown as T;
+    }
   } catch (error) {
     console.error("[API] Request failed");
     if (error instanceof Error) {

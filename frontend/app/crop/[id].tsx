@@ -19,7 +19,8 @@ export default function CropDetailScreen() {
   useEffect(() => {
     if (!id) return;
     AsyncStorage.getItem(`kb_crop_${id}`).then((raw) => {
-      if (raw) setCached(JSON.parse(raw));
+      if (!raw) return;
+      try { setCached(JSON.parse(raw)); } catch { /* ignore corrupt cache */ }
     });
   }, [id]);
 

@@ -28,14 +28,38 @@ export const OWNER_NAME = env.ownerName;
 export const API_BASE_URL = env.apiBaseUrl;
 
 /**
- * Get the API base URL, deriving from current hostname if not set.
- * Metro runs on 8081, API server runs on 3000.
- * URL pattern: https://PORT-sandboxid.region.domain
+ * Expo Go bundles are served from the dev machine, e.g. hostUri "192.168.1.7:8081".
+ * The tRPC API is on the same machine, port 3000. Deriving it avoids relative
+ * `/api/trpc` URLs, which in React Native return Metro's HTML page and surface
+ * as a cryptic "Json parse error".
  */
+function apiBaseFromExpoHost(hostUri: string | undefined): string {
+  if (!hostUri) return "";
+  const authority = hostUri.replace(/^[a-z][a-z0-9+.-]*:\/\//i, "").split("/")[0];
+  const host = authority.split(":")[0];
+  if (!host) return "";
+  const isIpv4 = /^\d{1,3}(?:\.\d{1,3}){3}$/.test(host);
+  const isLocalHost = host === "localhost" || host === "127.0.0.1";
+  // Tunnel / custom domains do not expose port 3000; require explicit config.
+  if (!isIpv4 && !isLocalHost) return "";
+  return `http://${host}:3000`;
+}
+
 export function getApiBaseUrl(): string {
   // If API_BASE_URL is set, use it
   if (API_BASE_URL) {
     return API_BASE_URL.replace(/\/$/, "");
+  }
+
+  // Native: derive from the Expo Go/Metro host on the same machine.
+  if (ReactNative.Platform.OS !== "web") {
+    const expoConfig = Constants.expoConfig as
+      | (NonNullable<typeof Constants.expoConfig> & { hostUri?: string })
+      | null;
+    const goConfig = (Constants as unknown as { expoGoConfig?: { debuggerHost?: string } })
+      .expoGoConfig;
+    const derived = apiBaseFromExpoHost(expoConfig?.hostUri ?? goConfig?.debuggerHost);
+    if (derived) return derived;
   }
 
   // On web, derive from current hostname by replacing port 8081 with 3000
