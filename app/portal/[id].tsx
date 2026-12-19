@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ComponentType } from "react";
 import {
+  Alert,
   ActivityIndicator,
   Linking,
   Platform,
@@ -13,7 +14,6 @@ import {
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { WebView, type WebViewMessageEvent } from "react-native-webview";
 
-import type { FarmerProfile } from "@/constants/app-data";
 import {
   localizePortalName,
   localizeSchemeName,
@@ -22,6 +22,10 @@ import {
 import { ActionButton, colors, Icon, Pill, SectionCard } from "@/components/farmer-ui";
 import { ScreenContainer } from "@/components/screen-container";
 import { useApp } from "@/lib/app-context";
+import {
+  buildApprovedAutofillValues,
+  makeAutofillScript,
+} from "@/lib/portal-autofill";
 import { trpc } from "@/lib/trpc";
 
 const ALLOWED_EXTRA_HOSTS = [
@@ -38,7 +42,8 @@ const ALLOWED_EXTRA_HOSTS = [
 
 const isAllowedHost = (host: string, officialHost: string) => {
   const h = host.toLowerCase();
-  if (h === officialHost.toLowerCase()) return true;
+  const official = officialHost.toLowerCase();
+  if (h === official || h.endsWith(`.${official}`)) return true;
   return ALLOWED_EXTRA_HOSTS.some((d) => h === d || h.endsWith(`.${d}`));
 };
 
@@ -53,112 +58,15 @@ const canStayInApp = (candidate: string, officialUrl: string) => {
   }
 };
 
-const makeAutofillScript = (profile: FarmerProfile, mappedValues: Record<string, string>) => `(() => {
-  const profile = ${JSON.stringify(profile)};
-  const mappedValues = ${JSON.stringify(mappedValues)};
-  const nameParts = String(profile.fullName || '').trim().split(/\\s+/);
-  const values = {
-    first: nameParts[0] || '',
-    last: nameParts.slice(1).join(' '),
-    full: profile.fullName || '',
-    mobile: profile.mobileNumber || '',
-    aadhaar: profile.aadhaarNumber || '',
-    farmerId: profile.farmerId || '',
-    bankAccount: profile.bankAccountNumber || '',
-    ifsc: profile.ifscCode || '',
-    bankName: mappedValues['financial.bank_name'] || profile.bankName || '',
-    district: profile.district || '',
-    state: profile.state || '',
-    taluka: mappedValues['address.taluka'] || '',
-    village: mappedValues['address.village'] || '',
-    survey: mappedValues['land.survey_number'] || '',
-    crop: profile.crops.join(' + '),
-    season: mappedValues['agriculture.primary_season'] || '',
-    irrigation: profile.irrigation || '',
-    land: profile.landBand || '',
-    gender: mappedValues['personal.gender'] || '',
-    age: mappedValues['personal.age'] || '',
-    caste: mappedValues['personal.caste_category'] || '',
-    income: mappedValues['personal.annual_income_inr'] || ''
-  };
-  const normalize = (value) => String(value || '').toLowerCase().normalize('NFKC').replace(/[–—]/g, '-').replace(/\\s+/g, ' ').trim();
-  const getLabel = (el) => {
-    const labels = el.labels ? Array.from(el.labels).map((label) => label.innerText || label.textContent || '') : [];
-    const described = el.getAttribute('aria-label') || '';
-    const placeholder = el.getAttribute('placeholder') || '';
-    const parentText = el.parentElement ? (el.parentElement.innerText || el.parentElement.textContent || '').trim() : '';
-    const nearbyLabel = parentText.length <= 80 ? parentText : '';
-    return normalize([el.name, el.id, el.getAttribute('autocomplete'), described, placeholder, ...labels, nearbyLabel].join(' '));
-  };
-  const kindFor = (label) => {
-    if (/otp|one.?time.?password|captcha|verification.?code|सत्यापन.?कोड/.test(label)) return null;
-    if (/first.?name|given.?name|\\bप्रथम नाम\\b|\\bपहला नाम\\b|\\bपहिले नाव\\b/.test(label)) return 'first';
-    if (/last.?name|surname|family.?name|\\bउपनाम\\b|\\bआडनाव\\b/.test(label)) return 'last';
-    if (/mobile|phone|contact.?number|मोबाइल|मोबाईल|फोन/.test(label)) return 'mobile';
-    if (/aadhaar|aadhar|uid.?number|आधार/.test(label)) return 'aadhaar';
-    if (/farmer.?id|farmer.?registry|किसान.?आईडी/.test(label)) return 'farmerId';
-    if (/ifsc|आयएफएससी/.test(label)) return 'ifsc';
-    if (/bank.?name|name.?of.?bank|बैंक का नाम|बँकेचे नाव/.test(label)) return 'bankName';
-    if (/bank.?account|account.?number|बैंक.?खाता|खाते क्रमांक/.test(label)) return 'bankAccount';
-    if (/full.?name|applicant.?name|name.?of.?applicant|farmer.?name|name.?of.?farmer|(^|\\s)name($|\\s)|\\bनाम\\b|\\bनाव\\b/.test(label)) return 'full';
-    if (/district|\\bजिला\\b|\\bजिल्हा\\b/.test(label)) return 'district';
-    if (/taluka|tehsil|block|तालुका|तहसील/.test(label)) return 'taluka';
-    if (/village|\\bगाव\\b|\\bगांव\\b/.test(label)) return 'village';
-    if (/(^|[^a-z])state([^a-z]|$)|राज्य/.test(label)) return 'state';
-    if (/survey|gat.?no|khasra|khata|गट|सर्व्हे/.test(label)) return 'survey';
-    if (/season|हंगाम|मौसम/.test(label)) return 'season';
-    if (/crop|\\bफसल\\b|\\bपीक\\b/.test(label)) return 'crop';
-    if (/irrigat|water.?source|\\bसिंचाई\\b|\\bसिंचन\\b|बोरवेल/.test(label)) return 'irrigation';
-    if (/land|area|acre|hectare|\\bभूमि\\b|\\bजमीन\\b|\\bक्षेत्र\\b|\\bक्षेत्रफळ\\b/.test(label)) return 'land';
-    if (/gender|sex|लिंग/.test(label)) return 'gender';
-    if (/caste|category|जात|प्रवर्ग/.test(label)) return 'caste';
-    if (/income|उत्पन्न|आय/.test(label)) return 'income';
-    return null;
-  };
-  let filled = 0;
-  const formDocuments = [document];
-  for (const frame of Array.from(document.querySelectorAll('iframe'))) {
-    try { if (frame.contentDocument) formDocuments.push(frame.contentDocument); } catch (_) {}
-  }
-  for (const formDocument of formDocuments) for (const el of Array.from(formDocument.querySelectorAll('input, textarea, select'))) {
-    if (el.disabled || el.readOnly || el.type === 'hidden' || el.type === 'password' || el.type === 'file' || el.type === 'checkbox' || el.type === 'radio' || el.type === 'submit' || el.type === 'button') continue;
-    const currentOptionText = el.tagName === 'SELECT' ? normalize(el.options[el.selectedIndex]?.text) : '';
-    const selectIsPlaceholder = el.tagName === 'SELECT' && (!String(el.value || '').trim() || /^(--\\s*)?(select|choose|please select)|^(चुनें|निवडा)/.test(currentOptionText));
-    if (String(el.value || '').trim() && !selectIsPlaceholder) continue;
-    const fieldLabel = getLabel(el);
-    const kind = kindFor(fieldLabel);
-    if (!kind || !String(values[kind] || '').trim()) continue;
-    if (el.tagName === 'SELECT') {
-      const wanted = kind === 'crop' ? profile.crops : [values[kind]];
-      const option = Array.from(el.options).find((item) => item.value && wanted.some((value) => normalize(item.text) === normalize(value) || normalize(item.value) === normalize(value)));
-      if (!option) continue;
-      el.value = option.value;
-      el.dispatchEvent(new Event('input', { bubbles: true }));
-      el.dispatchEvent(new Event('change', { bubbles: true }));
-      filled++;
-      continue;
-    }
-    const setter = Object.getOwnPropertyDescriptor(el.constructor.prototype, 'value')?.set;
-    if (setter) setter.call(el, values[kind]); else el.value = values[kind];
-    el.dispatchEvent(new Event('input', { bubbles: true }));
-    el.dispatchEvent(new Event('change', { bubbles: true }));
-    filled++;
-  }
-  const result = { type: 'autofill', count: filled, host: location.hostname };
-  if (window.ReactNativeWebView?.postMessage) window.ReactNativeWebView.postMessage(JSON.stringify(result));
-  else if (window.parent !== window) window.parent.postMessage({ type: 'FARMASSIST_FILL_RESULT', result }, '*');
-})()`;
-
 const makeFrameBridge = (
   officialUrl: string,
-  profile: FarmerProfile,
   mappedValues: Record<string, string>,
 ) => `(() => {
   const officialHost = ${JSON.stringify(new URL(officialUrl).hostname.toLowerCase())};
   const extraHosts = ${JSON.stringify(ALLOWED_EXTRA_HOSTS)};
   const hostOk = (h) => {
     const low = String(h || '').toLowerCase();
-    return low === officialHost || extraHosts.some((d) => low === d || low.endsWith('.' + d));
+    return low === officialHost || low.endsWith('.' + officialHost) || extraHosts.some((d) => low === d || low.endsWith('.' + d));
   };
   if (location.protocol !== 'https:' || !hostOk(location.hostname)) return;
   if (window === window.top) window.addEventListener('message', (event) => {
@@ -167,7 +75,7 @@ const makeFrameBridge = (
   });
   window.addEventListener('message', (event) => {
     if (event.data && event.data.type === 'FARMASSIST_FILL_SAVED_DETAILS') {
-      ${makeAutofillScript(profile, mappedValues)};
+      ${makeAutofillScript(mappedValues)};
     }
   });
 })(); true;`;
@@ -175,18 +83,30 @@ const makeFrameBridge = (
 const PortalWebView = WebView as ComponentType<any>;
 
 export default function OfficialPortalScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, approvedFields: approvedFieldsParam } = useLocalSearchParams<{
+    id: string;
+    approvedFields?: string | string[];
+  }>();
   const router = useRouter();
-  const { activeFarmerId, farmerProfile, rankedSchemes, refreshAll, language } = useApp();
+  const { activeFarmerId, rankedSchemes, refreshAll, language } = useApp();
   const ui = (text: string) => localizeUiText(text, language);
   const webView = useRef<any>(null);
   const filledCount = useRef(0);
+  const approvedFieldsValue = Array.isArray(approvedFieldsParam)
+    ? approvedFieldsParam[0]
+    : approvedFieldsParam;
+  const approvedFieldKeys = useMemo(
+    () => new Set((approvedFieldsValue || "").split(",").filter(Boolean)),
+    [approvedFieldsValue],
+  );
 
   const [viewMode, setViewMode] = useState<"guided" | "live">("guided");
   const [loading, setLoading] = useState(true);
   const [webError, setWebError] = useState<string | null>(null);
   const [status, setStatus] = useState(
-    ui("Tap 'Autofill All Blank Approved Fields' below to populate the form cleanly. OTP & CAPTCHA stay manual."),
+    approvedFieldKeys.size > 0
+      ? ui("Tap 'Autofill All Blank Approved Fields' below to populate the form cleanly. OTP & CAPTCHA stay manual.")
+      : ui("Review and approve saved fields before using autofill."),
   );
 
   const scheme = useMemo(
@@ -222,29 +142,48 @@ export default function OfficialPortalScreen() {
     setPortalUrl(officialUrl);
     setWebError(null);
     setStatus(
-      ui("Tap 'Autofill All Blank Approved Fields' below to populate the form cleanly. OTP & CAPTCHA stay manual."),
+      approvedFieldKeys.size > 0
+        ? ui("Tap 'Autofill All Blank Approved Fields' below to populate the form cleanly. OTP & CAPTCHA stay manual.")
+        : ui("Review and approve saved fields before using autofill."),
     );
-  }, [scheme?.slug, officialUrl, language]);
+  }, [scheme?.slug, officialUrl, language, approvedFieldKeys]);
 
-  const canonicalLookup = useMemo(() => {
-    const out: Record<string, string> = {};
-    const fields = bundleQuery.data?.canonicalFields;
-    if (fields) {
-      for (const [k, v] of Object.entries(fields)) {
-        if (v.value) out[k] = v.value;
-      }
-    }
-    return out;
-  }, [bundleQuery.data?.canonicalFields]);
+  const approvedAutofillValues = useMemo(
+    () =>
+      buildApprovedAutofillValues(
+        bundleQuery.data?.mappedFields ?? [],
+        approvedFieldKeys,
+      ),
+    [bundleQuery.data?.mappedFields, approvedFieldKeys],
+  );
+  const hasApprovedAutofillValues =
+    Object.keys(approvedAutofillValues).length > 0;
+
+  const openAutofillReview = () => {
+    router.push({
+      pathname: "/autofill",
+      params: { scheme: scheme?.slug ?? "" },
+    });
+  };
 
   const runGuidedAutofill = async () => {
     const mappings = bundleQuery.data?.mappedFields ?? [];
+    const approvedMappings = mappings.filter(
+      (field) =>
+        approvedFieldKeys.has(field.fieldKey) &&
+        Boolean(field.valueToFill.trim()),
+    );
+    if (approvedMappings.length === 0) {
+      setStatus(ui("Review and approve saved fields before using autofill."));
+      openAutofillReview();
+      return;
+    }
     const nextValues: Record<string, string> = { ...formValues };
     let newlyFilled = 0;
     const confirmed: string[] = [];
 
-    for (const m of mappings) {
-      if (m.approved && m.valueToFill) {
+    for (const m of approvedMappings) {
+      if (m.valueToFill) {
         if (!String(nextValues[m.fieldKey] || "").trim()) {
           nextValues[m.fieldKey] = m.valueToFill;
           newlyFilled++;
@@ -255,12 +194,13 @@ export default function OfficialPortalScreen() {
 
     setFormValues(nextValues);
     const totalFilled = confirmed.filter((k) => Boolean(nextValues[k])).length;
+    const totalApproved = approvedMappings.length;
     setStatus(
       newlyFilled > 0
         ? ui("Autofilled {filled} blank fields ({total}/{all} ready). Review values below.")
             .replace("{filled}", String(newlyFilled))
             .replace("{total}", String(totalFilled))
-            .replace("{all}", String(mappings.length))
+            .replace("{all}", String(totalApproved))
         : ui("All {total} approved fields are already filled cleanly.")
             .replace("{total}", String(totalFilled)),
     );
@@ -276,35 +216,56 @@ export default function OfficialPortalScreen() {
         setSavedAppStatus("autofilled");
         await refreshAll();
       } catch {
-        // Keep local form filled even if draft sync fails momentarily
+        setStatus(
+          ui("Autofilled values remain on this screen, but the draft status could not be confirmed. Check your connection."),
+        );
       }
     }
   };
 
   const handleMarkSubmitted = async () => {
     if (!scheme) return;
-    const confirmed = (bundleQuery.data?.mappedFields ?? [])
-      .filter((m) => Boolean(formValues[m.fieldKey]))
-      .map((m) => m.fieldKey);
-    const ref =
-      referenceNo.trim() ||
-      `REF-${scheme.schemeCode.slice(0, 6)}-${String(Date.now()).slice(-5)}`;
-    try {
-      await saveDraftMut.mutateAsync({
-        farmerId: activeFarmerId,
-        schemeId: scheme.schemeId,
-        confirmedFieldKeys: confirmed,
-        status: "submitted",
-        referenceNumber: ref,
-      });
-      setReferenceNo(ref);
-      setSavedAppStatus("submitted");
-      setStatus(ui("Application record saved ({reference}). View status in Database / Autofill.")
-        .replace("{reference}", ref));
-      await refreshAll();
-    } catch {
-      setStatus(ui("Could not save submission status right now."));
-    }
+    Alert.alert(
+      ui("Confirm official submission"),
+      ui("Only confirm if the official portal showed a successful submission. This records your confirmation in FarmAssist; it does not submit or verify anything on the portal."),
+      [
+        { text: ui("Cancel"), style: "cancel" },
+        {
+          text: ui("Confirm submission"),
+          onPress: () => {
+            void (async () => {
+              const confirmed = (bundleQuery.data?.mappedFields ?? [])
+                .filter(
+                  (m) =>
+                    approvedFieldKeys.has(m.fieldKey) &&
+                    Boolean(formValues[m.fieldKey]),
+                )
+                .map((m) => m.fieldKey);
+              const ref = referenceNo.trim();
+              try {
+                await saveDraftMut.mutateAsync({
+                  farmerId: activeFarmerId,
+                  schemeId: scheme.schemeId,
+                  confirmedFieldKeys: confirmed,
+                  status: "submitted",
+                  referenceNumber: ref,
+                });
+                setSavedAppStatus("submitted");
+                setStatus(
+                  ref
+                    ? ui("Submission record saved ({reference}). Confirm the result on the official portal.")
+                        .replace("{reference}", ref)
+                    : ui("Submission record saved. Confirm the result on the official portal."),
+                );
+                await refreshAll();
+              } catch {
+                setStatus(ui("Could not save submission status right now."));
+              }
+            })();
+          },
+        },
+      ],
+    );
   };
 
   const clearGuidedForm = () => {
@@ -314,10 +275,15 @@ export default function OfficialPortalScreen() {
   };
 
   const autofillNativeWebView = () => {
+    if (!hasApprovedAutofillValues) {
+      setStatus(ui("Review and approve saved fields before using autofill."));
+      openAutofillReview();
+      return;
+    }
     filledCount.current = 0;
     setStatus(ui("Scanning live official portal for blank matching fields…"));
     webView.current?.injectJavaScript(`
-      ${makeAutofillScript(farmerProfile, canonicalLookup)};
+      ${makeAutofillScript(approvedAutofillValues)};
       Array.from(document.querySelectorAll('iframe')).forEach((frame) => {
         try { frame.contentWindow?.postMessage({ type: 'FARMASSIST_FILL_SAVED_DETAILS' }, '*'); } catch (_) {}
       });
@@ -326,7 +292,7 @@ export default function OfficialPortalScreen() {
     setTimeout(() => {
       if (!filledCount.current) {
         setStatus(
-          ui("No blank text inputs visible yet on this portal page (portal may require login/captcha first). Switch to 'Guided Form' tab above for smooth full-form autofill!"),
+          ui("No blank saved fields matched on this page. Some fields are already filled, need details not saved in your profile, or use portal-specific controls. Complete those manually; OTP and CAPTCHA stay manual."),
         );
       }
     }, 1500);
@@ -424,10 +390,14 @@ export default function OfficialPortalScreen() {
           <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
             <Text style={styles.noticeTitle}>
               {savedAppStatus === "submitted"
-                ? `${ui("Submitted ·")} ${referenceNo}`
+                ? referenceNo.trim()
+                  ? `${ui("Submission recorded ·")} ${referenceNo.trim()}`
+                  : ui("Submission recorded")
                 : savedAppStatus === "autofilled"
                   ? `${ui("Draft Saved ·")} ${filledCountUi}/${mappings.length} ${ui("filled")}`
-                  : ui("Saved profile autofill · review before submit")}
+                  : hasApprovedAutofillValues
+                    ? ui("Saved profile autofill · review before submit")
+                    : ui("Review and approve fields")}
             </Text>
             {filledCountUi > 0 ? (
               <Pill tone="green">
@@ -448,12 +418,18 @@ export default function OfficialPortalScreen() {
                 <View style={{ flex: 1 }}>
                   <ActionButton
                     title={
-                      filledCountUi === 0
-                        ? ui("Autofill All Blank Approved Fields")
-                        : ui("Fill Remaining Blank Fields")
+                      hasApprovedAutofillValues
+                        ? filledCountUi === 0
+                          ? ui("Autofill All Blank Approved Fields")
+                          : ui("Fill Remaining Blank Fields")
+                        : ui("Review and approve fields")
                     }
-                    icon="auto-awesome"
-                    onPress={() => void runGuidedAutofill()}
+                    icon={hasApprovedAutofillValues ? "auto-awesome" : "verified-user"}
+                    onPress={() =>
+                      hasApprovedAutofillValues
+                        ? void runGuidedAutofill()
+                        : openAutofillReview()
+                    }
                   />
                 </View>
                 <ActionButton title={ui("Clear")} secondary compact onPress={clearGuidedForm} />
@@ -548,7 +524,7 @@ export default function OfficialPortalScreen() {
                   style={styles.webInput}
                 />
                 <ActionButton
-                  title={ui("Save & Mark Submitted in Supabase")}
+                  title={ui("Save submission record")}
                   icon="check-circle"
                   secondary
                   onPress={() => void handleMarkSubmitted()}
@@ -620,14 +596,14 @@ export default function OfficialPortalScreen() {
                   }
                   injectedJavaScriptBeforeContentLoaded={makeFrameBridge(
                     officialUrl,
-                    farmerProfile,
-                    canonicalLookup,
+                    approvedAutofillValues,
                   )}
-                  injectedJavaScript={makeFrameBridge(officialUrl, farmerProfile, canonicalLookup)}
+                  injectedJavaScript={makeFrameBridge(officialUrl, approvedAutofillValues)}
                   injectedJavaScriptForMainFrameOnly={false}
                   javaScriptEnabled
                   domStorageEnabled
                   sharedCookiesEnabled
+                  saveFormDataDisabled
                   setSupportMultipleWindows
                   onOpenWindow={(event: { nativeEvent: { targetUrl: string } }) => {
                     const targetUrl = event.nativeEvent.targetUrl;
@@ -652,10 +628,20 @@ export default function OfficialPortalScreen() {
                 </View>
               ) : null}
             </View>
-            <Pressable accessibilityRole="button" onPress={autofillNativeWebView} style={styles.fillButton}>
-              <Icon name="auto-awesome" size={19} color="#FFFFFF" />
-              <Text style={styles.fillText}>{ui("Fill saved details on page")}</Text>
-            </Pressable>
+            {hasApprovedAutofillValues ? (
+              <Pressable accessibilityRole="button" onPress={autofillNativeWebView} style={styles.fillButton}>
+                <Icon name="auto-awesome" size={19} color="#FFFFFF" />
+                <Text style={styles.fillText}>{ui("Fill saved details on page")}</Text>
+              </Pressable>
+            ) : (
+              <View style={{ paddingHorizontal: 15, paddingBottom: 8 }}>
+                <ActionButton
+                  title={ui("Review and approve fields")}
+                  icon="verified-user"
+                  onPress={openAutofillReview}
+                />
+              </View>
+            )}
           </>
         )}
       </View>

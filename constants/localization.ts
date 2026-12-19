@@ -525,7 +525,28 @@ const commonUiText: Record<string, Partial<Record<Language, string>>> = {
   "Official Portal Acknowledgement / Reference ID (optional)": { "हिंदी": "आधिकारिक पोर्टल पावती / संदर्भ ID (वैकल्पिक)", "मराठी": "अधिकृत पोर्टल पोचपावती / संदर्भ ID (ऐच्छिक)" },
   "Loading official portal…": { "हिंदी": "आधिकारिक पोर्टल लोड हो रहा है…", "मराठी": "अधिकृत पोर्टल लोड होत आहे…" },
   "Fill saved details on page": { "हिंदी": "पेज पर सहेजे विवरण भरें", "मराठी": "पेजवर जतन केलेले तपशील भरा" },
+  "Review and approve fields": { "हिंदी": "फ़ील्ड की समीक्षा और स्वीकृति दें", "मराठी": "फील्डचे पुनरावलोकन करून मंजूर करा" },
+  "Review and approve saved fields before using autofill.": {
+    "हिंदी": "ऑटोफिल से पहले सहेजे गए फ़ील्ड की समीक्षा और स्वीकृति दें।",
+    "मराठी": "ऑटोफिल करण्यापूर्वी जतन केलेल्या फील्डचे पुनरावलोकन करून मंजूर करा.",
+  },
+  "Select at least one saved field before autofilling.": {
+    "हिंदी": "ऑटोफिल से पहले कम से कम एक सहेजा गया फ़ील्ड चुनें।",
+    "मराठी": "ऑटोफिल करण्यापूर्वी किमान एक जतन केलेली फील्ड निवडा.",
+  },
+  "Could not confirm your field approval.": {
+    "हिंदी": "फ़ील्ड की स्वीकृति की पुष्टि नहीं हो सकी।",
+    "मराठी": "फील्डच्या मंजुरीची पुष्टी करता आली नाही.",
+  },
+  "Please try again before opening the portal.": {
+    "हिंदी": "पोर्टल खोलने से पहले फिर से कोशिश करें।",
+    "मराठी": "पोर्टल उघडण्यापूर्वी पुन्हा प्रयत्न करा.",
+  },
   "Could not save submission status right now.": { "हिंदी": "अभी जमा करने की स्थिति सहेजी नहीं जा सकी।", "मराठी": "सादरीकरणाची स्थिती आत्ता जतन करता आली नाही." },
+  "Autofilled values remain on this screen, but the draft status could not be confirmed. Check your connection.": {
+    "हिंदी": "ऑटोफिल किए गए मान इस स्क्रीन पर हैं, लेकिन ड्राफ़्ट की स्थिति की पुष्टि नहीं हो सकी। अपना कनेक्शन जाँचें।",
+    "मराठी": "ऑटोफिल केलेली मूल्ये या स्क्रीनवर आहेत, परंतु मसुद्याची स्थिती निश्चित करता आली नाही. तुमचे कनेक्शन तपासा.",
+  },
   "Cleared autofilled fields. Tap Autofill again anytime.": { "हिंदी": "ऑटोफिल किए गए फ़ील्ड साफ़ किए। फिर से ऑटोफिल कभी भी करें।", "मराठी": "ऑटोफिल केलेली फील्ड रिकामी केली. पुन्हा कधीही ऑटोफिल करा." },
   "Scanning live official portal for blank matching fields…": { "हिंदी": "आधिकारिक पोर्टल पर खाली मेल खाते फ़ील्ड खोजे जा रहे हैं…", "मराठी": "अधिकृत पोर्टलवर रिकामी जुळणारी फील्ड शोधत आहे…" },
   "Please review the form before continuing.": { "हिंदी": "आगे बढ़ने से पहले फ़ॉर्म जाँचें।", "मराठी": "पुढे जाण्यापूर्वी फॉर्म तपासा." },
@@ -560,13 +581,26 @@ const commonUiText: Record<string, Partial<Record<Language, string>>> = {
     "हिंदी": "सभी {total} स्वीकृत फ़ील्ड पहले से भरे हैं।",
     "मराठी": "सर्व {total} मंजूर फील्ड आधीच भरलेली आहेत.",
   },
-  "Application record saved ({reference}). View status in Database / Autofill.": {
-    "हिंदी": "आवेदन रिकॉर्ड सहेजा गया ({reference})। स्थिति डेटाबेस / ऑटोफिल में देखें।",
-    "मराठी": "अर्जाची नोंद जतन केली ({reference}). स्थिती डेटाबेस / ऑटोफिलमध्ये पाहा.",
+  "Confirm official submission": {
+    "हिंदी": "आधिकारिक आवेदन की पुष्टि करें",
+    "मराठी": "अधिकृत अर्जाची पुष्टी करा",
   },
-  "No blank text inputs visible yet on this portal page (portal may require login/captcha first). Switch to 'Guided Form' tab above for smooth full-form autofill!": {
-    "हिंदी": "इस पोर्टल पेज पर कोई खाली टेक्स्ट फ़ील्ड नहीं दिखी (पहले लॉगिन/CAPTCHA चाहिए हो सकता है)। पूरा फ़ॉर्म भरने के लिए ऊपर 'निर्देशित फ़ॉर्म' टैब चुनें।",
-    "मराठी": "या पोर्टल पेजवर रिकामी मजकूर फील्ड दिसली नाही (आधी लॉगिन/CAPTCHA आवश्यक असू शकते). पूर्ण फॉर्मसाठी वरचा 'मार्गदर्शित फॉर्म' टॅब निवडा.",
+  "Only confirm if the official portal showed a successful submission. This records your confirmation in FarmAssist; it does not submit or verify anything on the portal.": {
+    "हिंदी": "केवल तभी पुष्टि करें जब आधिकारिक पोर्टल पर सफल जमा होने का संदेश दिखा हो। FarmAssist में यह केवल आपकी पुष्टि दर्ज करता है; यह पोर्टल पर आवेदन जमा या सत्यापित नहीं करता।",
+    "मराठी": "अधिकृत पोर्टलवर अर्ज यशस्वीपणे सबमिट झाल्याचा संदेश दिसल्यासच पुष्टी करा. FarmAssist मध्ये ही फक्त तुमची पुष्टी नोंदवते; पोर्टलवर अर्ज सबमिट किंवा सत्यापित करत नाही.",
+  },
+  "Confirm submission": { "हिंदी": "जमा करने की पुष्टि करें", "मराठी": "सबमिशनची पुष्टी करा" },
+  "Submission record saved ({reference}). Confirm the result on the official portal.": {
+    "हिंदी": "जमा करने का रिकॉर्ड सहेजा गया ({reference})। आधिकारिक पोर्टल पर परिणाम की पुष्टि करें।",
+    "मराठी": "सबमिशनची नोंद जतन केली ({reference}). अधिकृत पोर्टलवर निकालाची पुष्टी करा.",
+  },
+  "Submission record saved. Confirm the result on the official portal.": {
+    "हिंदी": "जमा करने का रिकॉर्ड सहेजा गया। आधिकारिक पोर्टल पर परिणाम की पुष्टि करें।",
+    "मराठी": "सबमिशनची नोंद जतन केली. अधिकृत पोर्टलवर निकालाची पुष्टी करा.",
+  },
+  "No blank saved fields matched on this page. Some fields are already filled, need details not saved in your profile, or use portal-specific controls. Complete those manually; OTP and CAPTCHA stay manual.": {
+    "हिंदी": "इस पेज पर प्रोफ़ाइल से मेल खाने वाला कोई खाली फ़ील्ड नहीं मिला। कुछ फ़ील्ड पहले से भरे हैं, कुछ जानकारी प्रोफ़ाइल में नहीं है या पोर्टल के खास कंट्रोल का उपयोग करते हैं। उन्हें स्वयं भरें; OTP और CAPTCHA हमेशा स्वयं भरें।",
+    "मराठी": "या पेजवर प्रोफाइलशी जुळणारी रिकामी फील्ड आढळली नाही. काही फील्ड आधीच भरलेली आहेत, काही माहिती प्रोफाइलमध्ये नाही किंवा पोर्टलचे खास कंट्रोल वापरतात. ती स्वतः भरा; OTP आणि CAPTCHA स्वतःच भरा.",
   },
   "{count} blank fields filled on live portal. Review every value before submitting.": {
     "हिंदी": "लाइव पोर्टल पर {count} खाली फ़ील्ड भरे गए। सबमिट करने से पहले हर जानकारी जाँचें।",
@@ -575,7 +609,8 @@ const commonUiText: Record<string, Partial<Record<Language, string>>> = {
   "Scheme Application Form": { "हिंदी": "योजना आवेदन फ़ॉर्म", "मराठी": "योजना अर्जाचा फॉर्म" },
   "Guided Autofill Form ({count})": { "हिंदी": "निर्देशित ऑटोफिल फ़ॉर्म ({count})", "मराठी": "मार्गदर्शित ऑटोफिल फॉर्म ({count})" },
   "Official Portal": { "हिंदी": "आधिकारिक पोर्टल", "मराठी": "अधिकृत पोर्टल" },
-  "Submitted ·": { "हिंदी": "जमा किया ·", "मराठी": "सबमिट केले ·" },
+  "Submission recorded ·": { "हिंदी": "जमा होने की पुष्टि दर्ज ·", "मराठी": "सबमिशनची पुष्टी नोंदवली ·" },
+  "Submission recorded": { "हिंदी": "जमा होने की पुष्टि दर्ज", "मराठी": "सबमिशनची पुष्टी नोंदवली" },
   "Draft Saved ·": { "हिंदी": "मसौदा सहेजा ·", "मराठी": "मसुदा जतन केला ·" },
   "filled": { "हिंदी": "भरे", "मराठी": "भरले" },
   "Saved profile autofill · review before submit": { "हिंदी": "सहेजी प्रोफ़ाइल से ऑटोफिल · सबमिट से पहले जाँचें", "मराठी": "जतन केलेल्या प्रोफाइलमधून ऑटोफिल · सबमिटपूर्वी तपासा" },
@@ -595,7 +630,7 @@ const commonUiText: Record<string, Partial<Record<Language, string>>> = {
   "Tap Autofill ({value})": { "हिंदी": "ऑटोफिल टैप करें ({value})", "मराठी": "ऑटोफिल टॅप करा ({value})" },
   "Enter manually": { "हिंदी": "स्वयं दर्ज करें", "मराठी": "स्वतः भरा" },
   "Safety Guard: Manual-Only Fields (Never Autofilled)": { "हिंदी": "सुरक्षा: ये फ़ील्ड स्वयं भरें (कभी ऑटोफिल नहीं)", "मराठी": "सुरक्षा: ही फील्ड स्वतः भरा (ऑटोफिल होत नाही)" },
-  "Save & Mark Submitted in Supabase": { "हिंदी": "Supabase में सहेजें और जमा चिह्नित करें", "मराठी": "Supabase मध्ये जतन करा आणि सबमिट म्हणून नोंदवा" },
+  "Save submission record": { "हिंदी": "जमा करने का रिकॉर्ड सहेजें", "मराठी": "सबमिशनची नोंद जतन करा" },
   "Official Portal Browser Tab": { "हिंदी": "आधिकारिक पोर्टल ब्राउज़र टैब", "मराठी": "अधिकृत पोर्टल ब्राउझर टॅब" },
   "Most Indian government portals block embedding inside browser iframes (X-Frame-Options). Open {host} in a new tab and copy values from Guided Autofill Form.": {
     "हिंदी": "अधिकांश भारतीय सरकारी पोर्टल ब्राउज़र iframe में खुलने नहीं देते (X-Frame-Options)। नया टैब खोलकर {host} पर जाएँ और निर्देशित ऑटोफिल फ़ॉर्म से जानकारी कॉपी करें।",

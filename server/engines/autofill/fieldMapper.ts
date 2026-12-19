@@ -400,6 +400,7 @@ export function getSchemeSpecificFormFields(schemeCode: string): PortalFormField
     { fieldKey: "mobile_no", labelText: "Mobile Number", isRequired: true },
     { fieldKey: "state", labelText: "State", isRequired: true },
     { fieldKey: "district", labelText: "District", isRequired: true },
+    { fieldKey: "pin_code", labelText: "PIN Code", isRequired: false },
     { fieldKey: "taluka", labelText: "Taluka / Block", isRequired: false },
     { fieldKey: "village", labelText: "Village", isRequired: false },
     { fieldKey: "survey_no", labelText: "Survey / Gat Number", isRequired: true },
