@@ -14,17 +14,20 @@ import {
   TopBar,
 } from "@/components/farmer-ui";
 import { ScreenContainer } from "@/components/screen-container";
+import { localizeUiText } from "@/constants/localization";
 import { useApp } from "@/lib/app-context";
 
 export default function ProfileScreen() {
   const {
     t,
+    language,
     farmerProfile,
     dbDocStatuses,
     evaluationSummary,
     realtimeStatus,
     logoutRole,
   } = useApp();
+  const ui = (text: string) => localizeUiText(text, language);
   const router = useRouter();
   const initials = farmerProfile.fullName
     .trim()
@@ -42,25 +45,25 @@ export default function ProfileScreen() {
     {
       icon: "agriculture" as const,
       label: t("crop"),
-      value: farmerProfile.crops.join(" + ") || "Not added",
+      value: farmerProfile.crops.map((crop) => ui(crop)).join(" + ") || ui("Not added"),
       color: colors.mist,
     },
     {
       icon: "straighten" as const,
       label: t("land"),
-      value: `${farmerProfile.totalAreaHa ?? 1.5} ha (${farmerProfile.landBand})`,
+      value: `${farmerProfile.totalAreaHa ?? 1.5} ${ui("ha")} (${ui(farmerProfile.landBand)})`,
       color: colors.paleYellow,
     },
     {
       icon: "water-drop" as const,
       label: t("irrigationStatus"),
-      value: farmerProfile.irrigation || "Not added",
+      value: ui(farmerProfile.irrigation || "Not added"),
       color: colors.paleBlue,
     },
     {
       icon: "badge" as const,
-      label: "Category · Income",
-      value: `${(farmerProfile.casteCategory ?? "general").toUpperCase()} · ₹${(
+      label: ui("Category · Income"),
+      value: `${ui((farmerProfile.casteCategory ?? "general").toLowerCase())} · ₹${(
         farmerProfile.annualIncomeInr ?? 120000
       ).toLocaleString("en-IN")}`,
       color: colors.palePurple,
@@ -97,7 +100,7 @@ export default function ProfileScreen() {
               <View style={styles.idRow}>
                 <Icon name="verified" size={14} color={colors.turmeric} />
                 <Text style={styles.idText}>
-                  {farmerProfile.farmerCode ?? "FARMER"} · {evaluationSummary.likelyEligibleCount} eligible schemes
+                  {farmerProfile.farmerCode ?? "FARMER"} · {evaluationSummary.likelyEligibleCount} {ui("eligible schemes")}
                 </Text>
               </View>
             </View>
@@ -106,11 +109,11 @@ export default function ProfileScreen() {
         </AnimatedEntrance>
 
         <AnimatedEntrance delay={120}>
-          <SectionTitle eyebrow="YOUR FARM AT A GLANCE" title={t("profileTitle")} />
+          <SectionTitle eyebrow={ui("YOUR FARM AT A GLANCE")} title={t("profileTitle")} />
           <SectionCard style={styles.farmCard}>
             <View style={styles.fieldHeader}>
               <Icon name="landscape" size={21} color={colors.leaf} />
-              <Text style={styles.fieldTitle}>Synced with Farmers Database</Text>
+              <Text style={styles.fieldTitle}>{ui("Synced with Farmers Database")}</Text>
             </View>
             <View style={styles.infoRows}>
               {rows.map((row) => (
@@ -134,7 +137,7 @@ export default function ProfileScreen() {
             <View style={styles.consentCopy}>
               <Text style={styles.consentTitle}>{t("privacy")}</Text>
               <Text style={styles.consentBody}>
-                Sensitive fields are masked in Autofill previews and require your explicit approval before filling.
+                {ui("Sensitive fields are masked in Autofill previews and require your explicit approval before filling.")}
               </Text>
             </View>
           </View>
@@ -146,7 +149,7 @@ export default function ProfileScreen() {
               <View style={styles.menuIcon}>
                 <Icon name="person" size={19} color={colors.leaf} />
               </View>
-              <Text style={styles.menuLabel}>Edit farmer profile (updates eligibility live)</Text>
+              <Text style={styles.menuLabel}>{ui("Edit farmer profile (updates eligibility live)")}</Text>
               <Icon name="chevron-right" size={18} color={colors.muted} />
             </Pressable>
             <Pressable onPress={() => router.push("/language")} style={styles.menuRow}>
@@ -154,7 +157,7 @@ export default function ProfileScreen() {
                 <Icon name="translate" size={19} color={colors.leaf} />
               </View>
               <Text style={styles.menuLabel}>{t("language")}</Text>
-              <Text style={styles.menuValue}>English · हिंदी · मराठी</Text>
+              <Text style={styles.menuValue}>{ui("English · हिंदी · मराठी")}</Text>
               <Icon name="chevron-right" size={18} color={colors.muted} />
             </Pressable>
             <Pressable onPress={() => router.push("/vault")} style={styles.menuRow}>
@@ -162,7 +165,7 @@ export default function ProfileScreen() {
                 <Icon name="folder-special" size={19} color={colors.leaf} />
               </View>
               <Text style={styles.menuLabel}>{t("vault")}</Text>
-              <Text style={styles.menuValue}>{readyDocsCount} / 17 ready</Text>
+              <Text style={styles.menuValue}>{readyDocsCount} / 17 {t("ready")}</Text>
               <Icon name="chevron-right" size={18} color={colors.muted} />
             </Pressable>
             <Pressable onPress={() => router.push("/autofill")} style={styles.menuRow}>
@@ -170,7 +173,7 @@ export default function ProfileScreen() {
                 <Icon name="auto-awesome" size={19} color={colors.leaf} />
               </View>
               <Text style={styles.menuLabel}>{t("autofill")}</Text>
-              <Text style={styles.menuValue}>{evaluationSummary.totalSchemes} schemes</Text>
+              <Text style={styles.menuValue}>{evaluationSummary.totalSchemes} {ui("schemes")}</Text>
               <Icon name="chevron-right" size={18} color={colors.muted} />
             </Pressable>
           </View>
@@ -181,7 +184,7 @@ export default function ProfileScreen() {
               onPress={() => router.push("/vault")}
             />
             <ActionButton
-              title="Switch Role / Sign Out (Farmer / Admin)"
+              title={ui("Switch Role / Sign Out (Farmer / Admin)")}
               icon="logout"
               secondary
               onPress={() => {

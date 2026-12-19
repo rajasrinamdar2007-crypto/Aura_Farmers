@@ -1,8 +1,9 @@
 import { useRouter } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Animated, Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
-import { tutorialSteps } from "@/constants/app-data";
+import { getFarmerGreeting, tutorialSteps } from "@/constants/app-data";
+import { fetchLiveWeather } from "@/lib/weather";
 import {
   ActionButton,
   AnimatedEntrance,
@@ -25,9 +26,11 @@ import { useApp } from "@/lib/app-context";
 export default function HomeScreen() {
   const {
     t,
+    language,
     tutorialVisible,
     dismissTutorial,
     farmerProfile,
+    profileLoaded,
     rankedSchemes,
     evaluationSummary,
     realtimeStatus,
@@ -37,11 +40,59 @@ export default function HomeScreen() {
   const [tutorialStep, setTutorialStep] = useState(0);
   const [showVoiceToast, setShowVoiceToast] = useState(false);
   const [pulse] = useState(() => new Animated.Value(1));
+  const [weatherResult, setWeatherResult] = useState<{
+    locationKey: string;
+    weather: { tempC: number; label: string } | null;
+    unavailable: boolean;
+  } | null>(null);
 
   const matchedSchemes = rankedSchemes.slice(0, 3);
   const eligibleCount = evaluationSummary.likelyEligibleCount;
   const actionableCount = eligibleCount + evaluationSummary.documentsIncompleteCount;
-  const firstName = farmerProfile.fullName.split(" ")[0] || "Farmer";
+  const locationKey = JSON.stringify([
+    farmerProfile.district,
+    farmerProfile.state,
+    language,
+  ]);
+
+  useEffect(() => {
+    if (!profileLoaded) return;
+
+    let active = true;
+    fetchLiveWeather({
+      district: farmerProfile.district,
+      state: farmerProfile.state,
+    }, language)
+      .then((weather) => {
+        if (active) {
+          setWeatherResult({
+            locationKey,
+            weather: { tempC: weather.tempC, label: weather.label },
+            unavailable: false,
+          });
+        }
+      })
+      .catch((error: unknown) => {
+        if (!active) return;
+        console.error("Could not load weather for the farmer's location.", error);
+        setWeatherResult({ locationKey, weather: null, unavailable: true });
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [
+    farmerProfile.district,
+    farmerProfile.state,
+    language,
+    locationKey,
+    profileLoaded,
+  ]);
+
+  const locationWeather =
+    weatherResult?.locationKey === locationKey ? weatherResult : null;
+  const weather = locationWeather?.weather ?? null;
+  const weatherUnavailable = locationWeather?.unavailable ?? false;
 
   const playPulse = () => {
     Animated.sequence([
@@ -56,8 +107,8 @@ export default function HomeScreen() {
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
         <AnimatedEntrance>
           <TopBar
-            title={`Namaste, ${firstName}`}
-            subtitle={`${farmerProfile.district}, ${farmerProfile.state} · ${farmerProfile.farmerCode ?? "Active"}`}
+            title={getFarmerGreeting(language, farmerProfile.fullName)}
+            subtitle={`${farmerProfile.district}, ${farmerProfile.state} · ${farmerProfile.farmerCode ?? t("active")}`}
             right={
               <View style={styles.headerActions}>
                 <RealtimePill status={realtimeStatus} />
@@ -73,7 +124,7 @@ export default function HomeScreen() {
             <View style={styles.heroCopy}>
               <View style={styles.brandLine}>
                 <BrandMark small />
-                <Text style={styles.brandWordmark}>farmer assistant</Text>
+                <Text style={styles.brandWordmark}>{t("appName")}</Text>
               </View>
               <Text style={styles.heroKicker}>{t("advisory")}</Text>
               <Text style={styles.heroTitle}>{t("advisoryTitle")}</Text>
@@ -82,14 +133,27 @@ export default function HomeScreen() {
                 <Pill tone="yellow" icon="verified">
                   {t("verified")}
                 </Pill>
-                <Text style={styles.heroSource}>IMD · Soil & Water note</Text>
+                <Text style={styles.heroSource}>{t("sourceNote")}</Text>
               </View>
             </View>
-            <Animated.View style={[styles.sunBadge, { transform: [{ scale: pulse }] }]}>
-              <Icon name="wb-sunny" size={27} color={colors.paper} />
-              <Text style={styles.sunTemp}>28°</Text>
-              <Text style={styles.sunLabel}>warm</Text>
-            </Animated.View>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t("cropAdvice")}
+              onPress={() => router.push("/advisory")}
+              style={styles.sunBadge}
+            >
+              <Animated.View
+                style={{ alignItems: "center", transform: [{ scale: pulse }] }}
+              >
+                <Text style={styles.sunTemp}>{weather ? `${weather.tempC}°` : "--°"}</Text>
+                {weatherUnavailable ? (
+                  <Text style={styles.sunLabel}>{t("weatherUnavailable")}</Text>
+                ) : null}
+                {weather ? (
+                  <Text style={styles.sunLabel}>{weather.label}</Text>
+                ) : null}
+              </Animated.View>
+            </Pressable>
           </View>
         </AnimatedEntrance>
 
@@ -115,7 +179,9 @@ export default function HomeScreen() {
           <AnimatedEntrance>
             <View style={styles.voiceToast}>
               <Icon name="check-circle" size={17} color={colors.leaf} />
-              <Text style={styles.voiceToastText}>{t("listen")} · Hindi, Marathi, English</Text>
+              <Text style={styles.voiceToastText}>
+                {t("listen")} · {t("voiceLanguages")}
+              </Text>
             </View>
           </AnimatedEntrance>
         ) : null}
@@ -126,12 +192,17 @@ export default function HomeScreen() {
               <View style={{ flex: 1, paddingRight: 10 }}>
                 <Text style={styles.eyebrow}>{t("eligible")}</Text>
                 <Text style={styles.eligibilityTitle}>
-                  {eligibleCount} eligible · {evaluationSummary.documentsIncompleteCount} docs needed
+                  {t("eligibleSummary")
+                    .replace("{eligible}", String(eligibleCount))
+                    .replace(
+                      "{documents}",
+                      String(evaluationSummary.documentsIncompleteCount),
+                    )}
                 </Text>
               </View>
               <View style={styles.matchCircle}>
                 <Text style={styles.matchNumber}>{String(actionableCount).padStart(2, "0")}</Text>
-                <Text style={styles.matchLabel}>ranked</Text>
+                <Text style={styles.matchLabel}>{t("ranked")}</Text>
               </View>
             </View>
             <View style={styles.eligibilityProgress}>
@@ -140,7 +211,8 @@ export default function HomeScreen() {
             </View>
             <Pressable onPress={() => router.push("/schemes")} style={styles.linkRow}>
               <Text style={styles.linkText}>
-                {t("seeSchemes")} ({evaluationSummary.totalSchemes} evaluated)
+                {t("seeSchemes")} ({evaluationSummary.totalSchemes}{" "}
+                {t("evaluated")})
               </Text>
               <Icon name="arrow-forward" size={18} color={colors.leaf} />
             </Pressable>
@@ -167,7 +239,7 @@ export default function HomeScreen() {
               compact
             />
             <ActionButton
-              title="View Databases"
+              title={t("viewDatabases")}
               icon="storage"
               onPress={() => router.push("/database")}
               secondary
@@ -178,7 +250,7 @@ export default function HomeScreen() {
 
         <AnimatedEntrance delay={300}>
           <SectionTitle
-            eyebrow="REAL-TIME RANKING ENGINE"
+            eyebrow={t("rankingEngine")}
             title={t("recommended")}
             action={t("seeSchemes")}
             onAction={() => router.push("/schemes")}
@@ -250,7 +322,7 @@ const styles = StyleSheet.create({
   heroSource: { color: "#B7D4C2", fontSize: 10, fontWeight: "700" },
   sunBadge: { position: "absolute", right: 18, top: 20, width: 70, height: 80, borderRadius: 24, backgroundColor: "#D88D3B", alignItems: "center", justifyContent: "center", transform: [{ rotate: "4deg" }] },
   sunTemp: { color: colors.paper, fontSize: 16, fontWeight: "900", marginTop: 2 },
-  sunLabel: { color: "#FFE9B3", fontSize: 10, fontWeight: "700" },
+  sunLabel: { color: "#FFE9B3", fontSize: 10, fontWeight: "700", textTransform: "capitalize" },
   questionCard: { flexDirection: "row", alignItems: "center", gap: 11, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, borderRadius: 20, padding: 12, shadowColor: colors.deepLeaf, shadowOpacity: 0.05, shadowRadius: 12, shadowOffset: { width: 0, height: 5 }, elevation: 2 },
   questionIcon: { width: 40, height: 40, backgroundColor: colors.mist, borderRadius: 14, alignItems: "center", justifyContent: "center" },
   questionCopy: { flex: 1 },

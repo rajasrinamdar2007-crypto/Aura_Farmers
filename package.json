@@ -15,6 +15,7 @@
     "test": "vitest run",
     "db:push": "drizzle-kit generate && drizzle-kit migrate",
     "android": "expo start --android",
+    "android:emulator": "cross-env EXPO_PUBLIC_API_BASE_URL=http://10.0.2.2:3000 expo start --android --localhost",
     "ios": "expo start --ios",
     "qr": "node scripts/generate_qr.mjs"
   },

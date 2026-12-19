@@ -4,11 +4,13 @@ import { useRouter } from "expo-router";
 
 import { ActionButton, colors, Icon } from "@/components/farmer-ui";
 import { ScreenContainer } from "@/components/screen-container";
+import { localizeUiText } from "@/constants/localization";
 import { useApp, type ExtendedFarmerProfile } from "@/lib/app-context";
 
 export default function FarmerProfileEditorScreen() {
   const router = useRouter();
-  const { farmerProfile, saveFarmerProfile } = useApp();
+  const { farmerProfile, language, saveFarmerProfile } = useApp();
+  const ui = (text: string) => localizeUiText(text, language);
   const [values, setValues] = useState<ExtendedFarmerProfile>({ ...farmerProfile });
   const [cropsText, setCropsText] = useState(farmerProfile.crops.join(", "));
   const [areaText, setAreaText] = useState(String(farmerProfile.totalAreaHa ?? 1.5));
@@ -24,7 +26,7 @@ export default function FarmerProfileEditorScreen() {
 
   const save = async () => {
     if (!values.fullName.trim() || !values.district.trim() || !values.state.trim()) {
-      setError("Add your name, district, and state to continue.");
+      setError(ui("Add your name, district, and state to continue."));
       return;
     }
     setSaving(true);
@@ -54,7 +56,7 @@ export default function FarmerProfileEditorScreen() {
       await saveFarmerProfile(profile);
       router.replace("/(tabs)");
     } catch {
-      setError("Could not save profile to the database. Please try again.");
+      setError(ui("Could not save profile to the database. Please try again."));
     } finally {
       setSaving(false);
     }
@@ -71,32 +73,32 @@ export default function FarmerProfileEditorScreen() {
             <View style={styles.brandIcon}>
               <Icon name="agriculture" size={24} color={colors.paper} />
             </View>
-            <Text style={styles.brandText}>FARMASSIST · REAL-TIME PROFILE</Text>
+            <Text style={styles.brandText}>{ui("FARMASSIST · REAL-TIME PROFILE")}</Text>
           </View>
 
-          <Text style={styles.eyebrow}>FARMER DATABASE RECORD</Text>
-          <Text style={styles.title}>Update details for live eligibility & autofill</Text>
+          <Text style={styles.eyebrow}>{ui("FARMER DATABASE RECORD")}</Text>
+          <Text style={styles.title}>{ui("Update details for live eligibility & autofill")}</Text>
           <Text style={styles.body}>
-            Saving updates the Farmers Database and recalculates eligibility & ranking across all 30 schemes immediately.
+            {ui("Saving updates the Farmers Database and recalculates eligibility & ranking across all 30 schemes immediately.")}
           </Text>
 
           <View style={styles.form}>
             <View style={styles.field}>
-              <Text style={styles.label}>Full name</Text>
+              <Text style={styles.label}>{ui("Full name")}</Text>
               <TextInput
                 value={values.fullName}
                 onChangeText={(v) => update("fullName", v)}
-                placeholder="Farmer full name"
+                placeholder={ui("Farmer full name")}
                 placeholderTextColor={colors.muted}
                 style={styles.input}
               />
             </View>
             <View style={styles.field}>
-              <Text style={styles.label}>Mobile number</Text>
+              <Text style={styles.label}>{ui("Mobile number")}</Text>
               <TextInput
                 value={values.mobileNumber}
                 onChangeText={(v) => update("mobileNumber", v)}
-                placeholder="10-digit mobile"
+                placeholder={ui("10-digit mobile")}
                 placeholderTextColor={colors.muted}
                 keyboardType="phone-pad"
                 style={styles.input}
@@ -104,21 +106,21 @@ export default function FarmerProfileEditorScreen() {
             </View>
             <View style={styles.twoColumns}>
               <View style={[styles.column, styles.field]}>
-                <Text style={styles.label}>District</Text>
+                <Text style={styles.label}>{ui("District")}</Text>
                 <TextInput
                   value={values.district}
                   onChangeText={(v) => update("district", v)}
-                  placeholder="District"
+                  placeholder={ui("District")}
                   placeholderTextColor={colors.muted}
                   style={styles.input}
                 />
               </View>
               <View style={[styles.column, styles.field]}>
-                <Text style={styles.label}>State</Text>
+                <Text style={styles.label}>{ui("State")}</Text>
                 <TextInput
                   value={values.state}
                   onChangeText={(v) => update("state", v)}
-                  placeholder="State"
+                  placeholder={ui("State")}
                   placeholderTextColor={colors.muted}
                   style={styles.input}
                 />
@@ -127,7 +129,7 @@ export default function FarmerProfileEditorScreen() {
 
             <View style={styles.twoColumns}>
               <View style={[styles.column, styles.field]}>
-                <Text style={styles.label}>Total Area (Hectares)</Text>
+                <Text style={styles.label}>{ui("Total Area (Hectares)")}</Text>
                 <TextInput
                   value={areaText}
                   onChangeText={setAreaText}
@@ -138,7 +140,7 @@ export default function FarmerProfileEditorScreen() {
                 />
               </View>
               <View style={[styles.column, styles.field]}>
-                <Text style={styles.label}>Annual Income (INR)</Text>
+                <Text style={styles.label}>{ui("Annual Income (INR)")}</Text>
                 <TextInput
                   value={incomeText}
                   onChangeText={setIncomeText}
@@ -152,7 +154,7 @@ export default function FarmerProfileEditorScreen() {
 
             <View style={styles.twoColumns}>
               <View style={[styles.column, styles.field]}>
-                <Text style={styles.label}>Caste Category (general/obc/sc/st)</Text>
+                <Text style={styles.label}>{ui("Caste Category (general/obc/sc/st)")}</Text>
                 <TextInput
                   value={values.casteCategory ?? "general"}
                   onChangeText={(v) => update("casteCategory", v.toLowerCase())}
@@ -161,7 +163,7 @@ export default function FarmerProfileEditorScreen() {
                 />
               </View>
               <View style={[styles.column, styles.field]}>
-                <Text style={styles.label}>Gender (male/female)</Text>
+                <Text style={styles.label}>{ui("Gender (male/female)")}</Text>
                 <TextInput
                   value={values.gender ?? "male"}
                   onChangeText={(v) => update("gender", v.toLowerCase())}
@@ -172,11 +174,11 @@ export default function FarmerProfileEditorScreen() {
             </View>
 
             <View style={styles.field}>
-              <Text style={styles.label}>Crops (comma-separated)</Text>
+              <Text style={styles.label}>{ui("Crops (comma-separated)")}</Text>
               <TextInput
                 value={cropsText}
                 onChangeText={setCropsText}
-                placeholder="Onion, Grape"
+                placeholder={ui("Onion, Grape")}
                 placeholderTextColor={colors.muted}
                 style={styles.input}
               />
@@ -184,17 +186,17 @@ export default function FarmerProfileEditorScreen() {
 
             <View style={styles.twoColumns}>
               <View style={[styles.column, styles.field]}>
-                <Text style={styles.label}>Irrigation Source</Text>
+                <Text style={styles.label}>{ui("Irrigation Source")}</Text>
                 <TextInput
                   value={values.irrigation}
                   onChangeText={(v) => update("irrigation", v)}
-                  placeholder="well / borewell / rainfed"
+                  placeholder={ui("well / borewell / rainfed")}
                   placeholderTextColor={colors.muted}
                   style={styles.input}
                 />
               </View>
               <View style={[styles.column, styles.field]}>
-                <Text style={styles.label}>MSEDCL Pump HP</Text>
+                <Text style={styles.label}>{ui("MSEDCL Pump HP")}</Text>
                 <TextInput
                   value={pumpHpText}
                   onChangeText={setPumpHpText}
@@ -208,12 +210,12 @@ export default function FarmerProfileEditorScreen() {
 
             <View style={styles.switchList}>
               {[
-                { key: "hasPermanentWaterSource" as const, label: "Permanent Water Source (Well/Borewell)" },
-                { key: "isPmKisanBeneficiary" as const, label: "PM-KISAN Beneficiary (e-KYC done)" },
-                { key: "isPocraVillage" as const, label: "Notified PoCRA Project Village" },
-                { key: "isForestBufferVillage" as const, label: "Forest Buffer Village" },
-                { key: "hasMsedclAgriConnection" as const, label: "MSEDCL Agricultural Power Connection" },
-                { key: "isShgMember" as const, label: "Women SHG (DAY-NRLM) Member" },
+                { key: "hasPermanentWaterSource" as const, label: ui("Permanent Water Source (Well/Borewell)") },
+                { key: "isPmKisanBeneficiary" as const, label: ui("PM-KISAN Beneficiary (e-KYC done)") },
+                { key: "isPocraVillage" as const, label: ui("Notified PoCRA Project Village") },
+                { key: "isForestBufferVillage" as const, label: ui("Forest Buffer Village") },
+                { key: "hasMsedclAgriConnection" as const, label: ui("MSEDCL Agricultural Power Connection") },
+                { key: "isShgMember" as const, label: ui("Women SHG (DAY-NRLM) Member") },
               ].map((item) => (
                 <View key={item.key} style={styles.switchRow}>
                   <Text style={styles.switchLabel}>{item.label}</Text>
@@ -230,7 +232,7 @@ export default function FarmerProfileEditorScreen() {
             </View>
 
             <View style={styles.field}>
-              <Text style={styles.label}>Survey / Gat Number</Text>
+              <Text style={styles.label}>{ui("Survey / Gat Number")}</Text>
               <TextInput
                 value={values.surveyNumber ?? ""}
                 onChangeText={(v) => update("surveyNumber", v)}
@@ -241,7 +243,7 @@ export default function FarmerProfileEditorScreen() {
             </View>
             <View style={styles.twoColumns}>
               <View style={[styles.column, styles.field]}>
-                <Text style={styles.label}>Bank Account No</Text>
+                <Text style={styles.label}>{ui("Bank Account No")}</Text>
                 <TextInput
                   value={values.bankAccountNumber ?? ""}
                   onChangeText={(v) => update("bankAccountNumber", v)}
@@ -250,7 +252,7 @@ export default function FarmerProfileEditorScreen() {
                 />
               </View>
               <View style={[styles.column, styles.field]}>
-                <Text style={styles.label}>IFSC Code</Text>
+                <Text style={styles.label}>{ui("IFSC Code")}</Text>
                 <TextInput
                   value={values.ifscCode ?? ""}
                   onChangeText={(v) => update("ifscCode", v.toUpperCase())}
@@ -268,11 +270,11 @@ export default function FarmerProfileEditorScreen() {
             style={({ pressed }) => [styles.continueButton, pressed && styles.pressed, saving && styles.disabled]}
           >
             <Text style={styles.continueText}>
-              {saving ? "Saving & Re-evaluating…" : "Save to DB & Recalculate Eligibility"}
+              {saving ? ui("Saving & Re-evaluating…") : ui("Save to DB & Recalculate Eligibility")}
             </Text>
             <Icon name="arrow-forward" size={20} color={colors.paper} />
           </Pressable>
-          <ActionButton title="Cancel" secondary onPress={() => router.back()} />
+          <ActionButton title={ui("Cancel")} secondary onPress={() => router.back()} />
         </ScrollView>
       </KeyboardAvoidingView>
     </ScreenContainer>

@@ -14,12 +14,14 @@ import { useRouter } from "expo-router";
 
 import { ActionButton, colors, Icon, LanguageButton, Pill, SectionCard } from "@/components/farmer-ui";
 import { ScreenContainer } from "@/components/screen-container";
+import { localizeUiText } from "@/constants/localization";
 import { useApp } from "@/lib/app-context";
 import { trpc } from "@/lib/trpc";
 
 export default function RoleLoginAndRegisterScreen() {
   const router = useRouter();
-  const { loginAsFarmer, loginAsAdmin, registerNewFarmer } = useApp();
+  const { language, loginAsFarmer, loginAsAdmin, registerNewFarmer } = useApp();
+  const ui = (text: string) => localizeUiText(text, language);
 
   const [roleTab, setRoleTab] = useState<"farmer" | "admin">("farmer");
   const [farmerMode, setFarmerMode] = useState<"register" | "signin">("register");
@@ -54,7 +56,7 @@ export default function RoleLoginAndRegisterScreen() {
   const handleRegisterFarmer = async () => {
     if (busy) return;
     if (!fullName.trim() || !mobileNumber.trim() || !district.trim()) {
-      setError("Enter full name, mobile number, and district to register.");
+      setError(ui("Enter full name, mobile number, and district to register."));
       return;
     }
     setBusy(true);
@@ -81,10 +83,10 @@ export default function RoleLoginAndRegisterScreen() {
       if (newId) {
         router.replace("/(tabs)");
       } else {
-        setError("Registration could not be completed. Please try again.");
+        setError(ui("Registration could not be completed. Please try again."));
       }
     } catch {
-      setError("Database connection error while registering farmer.");
+      setError(ui("Database connection error while registering farmer."));
     } finally {
       setBusy(false);
     }
@@ -101,19 +103,19 @@ export default function RoleLoginAndRegisterScreen() {
         return;
       }
       if (!identifier.trim()) {
-        setError("Enter your mobile number, full name, or farmer code (e.g. FRM-MH-001).");
+        setError(ui("Enter your mobile number, full name, or farmer code (e.g. FRM-MH-001)."));
         setBusy(false);
         return;
       }
       const res = await loginFarmerMut.mutateAsync({ identifier: identifier.trim() });
       if (!res.ok || !res.farmer) {
-        setError(res.message || "Farmer not found. Try registering as a new farmer.");
+        setError(ui(res.message || "Farmer not found. Try registering as a new farmer."));
         return;
       }
       await loginAsFarmer(res.farmer.id);
       router.replace("/(tabs)");
     } catch {
-      setError("Unable to verify farmer account right now.");
+      setError(ui("Unable to verify farmer account right now."));
     } finally {
       setBusy(false);
     }
@@ -126,13 +128,13 @@ export default function RoleLoginAndRegisterScreen() {
     try {
       const res = await loginAdminMut.mutateAsync({ passcode: adminPasscode });
       if (!res.ok) {
-        setError(res.message || "Invalid admin passcode.");
+        setError(ui(res.message || "Invalid admin passcode."));
         return;
       }
       await loginAsAdmin();
       router.replace("/(tabs)/database");
     } catch {
-      setError("Admin authentication service unavailable.");
+      setError(ui("Admin authentication service unavailable."));
     } finally {
       setBusy(false);
     }
@@ -155,17 +157,17 @@ export default function RoleLoginAndRegisterScreen() {
                 <Icon name="agriculture" size={23} color={colors.paper} />
               </View>
               <View>
-                <Text style={styles.brandText}>FARMASSIST · SUPABASE LIVE</Text>
-                <Text style={styles.brandSub}>Maharashtra & Central Scheme Portal</Text>
+                <Text style={styles.brandText}>{ui("FARMASSIST · SUPABASE LIVE")}</Text>
+                <Text style={styles.brandSub}>{ui("Maharashtra & Central Scheme Portal")}</Text>
               </View>
             </View>
             <LanguageButton />
           </View>
 
-          <Text style={styles.eyebrow}>CHOOSE USER TYPE</Text>
-          <Text style={styles.title}>Welcome to FarmAssist</Text>
+          <Text style={styles.eyebrow}>{ui("CHOOSE USER TYPE")}</Text>
+          <Text style={styles.title}>{ui("Welcome to FarmAssist")}</Text>
           <Text style={styles.body}>
-            Sign in as a Farmer to get personalized schemes, AI doubt help & autofill, or as an Admin to monitor the live Farmers & Schemes databases.
+            {ui("Sign in as a Farmer to get personalized schemes, AI doubt help & autofill, or as an Admin to monitor the live Farmers & Schemes databases.")}
           </Text>
 
           <View style={styles.roleSwitch}>
@@ -182,7 +184,7 @@ export default function RoleLoginAndRegisterScreen() {
                 color={roleTab === "farmer" ? colors.paper : colors.leaf}
               />
               <Text style={[styles.roleText, roleTab === "farmer" && styles.roleTextActive]}>
-                Farmer
+                {ui("Farmer")}
               </Text>
             </Pressable>
             <Pressable
@@ -198,7 +200,7 @@ export default function RoleLoginAndRegisterScreen() {
                 color={roleTab === "admin" ? colors.paper : colors.leaf}
               />
               <Text style={[styles.roleText, roleTab === "admin" && styles.roleTextActive]}>
-                Admin (DB Only)
+                {ui("Admin (DB Only)")}
               </Text>
             </Pressable>
           </View>
@@ -216,7 +218,7 @@ export default function RoleLoginAndRegisterScreen() {
                   <Text
                     style={[styles.subTabText, farmerMode === "register" && styles.subTabTextActive]}
                   >
-                    + Register New Farmer
+                    {ui("+ Register New Farmer")}
                   </Text>
                 </Pressable>
                 <Pressable
@@ -229,7 +231,7 @@ export default function RoleLoginAndRegisterScreen() {
                   <Text
                     style={[styles.subTabText, farmerMode === "signin" && styles.subTabTextActive]}
                   >
-                    Existing Farmer Sign In
+                    {ui("Existing Farmer Sign In")}
                   </Text>
                 </Pressable>
               </View>
@@ -237,24 +239,24 @@ export default function RoleLoginAndRegisterScreen() {
               {farmerMode === "register" ? (
                 <View style={{ gap: 10 }}>
                   <Text style={styles.helperText}>
-                    Your registration saves directly to Supabase Postgres and appears live in the Admin database.
+                    {ui("Your registration saves directly to Supabase Postgres and appears live in the Admin database.")}
                   </Text>
                   <View style={styles.field}>
-                    <Text style={styles.label}>Full Name *</Text>
+                    <Text style={styles.label}>{ui("Full Name *")}</Text>
                     <TextInput
                       value={fullName}
                       onChangeText={setFullName}
-                      placeholder="e.g. Suresh Kulkarni"
+                      placeholder={ui("e.g. Suresh Kulkarni")}
                       placeholderTextColor={colors.muted}
                       style={styles.input}
                     />
                   </View>
                   <View style={styles.field}>
-                    <Text style={styles.label}>Mobile Number *</Text>
+                    <Text style={styles.label}>{ui("Mobile Number *")}</Text>
                     <TextInput
                       value={mobileNumber}
                       onChangeText={setMobileNumber}
-                      placeholder="10-digit mobile number"
+                      placeholder={ui("10-digit mobile number")}
                       placeholderTextColor={colors.muted}
                       keyboardType="phone-pad"
                       style={styles.input}
@@ -262,21 +264,21 @@ export default function RoleLoginAndRegisterScreen() {
                   </View>
                   <View style={styles.twoCols}>
                     <View style={[styles.col, styles.field]}>
-                      <Text style={styles.label}>District *</Text>
+                      <Text style={styles.label}>{ui("District *")}</Text>
                       <TextInput
                         value={district}
                         onChangeText={setDistrict}
-                        placeholder="Pune / Nashik / Wardha"
+                        placeholder={ui("Pune / Nashik / Wardha")}
                         placeholderTextColor={colors.muted}
                         style={styles.input}
                       />
                     </View>
                     <View style={[styles.col, styles.field]}>
-                      <Text style={styles.label}>Taluka</Text>
+                      <Text style={styles.label}>{ui("Taluka")}</Text>
                       <TextInput
                         value={taluka}
                         onChangeText={setTaluka}
-                        placeholder="Taluka"
+                        placeholder={ui("Taluka")}
                         placeholderTextColor={colors.muted}
                         style={styles.input}
                       />
@@ -284,17 +286,17 @@ export default function RoleLoginAndRegisterScreen() {
                   </View>
                   <View style={styles.twoCols}>
                     <View style={[styles.col, styles.field]}>
-                      <Text style={styles.label}>State</Text>
+                      <Text style={styles.label}>{ui("State")}</Text>
                       <TextInput
                         value={stateName}
                         onChangeText={setStateName}
-                        placeholder="Maharashtra"
+                        placeholder={ui("Maharashtra")}
                         placeholderTextColor={colors.muted}
                         style={styles.input}
                       />
                     </View>
                     <View style={[styles.col, styles.field]}>
-                      <Text style={styles.label}>Land Area (Ha)</Text>
+                      <Text style={styles.label}>{ui("Land Area (Ha)")}</Text>
                       <TextInput
                         value={areaHa}
                         onChangeText={setAreaHa}
@@ -306,18 +308,18 @@ export default function RoleLoginAndRegisterScreen() {
                     </View>
                   </View>
                   <View style={styles.field}>
-                    <Text style={styles.label}>Primary Crop</Text>
+                    <Text style={styles.label}>{ui("Primary Crop")}</Text>
                     <TextInput
                       value={primaryCrop}
                       onChangeText={setPrimaryCrop}
-                      placeholder="Soybean / Onion / Cotton / Grapes"
+                      placeholder={ui("Soybean / Onion / Cotton / Grapes")}
                       placeholderTextColor={colors.muted}
                       style={styles.input}
                     />
                   </View>
 
                   <View style={styles.field}>
-                    <Text style={styles.label}>Gender</Text>
+                    <Text style={styles.label}>{ui("Gender")}</Text>
                     <View style={styles.chipRow}>
                       {(["male", "female"] as const).map((g) => (
                         <Pressable
@@ -326,7 +328,7 @@ export default function RoleLoginAndRegisterScreen() {
                           style={[styles.chip, gender === g && styles.chipActive]}
                         >
                           <Text style={[styles.chipText, gender === g && styles.chipTextActive]}>
-                            {g.toUpperCase()}
+                            {ui(g)}
                           </Text>
                         </Pressable>
                       ))}
@@ -334,7 +336,7 @@ export default function RoleLoginAndRegisterScreen() {
                   </View>
 
                   <View style={styles.field}>
-                    <Text style={styles.label}>Category</Text>
+                    <Text style={styles.label}>{ui("Category")}</Text>
                     <View style={styles.chipRow}>
                       {(["general", "obc", "sc", "st"] as const).map((c) => (
                         <Pressable
@@ -345,7 +347,7 @@ export default function RoleLoginAndRegisterScreen() {
                           <Text
                             style={[styles.chipText, casteCategory === c && styles.chipTextActive]}
                           >
-                            {c.toUpperCase()}
+                            {ui(c)}
                           </Text>
                         </Pressable>
                       ))}
@@ -353,7 +355,7 @@ export default function RoleLoginAndRegisterScreen() {
                   </View>
 
                   <View style={styles.field}>
-                    <Text style={styles.label}>Irrigation Source</Text>
+                    <Text style={styles.label}>{ui("Irrigation Source")}</Text>
                     <View style={styles.chipRow}>
                       {(["well", "canal", "drip", "rainfed"] as const).map((src) => (
                         <Pressable
@@ -364,7 +366,7 @@ export default function RoleLoginAndRegisterScreen() {
                           <Text
                             style={[styles.chipText, irrigation === src && styles.chipTextActive]}
                           >
-                            {src}
+                            {ui(src)}
                           </Text>
                         </Pressable>
                       ))}
@@ -374,7 +376,7 @@ export default function RoleLoginAndRegisterScreen() {
                   {error ? <Text style={styles.error}>{error}</Text> : null}
 
                   <ActionButton
-                    title={busy ? "Registering in Supabase…" : "Register & Check My Schemes"}
+                    title={busy ? ui("Registering in Supabase…") : ui("Register & Check My Schemes")}
                     icon="how-to-reg"
                     onPress={() => void handleRegisterFarmer()}
                   />
@@ -382,27 +384,27 @@ export default function RoleLoginAndRegisterScreen() {
               ) : (
                 <View style={{ gap: 10 }}>
                   <Text style={styles.helperText}>
-                    Enter your registered Mobile Number, Farmer Code, or Full Name, or tap a farmer account below.
+                    {ui("Enter your registered Mobile Number, Farmer Code, or Full Name, or tap a farmer account below.")}
                   </Text>
                   <View style={styles.field}>
-                    <Text style={styles.label}>Mobile Number / Farmer Code / Name</Text>
+                    <Text style={styles.label}>{ui("Mobile Number / Farmer Code / Name")}</Text>
                     <TextInput
                       value={identifier}
                       onChangeText={setIdentifier}
-                      placeholder="e.g. 9823011223 or FRM-MH-001"
+                      placeholder={ui("e.g. 9823011223 or FRM-MH-001")}
                       placeholderTextColor={colors.muted}
                       style={styles.input}
                     />
                   </View>
                   {error ? <Text style={styles.error}>{error}</Text> : null}
                   <ActionButton
-                    title={busy ? "Signing in…" : "Sign In as Farmer"}
+                    title={busy ? ui("Signing in…") : ui("Sign In as Farmer")}
                     icon="login"
                     onPress={() => void handleFarmerSignIn()}
                   />
 
                   <Text style={[styles.label, { marginTop: 6 }]}>
-                    Quick Demo Switch ({farmersListQuery.data?.length ?? 0} live in DB):
+                    {ui("Quick Demo Switch ({count} live in DB):").replace("{count}", String(farmersListQuery.data?.length ?? 0))}
                   </Text>
                   {farmersListQuery.isLoading ? (
                     <ActivityIndicator color={colors.leaf} />
@@ -420,7 +422,7 @@ export default function RoleLoginAndRegisterScreen() {
                               {f.farmerCode} · {f.district} · {f.crops.map((c) => c.cropName).join(", ")}
                             </Text>
                           </View>
-                          <Pill tone="green">Sign In</Pill>
+                          <Pill tone="green">{ui("Sign In")}</Pill>
                         </Pressable>
                       ))}
                     </View>
@@ -433,30 +435,30 @@ export default function RoleLoginAndRegisterScreen() {
               <View style={styles.adminBanner}>
                 <Icon name="storage" size={22} color={colors.leaf} />
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.adminBannerTitle}>Admin Database Console Only</Text>
+                  <Text style={styles.adminBannerTitle}>{ui("Admin Database Console Only")}</Text>
                   <Text style={styles.adminBannerBody}>
-                    Admins exclusively view and manage the live Supabase Farmers Database and Schemes Database (new farmer registrations appear here automatically).
+                    {ui("Admins exclusively view and manage the live Supabase Farmers Database and Schemes Database (new farmer registrations appear here automatically).")}
                   </Text>
                 </View>
               </View>
 
               <View style={styles.field}>
-                <Text style={styles.label}>Admin Passcode</Text>
+                <Text style={styles.label}>{ui("Admin Passcode")}</Text>
                 <TextInput
                   value={adminPasscode}
                   onChangeText={setAdminPasscode}
-                  placeholder="Enter admin passcode (demo: admin123)"
+                  placeholder={ui("Enter admin passcode (demo: admin123)")}
                   placeholderTextColor={colors.muted}
                   secureTextEntry
                   style={styles.input}
                 />
-                <Text style={styles.helperText}>Default demo admin passcode: admin123</Text>
+                <Text style={styles.helperText}>{ui("Default demo admin passcode: admin123")}</Text>
               </View>
 
               {error ? <Text style={styles.error}>{error}</Text> : null}
 
               <ActionButton
-                title={busy ? "Verifying…" : "Sign In as Admin"}
+                title={busy ? ui("Verifying…") : ui("Sign In as Admin")}
                 icon="admin-panel-settings"
                 onPress={() => void handleAdminSignIn()}
               />
