@@ -254,13 +254,14 @@ export function mapFormFieldsToFarmerProfile(
     let confidence = 0;
     let mappingSource: PortalFieldPreview["mappingSource"] = "unmapped";
 
+    // Pass 1: exact normalized match on portal-specific aliases
     if (portal) {
       for (const [uniKey, aliases] of Object.entries(portal.fieldAliases)) {
         for (const alias of aliases) {
           const normAlias = normalizeText(alias);
-          if (searchCandidates.some((c) => candidateMatchesAlias(c, normAlias))) {
+          if (searchCandidates.some((c) => c === normAlias)) {
             matchedKey = uniKey;
-            confidence = 0.96;
+            confidence = 0.98;
             mappingSource = "site_config";
             break;
           }
@@ -269,6 +270,39 @@ export function mapFormFieldsToFarmerProfile(
       }
     }
 
+    // Pass 2: exact normalized match on universal synonyms (prevents "crop season" matching "crop")
+    if (!matchedKey) {
+      for (const [uniKey, aliases] of Object.entries(UNIVERSAL_LABEL_SYNONYMS)) {
+        for (const alias of aliases) {
+          const normAlias = normalizeText(alias);
+          if (searchCandidates.some((c) => c === normAlias)) {
+            matchedKey = uniKey;
+            confidence = 0.94;
+            mappingSource = "label_alias";
+            break;
+          }
+        }
+        if (matchedKey) break;
+      }
+    }
+
+    // Pass 3: partial/token match on portal-specific aliases
+    if (!matchedKey && portal) {
+      for (const [uniKey, aliases] of Object.entries(portal.fieldAliases)) {
+        for (const alias of aliases) {
+          const normAlias = normalizeText(alias);
+          if (searchCandidates.some((c) => candidateMatchesAlias(c, normAlias))) {
+            matchedKey = uniKey;
+            confidence = 0.95;
+            mappingSource = "site_config";
+            break;
+          }
+        }
+        if (matchedKey) break;
+      }
+    }
+
+    // Pass 4: partial/token match on universal synonyms
     if (!matchedKey) {
       for (const [uniKey, aliases] of Object.entries(UNIVERSAL_LABEL_SYNONYMS)) {
         for (const alias of aliases) {
@@ -357,4 +391,86 @@ export function mapFormFieldsToFarmerProfile(
       isRequired: Boolean(field.isRequired),
     };
   });
+}
+
+export function getSchemeSpecificFormFields(schemeCode: string): PortalFormFieldInput[] {
+  const code = schemeCode.toUpperCase();
+  const baseFields: PortalFormFieldInput[] = [
+    { fieldKey: "applicant_name", labelText: "Applicant / Farmer Full Name", isRequired: true },
+    { fieldKey: "mobile_no", labelText: "Mobile Number", isRequired: true },
+    { fieldKey: "state", labelText: "State", isRequired: true },
+    { fieldKey: "district", labelText: "District", isRequired: true },
+    { fieldKey: "taluka", labelText: "Taluka / Block", isRequired: false },
+    { fieldKey: "village", labelText: "Village", isRequired: false },
+    { fieldKey: "survey_no", labelText: "Survey / Gat Number", isRequired: true },
+    { fieldKey: "land_area", labelText: "Total Land Area (Ha)", isRequired: true },
+  ];
+
+  const extraByScheme: PortalFormFieldInput[] = [];
+
+  if (["PM-KISAN", "NSMNY", "PM-KMY", "GOPINATH-MUNDE-APGHAT"].includes(code)) {
+    extraByScheme.push(
+      { fieldKey: "gender", labelText: "Gender", isRequired: true },
+      { fieldKey: "age", labelText: "Age", isRequired: code === "PM-KMY" || code === "GOPINATH-MUNDE-APGHAT" },
+      { fieldKey: "caste_category", labelText: "Caste Category", isRequired: true },
+    );
+  }
+
+  if (["BAKSY", "BIRSA-MUNDA"].includes(code)) {
+    extraByScheme.push(
+      { fieldKey: "caste_category", labelText: "Social / Caste Category", isRequired: true },
+      { fieldKey: "annual_income", labelText: "Annual Family Income", isRequired: true },
+      { fieldKey: "irrigation", labelText: "Irrigation Source", isRequired: true },
+    );
+  }
+
+  if (["PMFBY", "RWBCIS", "PM-AASHA", "E-NAM", "PKVY", "JAIVIK-SHETI-MH", "SHC", "RAD"].includes(code)) {
+    extraByScheme.push(
+      { fieldKey: "crop_name", labelText: "Crop Name", isRequired: true },
+      { fieldKey: "crop_season", labelText: "Crop Season", isRequired: true },
+    );
+  }
+
+  if (
+    [
+      "PMKSY",
+      "PDMC",
+      "PMKSY-PDMC-MH",
+      "PM-KUSUM",
+      "MAGEL-TYALA-SHETTALE",
+      "MAGEL-TYALA-SAUR-PUMP",
+      "BALIRAJA-MOFAT-VIJ",
+      "POCRA",
+      "BHAUSAHEB-FUNDKAR",
+    ].includes(code)
+  ) {
+    extraByScheme.push(
+      { fieldKey: "irrigation", labelText: "Irrigation Source", isRequired: true },
+      { fieldKey: "ownership", labelText: "Land Ownership Status", isRequired: true },
+    );
+  }
+
+  if (["NAMO-DRONE-DIDI", "SMAM", "AGRISTACK", "SMART-MH", "JAN-VAN-VIKAS"].includes(code)) {
+    extraByScheme.push(
+      { fieldKey: "farmer_category", labelText: "Farmer Category", isRequired: false },
+      { fieldKey: "gender", labelText: "Gender", isRequired: code === "NAMO-DRONE-DIDI" },
+    );
+  }
+
+  const bankFields: PortalFormFieldInput[] = [
+    { fieldKey: "bank_name", labelText: "Bank Name", isRequired: true },
+    { fieldKey: "ifsc_code", labelText: "IFSC Code", isRequired: true },
+    { fieldKey: "account_no", labelText: "Bank Account Number", isRequired: true },
+  ];
+
+  // Deduplicate by fieldKey while preserving order
+  const seen = new Set<string>();
+  const combined: PortalFormFieldInput[] = [];
+  for (const f of [...baseFields, ...extraByScheme, ...bankFields]) {
+    if (!seen.has(f.fieldKey)) {
+      seen.add(f.fieldKey);
+      combined.push(f);
+    }
+  }
+  return combined;
 }

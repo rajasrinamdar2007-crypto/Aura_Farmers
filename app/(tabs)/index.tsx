@@ -31,6 +31,7 @@ export default function HomeScreen() {
     rankedSchemes,
     evaluationSummary,
     realtimeStatus,
+    openAssistantWithQuery,
   } = useApp();
   const router = useRouter();
   const [tutorialStep, setTutorialStep] = useState(0);
@@ -47,8 +48,7 @@ export default function HomeScreen() {
       Animated.timing(pulse, { toValue: 1.06, duration: 180, useNativeDriver: true }),
       Animated.spring(pulse, { toValue: 1, useNativeDriver: true }),
     ]).start();
-    setShowVoiceToast(true);
-    setTimeout(() => setShowVoiceToast(false), 2200);
+    openAssistantWithQuery();
   };
 
   return (
@@ -94,7 +94,7 @@ export default function HomeScreen() {
         </AnimatedEntrance>
 
         <AnimatedEntrance delay={130}>
-          <View style={styles.questionCard}>
+          <Pressable onPress={playPulse} style={styles.questionCard}>
             <View style={styles.questionIcon}>
               <Icon name="graphic-eq" size={20} color={colors.leaf} />
             </View>
@@ -108,7 +108,7 @@ export default function HomeScreen() {
             >
               <Icon name="mic-none" size={20} color={colors.paper} />
             </Pressable>
-          </View>
+          </Pressable>
         </AnimatedEntrance>
 
         {showVoiceToast ? (

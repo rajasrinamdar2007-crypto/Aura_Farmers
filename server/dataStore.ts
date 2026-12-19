@@ -11,6 +11,16 @@ import {
   schemes,
   supportedPortals,
 } from "../drizzle/schema";
+import {
+  pgDocumentTypes,
+  pgFarmerDocuments,
+  pgFarmers,
+  pgFarmerSchemeMatches,
+  pgSchemeApplications,
+  pgSchemeCategories,
+  pgSchemes,
+  pgSupportedPortals,
+} from "../drizzle/pgSchema";
 import type {
   AutofillFieldItem,
   PortalFieldPreview,
@@ -20,6 +30,7 @@ import { getDb } from "./db";
 import {
   buildCanonicalAutofillFields,
   detectPortalForSchemeOrUrl,
+  getSchemeSpecificFormFields,
   mapFormFieldsToFarmerProfile,
   type PortalFormFieldInput,
 } from "./engines/autofill/fieldMapper";
@@ -38,8 +49,8 @@ import {
   SCHEME_CATEGORIES_SEED,
   SCHEMES_CATALOG_SEED,
   type RuleGroupSpec,
-  type SchemeSeedItem,
 } from "./seed-data/schemesCatalog";
+import { ensureSupabaseSchema, getSupabaseDb } from "./supabaseDb";
 
 export interface StoredCategory {
   id: number;
@@ -138,7 +149,18 @@ interface LocalDatabaseSnapshot {
 const DEFAULT_DB_FILE = path.resolve(process.cwd(), ".data", "aura-farmers-db.json");
 const engine = new EligibilityEngine();
 
-function computeCompleteness(farmer: Partial<StoredFarmer>): number {
+function computeCompleteness(farmer: {
+  fullName?: string | null;
+  district?: string | null;
+  state?: string | null;
+  mobileNumber?: string | null;
+  hasLandRecord?: boolean | null;
+  totalAreaHa?: number | null;
+  crops?: unknown[] | null;
+  bankAccountNumber?: string | null;
+  ifscCode?: string | null;
+  hasAadhaar?: boolean | null;
+}): number {
   let score = 20;
   if (farmer.fullName) score += 15;
   if (farmer.district && farmer.state) score += 10;
@@ -155,10 +177,12 @@ class FarmerSchemesDataStore {
   private initialized = false;
   private initPromise: Promise<void> | null = null;
   private dbFilePath = DEFAULT_DB_FILE;
-  private storageMode: "mysql" | "local_json" = "local_json";
+  private forceLocalOnly = false;
+  private storageMode: "supabase_postgres" | "mysql" | "local_json" = "local_json";
 
   setDbFilePathForTests(filePath: string) {
     this.dbFilePath = filePath;
+    this.forceLocalOnly = true;
     this.localDb = null;
     this.initialized = false;
     this.initPromise = null;
@@ -168,6 +192,12 @@ class FarmerSchemesDataStore {
     return {
       mode: this.storageMode,
       dbFilePath: this.storageMode === "local_json" ? this.dbFilePath : null,
+      provider:
+        this.storageMode === "supabase_postgres"
+          ? "Supabase PostgreSQL (bom1)"
+          : this.storageMode === "mysql"
+            ? "MySQL"
+            : "Local JSON",
     };
   }
 
@@ -179,19 +209,44 @@ class FarmerSchemesDataStore {
   }
 
   private async _init(): Promise<void> {
-    const db = await getDb();
-    if (db) {
+    if (!this.forceLocalOnly) {
+      // 1. Supabase Postgres (Primary Cloud Hosting)
       try {
-        // Probe MySQL tables and seed if empty
-        const existingSchemes = await db.select().from(schemes).limit(1);
-        this.storageMode = "mysql";
-        if (existingSchemes.length === 0) {
-          await this.seedMysql(db);
+        const supa = await getSupabaseDb();
+        if (supa) {
+          await ensureSupabaseSchema(supa.pool);
+          this.storageMode = "supabase_postgres";
+          const existingSchemes = await supa.db.select().from(pgSchemes).limit(1);
+          if (existingSchemes.length === 0) {
+            await this.seedSupabase(supa.db);
+          }
+          this.initialized = true;
+          return;
         }
-        this.initialized = true;
-        return;
       } catch (err) {
-        console.warn("[DataStore] MySQL unreachable or schema not pushed; falling back to local relational store.", err instanceof Error ? err.message : "");
+        console.warn(
+          "[DataStore] Supabase Postgres unreachable, trying next store:",
+          err instanceof Error ? err.message : "",
+        );
+      }
+
+      // 2. MySQL Fallback (when mysql:// DATABASE_URL is configured)
+      const db = await getDb();
+      if (db) {
+        try {
+          const existingSchemes = await db.select().from(schemes).limit(1);
+          this.storageMode = "mysql";
+          if (existingSchemes.length === 0) {
+            await this.seedMysql(db);
+          }
+          this.initialized = true;
+          return;
+        } catch (err) {
+          console.warn(
+            "[DataStore] MySQL unreachable; falling back to local relational store.",
+            err instanceof Error ? err.message : "",
+          );
+        }
       }
     }
 
@@ -199,6 +254,287 @@ class FarmerSchemesDataStore {
     this.loadOrSeedLocal();
     this.initialized = true;
   }
+
+  // ==========================================================================
+  // SUPABASE POSTGRES IMPLEMENTATION
+  // ==========================================================================
+
+  private async seedSupabase(
+    db: NonNullable<Awaited<ReturnType<typeof getSupabaseDb>>>["db"],
+  ): Promise<void> {
+    for (const c of SCHEME_CATEGORIES_SEED) {
+      await db
+        .insert(pgSchemeCategories)
+        .values(c)
+        .onConflictDoUpdate({ target: pgSchemeCategories.code, set: { nameEn: c.nameEn } });
+    }
+    for (const d of DOCUMENT_TYPES_SEED) {
+      await db
+        .insert(pgDocumentTypes)
+        .values(d)
+        .onConflictDoUpdate({ target: pgDocumentTypes.code, set: { nameEn: d.nameEn } });
+    }
+    for (const p of SUPPORTED_PORTALS_SEED) {
+      await db
+        .insert(pgSupportedPortals)
+        .values(p)
+        .onConflictDoUpdate({
+          target: pgSupportedPortals.portalCode,
+          set: { portalName: p.portalName },
+        });
+    }
+    for (const s of SCHEMES_CATALOG_SEED) {
+      await db
+        .insert(pgSchemes)
+        .values({
+          schemeCode: s.schemeCode,
+          slug: s.slug,
+          nameEn: s.nameEn,
+          nameHi: s.nameHi,
+          nameMr: s.nameMr,
+          jurisdiction: s.jurisdiction,
+          stateName: s.stateName,
+          departmentName: s.departmentName,
+          primaryPortalUrl: s.primaryPortalUrl,
+          categories: s.categories,
+          summaryEn: s.summaryEn,
+          summaryHi: s.summaryHi,
+          summaryMr: s.summaryMr,
+          howToApply: s.howToApply,
+          eligibilitySummary: s.eligibilitySummary,
+          helpLine: s.helpLine,
+          helpLineNote: s.helpLineNote,
+          accent: s.accent,
+          tag: s.tag,
+          benefitType: s.benefitType,
+          amountMinInr: s.amountMinInr,
+          amountMaxInr: s.amountMaxInr,
+          subsidyPercentage: s.subsidyPercentage,
+          installmentsPerYear: s.installmentsPerYear,
+          benefitDescriptionEn: s.benefitDescriptionEn,
+          verificationStatus: s.verificationStatus,
+          versionNumber: s.versionNumber,
+          isActive: s.isActive,
+          applicationWindowStatus: s.applicationWindowStatus,
+          isPerpetualWindow: s.isPerpetualWindow,
+          requiredDocs: s.requiredDocs,
+          ruleTree: s.ruleTree as unknown as Record<string, unknown>,
+          formInfo: s.formInfo,
+        })
+        .onConflictDoUpdate({ target: pgSchemes.schemeCode, set: { nameEn: s.nameEn } });
+    }
+
+    for (const f of FARMERS_SEED) {
+      const existing = await db
+        .select()
+        .from(pgFarmers)
+        .where(eq(pgFarmers.farmerCode, f.farmerCode))
+        .limit(1);
+      if (existing.length > 0) continue;
+
+      const [inserted] = await db
+        .insert(pgFarmers)
+        .values({
+          farmerCode: f.farmerCode,
+          onboardingStatus: f.onboardingStatus,
+          fullName: f.fullName,
+          email: f.email,
+          mobileNumber: f.mobileNumber,
+          dateOfBirth: f.dateOfBirth,
+          age: calculateAge(f.dateOfBirth),
+          gender: f.gender,
+          farmerCategory: f.farmerCategory,
+          casteCategory: f.casteCategory,
+          annualIncomeInr: f.annualIncomeInr,
+          bplFlag: f.bplFlag,
+          hasAadhaar: f.hasAadhaar,
+          aadhaarVerified: f.aadhaarVerified,
+          aadhaarNumber: f.aadhaarNumber,
+          farmerIdCode: f.farmerIdCode,
+          isPmKisanBeneficiary: f.isPmKisanBeneficiary,
+          pmKisanEkycDone: f.pmKisanEkycDone,
+          isIncomeTaxPayer: f.isIncomeTaxPayer,
+          isGovtEmployee: f.isGovtEmployee,
+          isInstitutionalLandholder: f.isInstitutionalLandholder,
+          isShgMember: f.isShgMember,
+          hasMsedclAgriConnection: f.hasMsedclAgriConnection,
+          msedclPumpHp: f.msedclPumpHp,
+          preferredLanguage: f.preferredLanguage,
+          verificationStatus: f.verificationStatus,
+          profileCompletenessPct: f.profileCompletenessPct,
+          state: f.state,
+          district: f.district,
+          taluka: f.taluka,
+          village: f.village,
+          pinCode: f.pinCode,
+          isPocraVillage: f.isPocraVillage,
+          isForestBufferVillage: f.isForestBufferVillage,
+          hasLandRecord: f.hasLandRecord,
+          ownershipStatus: f.ownershipStatus,
+          surveyNumber: f.surveyNumber,
+          gatNumber: f.gatNumber,
+          totalAreaHa: f.totalAreaHa,
+          cultivableAreaHa: f.cultivableAreaHa,
+          landSizeBand: f.landSizeBand,
+          soilType: f.soilType,
+          irrigationSource: f.irrigationSource,
+          hasPermanentWaterSource: f.hasPermanentWaterSource,
+          hasElectricPump: f.hasElectricPump,
+          isKonkanDivision: f.isKonkanDivision,
+          crops: f.crops,
+          bankName: f.bankName,
+          bankAccountNumber: f.bankAccountNumber,
+          ifscCode: f.ifscCode,
+          isAadhaarSeeded: f.isAadhaarSeeded,
+          isNpciDbtMapped: f.isNpciDbtMapped,
+        })
+        .returning({ id: pgFarmers.id });
+
+      const farmerId = inserted.id;
+      for (const doc of f.documents) {
+        await db.insert(pgFarmerDocuments).values({
+          farmerId,
+          documentTypeCode: doc.documentTypeCode,
+          availabilityStatus: doc.availabilityStatus,
+          verificationStatus: doc.verificationStatus,
+          fileName: `${doc.documentTypeCode.toLowerCase()}.pdf`,
+          isFlagOnly: true,
+        });
+      }
+      await this.evaluateFarmerSupabase(db, farmerId);
+    }
+  }
+
+  private async evaluateFarmerSupabase(
+    db: NonNullable<Awaited<ReturnType<typeof getSupabaseDb>>>["db"],
+    farmerId: number,
+  ): Promise<RankedSchemeEvaluation[]> {
+    const farmer = await this.getFarmerSupabase(db, farmerId);
+    if (!farmer) return [];
+    const allSchemes = await this.listSchemesSupabase(db);
+    const docTypes = await this.listDocumentTypesSupabase(db);
+    const docTypeMap = new Map<string, DocumentTypeRecord>(docTypes.map((d) => [d.code, d]));
+
+    const ranked = engine.evaluateAllSchemes(farmer, allSchemes, docTypeMap);
+    await db.delete(pgFarmerSchemeMatches).where(eq(pgFarmerSchemeMatches.farmerId, farmerId));
+    if (ranked.length > 0) {
+      await db.insert(pgFarmerSchemeMatches).values(
+        ranked.map((item) => ({
+          farmerId: item.farmerId,
+          schemeId: item.schemeId,
+          schemeCode: item.schemeCode,
+          eligibilityStatus: item.eligibilityStatus,
+          confidenceScore: item.confidenceScore,
+          rankScore: item.rankScore,
+          rankPosition: item.rankPosition,
+          documentReadinessPct: item.documentReadinessPct,
+          scoreBreakdown: item.scoreBreakdown as unknown as Record<string, number>,
+          passedRules: item.passedRules as unknown as Array<Record<string, unknown>>,
+          failedRules: item.failedRules as unknown as Array<Record<string, unknown>>,
+          unknownRules: item.unknownRules as unknown as Array<Record<string, unknown>>,
+          missingInfo: item.missingInfo as unknown as Array<Record<string, unknown>>,
+          missingDocuments: item.missingDocuments as unknown as Array<Record<string, unknown>>,
+          documentChecklist: item.documentChecklist as unknown as Array<Record<string, unknown>>,
+          verificationWarnings: item.verificationWarnings,
+          explanationEn: item.explanationEn,
+          explanationHi: item.explanationHi,
+          explanationMr: item.explanationMr,
+        })),
+      );
+    }
+    return ranked;
+  }
+
+  private async listSchemesSupabase(
+    db: NonNullable<Awaited<ReturnType<typeof getSupabaseDb>>>["db"],
+  ): Promise<StoredScheme[]> {
+    const rows = await db.select().from(pgSchemes).orderBy(pgSchemes.id);
+    return rows.map((r) => ({
+      id: r.id,
+      schemeCode: r.schemeCode,
+      slug: r.slug,
+      nameEn: r.nameEn,
+      nameHi: r.nameHi,
+      nameMr: r.nameMr,
+      jurisdiction: r.jurisdiction as "central" | "state",
+      stateName: r.stateName,
+      departmentName: r.departmentName,
+      primaryPortalUrl: r.primaryPortalUrl,
+      categories: r.categories,
+      summaryEn: r.summaryEn,
+      summaryHi: r.summaryHi,
+      summaryMr: r.summaryMr,
+      howToApply: r.howToApply,
+      eligibilitySummary: r.eligibilitySummary,
+      helpLine: r.helpLine,
+      helpLineNote: r.helpLineNote,
+      accent: r.accent,
+      tag: r.tag,
+      benefitType: r.benefitType,
+      amountMinInr: r.amountMinInr,
+      amountMaxInr: r.amountMaxInr,
+      subsidyPercentage: r.subsidyPercentage,
+      installmentsPerYear: r.installmentsPerYear,
+      benefitDescriptionEn: r.benefitDescriptionEn,
+      verificationStatus: r.verificationStatus as StoredScheme["verificationStatus"],
+      versionNumber: r.versionNumber,
+      isActive: r.isActive,
+      applicationWindowStatus: r.applicationWindowStatus as StoredScheme["applicationWindowStatus"],
+      isPerpetualWindow: r.isPerpetualWindow,
+      requiredDocs: r.requiredDocs,
+      ruleTree: r.ruleTree as unknown as RuleGroupSpec,
+      formInfo: r.formInfo,
+      createdAt: r.createdAt.toISOString(),
+      updatedAt: r.updatedAt.toISOString(),
+    }));
+  }
+
+  private async listDocumentTypesSupabase(
+    db: NonNullable<Awaited<ReturnType<typeof getSupabaseDb>>>["db"],
+  ): Promise<StoredDocumentType[]> {
+    const rows = await db.select().from(pgDocumentTypes).orderBy(pgDocumentTypes.id);
+    return rows.map((r) => ({ ...r }));
+  }
+
+  private async getFarmerSupabase(
+    db: NonNullable<Awaited<ReturnType<typeof getSupabaseDb>>>["db"],
+    farmerId: number,
+  ): Promise<StoredFarmer | null> {
+    const rows = await db.select().from(pgFarmers).where(eq(pgFarmers.id, farmerId)).limit(1);
+    if (rows.length === 0) return null;
+    const f = rows[0];
+    const docs = await db.select().from(pgFarmerDocuments).where(eq(pgFarmerDocuments.farmerId, farmerId));
+    return {
+      ...f,
+      onboardingStatus: f.onboardingStatus as StoredFarmer["onboardingStatus"],
+      email: f.email ?? null,
+      aadhaarNumber: f.aadhaarNumber ?? null,
+      farmerIdCode: f.farmerIdCode ?? null,
+      preferredLanguage: (f.preferredLanguage as StoredFarmer["preferredLanguage"]) || "English",
+      msedclPumpHp: f.msedclPumpHp ?? null,
+      dateOfBirth: f.dateOfBirth ?? null,
+      createdAt: f.createdAt.toISOString(),
+      updatedAt: f.updatedAt.toISOString(),
+      documents: docs.map((d) => ({
+        id: d.id,
+        farmerId: d.farmerId,
+        documentTypeCode: d.documentTypeCode,
+        availabilityStatus: d.availabilityStatus as StoredFarmerDocument["availabilityStatus"],
+        verificationStatus: d.verificationStatus as StoredFarmerDocument["verificationStatus"],
+        fileName: d.fileName ?? null,
+        fileUri: d.fileUri ?? null,
+        mimeType: d.mimeType ?? null,
+        fileSize: d.fileSize ?? null,
+        expiryDate: d.expiryDate ?? null,
+        isFlagOnly: d.isFlagOnly,
+        updatedAt: d.updatedAt.toISOString(),
+      })),
+    };
+  }
+
+  // ==========================================================================
+  // LOCAL JSON & MYSQL HELPERS
+  // ==========================================================================
 
   private loadOrSeedLocal(): void {
     if (fs.existsSync(this.dbFilePath)) {
@@ -567,6 +903,10 @@ class FarmerSchemesDataStore {
 
   async listCategories(): Promise<StoredCategory[]> {
     await this.ensureInitialized();
+    if (this.storageMode === "supabase_postgres") {
+      const supa = (await getSupabaseDb())!;
+      return supa.db.select().from(pgSchemeCategories).orderBy(pgSchemeCategories.id);
+    }
     if (this.storageMode === "mysql") {
       const db = (await getDb())!;
       return db.select().from(schemeCategories);
@@ -576,6 +916,10 @@ class FarmerSchemesDataStore {
 
   async listDocumentTypes(): Promise<StoredDocumentType[]> {
     await this.ensureInitialized();
+    if (this.storageMode === "supabase_postgres") {
+      const supa = (await getSupabaseDb())!;
+      return this.listDocumentTypesSupabase(supa.db);
+    }
     if (this.storageMode === "mysql") {
       return this.listDocumentTypesMysql((await getDb())!);
     }
@@ -584,6 +928,10 @@ class FarmerSchemesDataStore {
 
   async listPortals(): Promise<StoredPortal[]> {
     await this.ensureInitialized();
+    if (this.storageMode === "supabase_postgres") {
+      const supa = (await getSupabaseDb())!;
+      return supa.db.select().from(pgSupportedPortals).orderBy(pgSupportedPortals.id);
+    }
     if (this.storageMode === "mysql") {
       const db = (await getDb())!;
       return db.select().from(supportedPortals);
@@ -593,6 +941,10 @@ class FarmerSchemesDataStore {
 
   async listSchemes(): Promise<StoredScheme[]> {
     await this.ensureInitialized();
+    if (this.storageMode === "supabase_postgres") {
+      const supa = (await getSupabaseDb())!;
+      return this.listSchemesSupabase(supa.db);
+    }
     if (this.storageMode === "mysql") {
       return this.listSchemesMysql((await getDb())!);
     }
@@ -618,6 +970,37 @@ class FarmerSchemesDataStore {
 
   async listFarmers(): Promise<StoredFarmer[]> {
     await this.ensureInitialized();
+    if (this.storageMode === "supabase_postgres") {
+      const supa = (await getSupabaseDb())!;
+      const rows = await supa.db.select().from(pgFarmers).orderBy(pgFarmers.id);
+      const allDocs = await supa.db.select().from(pgFarmerDocuments);
+      return rows.map((f) => ({
+        ...f,
+        onboardingStatus: f.onboardingStatus as StoredFarmer["onboardingStatus"],
+        email: f.email ?? null,
+        aadhaarNumber: f.aadhaarNumber ?? null,
+        farmerIdCode: f.farmerIdCode ?? null,
+        preferredLanguage: (f.preferredLanguage as StoredFarmer["preferredLanguage"]) || "English",
+        msedclPumpHp: f.msedclPumpHp ?? null,
+        dateOfBirth: f.dateOfBirth ?? null,
+        createdAt: f.createdAt.toISOString(),
+        updatedAt: f.updatedAt.toISOString(),
+        documents: allDocs
+          .filter((d) => d.farmerId === f.id)
+          .map((d) => ({
+            ...d,
+            availabilityStatus: d.availabilityStatus as StoredFarmerDocument["availabilityStatus"],
+            verificationStatus: d.verificationStatus as StoredFarmerDocument["verificationStatus"],
+            fileName: d.fileName ?? null,
+            fileUri: d.fileUri ?? null,
+            mimeType: d.mimeType ?? null,
+            fileSize: d.fileSize ?? null,
+            expiryDate: d.expiryDate ?? null,
+            updatedAt: d.updatedAt.toISOString(),
+          })),
+      }));
+    }
+
     if (this.storageMode === "mysql") {
       const db = (await getDb())!;
       const rows = await db.select().from(farmers);
@@ -683,7 +1066,10 @@ class FarmerSchemesDataStore {
 
     const results = engine.evaluateAllSchemes(farmer, allSchemes, docTypeMap);
 
-    if (this.storageMode === "local_json" && this.localDb) {
+    if (this.storageMode === "supabase_postgres") {
+      const supa = (await getSupabaseDb())!;
+      await this.evaluateFarmerSupabase(supa.db, farmer.id);
+    } else if (this.storageMode === "local_json" && this.localDb) {
       this.localDb.matches = [
         ...this.localDb.matches.filter((m) => m.farmerId !== farmer.id),
         ...results,
@@ -728,6 +1114,147 @@ class FarmerSchemesDataStore {
     const districtLower = (input.district ?? "").trim().toLowerCase();
     const isKonkan = input.isKonkanDivision ?? KONKAN_DISTRICTS.has(districtLower);
 
+    if (this.storageMode === "supabase_postgres") {
+      const supa = (await getSupabaseDb())!;
+      const db = supa.db;
+      const { documents: inputDocs, ...farmerFields } = input;
+
+      if (input.id) {
+        const existing = await this.getFarmerSupabase(db, input.id);
+        if (existing) {
+          const merged = { ...existing, ...farmerFields, isKonkanDivision: isKonkan };
+          await db
+            .update(pgFarmers)
+            .set({
+              fullName: merged.fullName,
+              mobileNumber: merged.mobileNumber,
+              district: merged.district,
+              state: merged.state,
+              taluka: merged.taluka,
+              village: merged.village,
+              gender: merged.gender,
+              dateOfBirth: merged.dateOfBirth,
+              age: merged.dateOfBirth ? calculateAge(merged.dateOfBirth) : merged.age,
+              farmerCategory: merged.farmerCategory,
+              casteCategory: merged.casteCategory,
+              annualIncomeInr: merged.annualIncomeInr,
+              totalAreaHa: merged.totalAreaHa,
+              cultivableAreaHa: merged.cultivableAreaHa,
+              landSizeBand: merged.landSizeBand,
+              irrigationSource: merged.irrigationSource,
+              hasPermanentWaterSource: merged.hasPermanentWaterSource,
+              hasMsedclAgriConnection: merged.hasMsedclAgriConnection,
+              msedclPumpHp: merged.msedclPumpHp,
+              isPocraVillage: merged.isPocraVillage,
+              isForestBufferVillage: merged.isForestBufferVillage,
+              isShgMember: merged.isShgMember,
+              isPmKisanBeneficiary: merged.isPmKisanBeneficiary,
+              pmKisanEkycDone: merged.pmKisanEkycDone,
+              isKonkanDivision: isKonkan,
+              surveyNumber: merged.surveyNumber,
+              gatNumber: merged.gatNumber,
+              crops: merged.crops,
+              bankName: merged.bankName,
+              aadhaarNumber: merged.aadhaarNumber,
+              farmerIdCode: merged.farmerIdCode,
+              bankAccountNumber: merged.bankAccountNumber,
+              ifscCode: merged.ifscCode,
+              profileCompletenessPct: computeCompleteness(merged),
+              updatedAt: new Date(),
+            })
+            .where(eq(pgFarmers.id, input.id));
+          await this.evaluateFarmerSupabase(db, input.id);
+          realtimeHub.publish({ type: "farmer_updated", farmerId: input.id });
+          realtimeHub.publish({ type: "evaluation_completed", farmerId: input.id });
+          return this.getFarmer(input.id);
+        }
+      }
+
+      const code = input.farmerCode || `MH-FARMER-${Date.now().toString().slice(-5)}`;
+      const newCrops =
+        input.crops && input.crops.length > 0
+          ? input.crops
+          : [{ cropName: "Onion", season: "rabi", areaHa: input.totalAreaHa ?? 1.5, isHorticulture: true, isOrganic: false }];
+
+      const [inserted] = await db
+        .insert(pgFarmers)
+        .values({
+          farmerCode: code,
+          onboardingStatus: "completed",
+          fullName: input.fullName || "New Farmer",
+          email: input.email || `${code.toLowerCase()}@example.in`,
+          mobileNumber: input.mobileNumber || "",
+          dateOfBirth: input.dateOfBirth || "1990-01-01",
+          age: calculateAge(input.dateOfBirth || "1990-01-01"),
+          gender: input.gender || "male",
+          farmerCategory: input.farmerCategory || "small",
+          casteCategory: input.casteCategory || "general",
+          annualIncomeInr: input.annualIncomeInr ?? 120000,
+          bplFlag: input.bplFlag ?? false,
+          hasAadhaar: input.hasAadhaar ?? true,
+          aadhaarVerified: input.aadhaarVerified ?? true,
+          aadhaarNumber: input.aadhaarNumber || "",
+          farmerIdCode: input.farmerIdCode || "",
+          isPmKisanBeneficiary: input.isPmKisanBeneficiary ?? false,
+          pmKisanEkycDone: input.pmKisanEkycDone ?? false,
+          isIncomeTaxPayer: input.isIncomeTaxPayer ?? false,
+          isGovtEmployee: input.isGovtEmployee ?? false,
+          isInstitutionalLandholder: input.isInstitutionalLandholder ?? false,
+          isShgMember: input.isShgMember ?? false,
+          hasMsedclAgriConnection: input.hasMsedclAgriConnection ?? false,
+          msedclPumpHp: input.msedclPumpHp ?? null,
+          preferredLanguage: input.preferredLanguage || "English",
+          verificationStatus: "verified",
+          profileCompletenessPct: computeCompleteness(input),
+          state: input.state || "Maharashtra",
+          district: input.district || "Nashik",
+          taluka: input.taluka || "",
+          village: input.village || "",
+          pinCode: input.pinCode || "",
+          isPocraVillage: input.isPocraVillage ?? false,
+          isForestBufferVillage: input.isForestBufferVillage ?? false,
+          hasLandRecord: input.hasLandRecord ?? true,
+          ownershipStatus: input.ownershipStatus || "owner",
+          surveyNumber: input.surveyNumber || "",
+          gatNumber: input.gatNumber || "",
+          totalAreaHa: input.totalAreaHa ?? 1.5,
+          cultivableAreaHa: input.cultivableAreaHa ?? input.totalAreaHa ?? 1.5,
+          landSizeBand: input.landSizeBand || "1–2 hectares",
+          soilType: input.soilType || "BLACK_COTTON",
+          irrigationSource: input.irrigationSource || "well",
+          hasPermanentWaterSource: input.hasPermanentWaterSource ?? true,
+          hasElectricPump: input.hasElectricPump ?? false,
+          isKonkanDivision: isKonkan,
+          crops: newCrops,
+          bankName: input.bankName || "Bank of Maharashtra",
+          bankAccountNumber: input.bankAccountNumber || "",
+          ifscCode: input.ifscCode || "",
+          isAadhaarSeeded: input.isAadhaarSeeded ?? true,
+          isNpciDbtMapped: input.isNpciDbtMapped ?? true,
+        })
+        .returning({ id: pgFarmers.id });
+
+      const newId = inserted.id;
+      const initialDocs = inputDocs ?? [
+        { documentTypeCode: "AADHAAR", availabilityStatus: "AVAILABLE" as const, verificationStatus: "verified" as const },
+        { documentTypeCode: "LAND_7_12", availabilityStatus: "AVAILABLE" as const, verificationStatus: "verified" as const },
+      ];
+      for (const doc of initialDocs) {
+        await db.insert(pgFarmerDocuments).values({
+          farmerId: newId,
+          documentTypeCode: doc.documentTypeCode,
+          availabilityStatus: doc.availabilityStatus,
+          verificationStatus: doc.verificationStatus,
+          fileName: `${doc.documentTypeCode.toLowerCase()}.pdf`,
+          isFlagOnly: true,
+        });
+      }
+      await this.evaluateFarmerSupabase(db, newId);
+      realtimeHub.publish({ type: "farmer_updated", farmerId: newId });
+      realtimeHub.publish({ type: "evaluation_completed", farmerId: newId });
+      return this.getFarmer(newId);
+    }
+
     if (this.storageMode === "local_json" && this.localDb) {
       if (input.id) {
         const idx = this.localDb.farmers.findIndex((f) => f.id === input.id);
@@ -744,7 +1271,6 @@ class FarmerSchemesDataStore {
           next.profileCompletenessPct = computeCompleteness(next);
           this.localDb.farmers[idx] = next;
 
-          // Sync Aadhaar document flag automatically if hasAadhaar changed
           const hasAadhaarDoc = this.localDb.farmerDocuments.find(
             (d) => d.farmerId === next.id && d.documentTypeCode === "AADHAAR",
           );
@@ -868,46 +1394,6 @@ class FarmerSchemesDataStore {
 
     // MySQL path
     const db = (await getDb())!;
-    if (input.id) {
-      await db
-        .update(farmers)
-        .set({
-          fullName: input.fullName,
-          mobileNumber: input.mobileNumber,
-          district: input.district,
-          state: input.state,
-          taluka: input.taluka,
-          village: input.village,
-          gender: input.gender,
-          farmerCategory: input.farmerCategory,
-          casteCategory: input.casteCategory,
-          annualIncomeInr: input.annualIncomeInr,
-          totalAreaHa: input.totalAreaHa,
-          cultivableAreaHa: input.cultivableAreaHa,
-          landSizeBand: input.landSizeBand,
-          irrigationSource: input.irrigationSource,
-          hasPermanentWaterSource: input.hasPermanentWaterSource,
-          hasMsedclAgriConnection: input.hasMsedclAgriConnection,
-          msedclPumpHp: input.msedclPumpHp,
-          isPocraVillage: input.isPocraVillage,
-          isForestBufferVillage: input.isForestBufferVillage,
-          isShgMember: input.isShgMember,
-          isPmKisanBeneficiary: input.isPmKisanBeneficiary,
-          pmKisanEkycDone: input.pmKisanEkycDone,
-          isKonkanDivision: isKonkan,
-          crops: input.crops,
-          aadhaarNumber: input.aadhaarNumber,
-          farmerIdCode: input.farmerIdCode,
-          bankAccountNumber: input.bankAccountNumber,
-          ifscCode: input.ifscCode,
-        })
-        .where(eq(farmers.id, input.id));
-      await this.evaluateFarmerMysql(db, input.id);
-      realtimeHub.publish({ type: "farmer_updated", farmerId: input.id });
-      realtimeHub.publish({ type: "evaluation_completed", farmerId: input.id });
-      return this.getFarmer(input.id);
-    }
-
     const code = input.farmerCode || `MH-FARMER-${Date.now().toString().slice(-4)}`;
     const inserted = await db.insert(farmers).values({
       farmerCode: code,
@@ -948,9 +1434,47 @@ class FarmerSchemesDataStore {
   }): Promise<StoredFarmer> {
     await this.ensureInitialized();
     const now = new Date().toISOString();
-    const verStatus = input.verificationStatus ?? (input.availabilityStatus === "AVAILABLE" ? "verified" : "pending");
+    const verStatus =
+      input.verificationStatus ?? (input.availabilityStatus === "AVAILABLE" ? "verified" : "pending");
 
-    if (this.storageMode === "local_json" && this.localDb) {
+    if (this.storageMode === "supabase_postgres") {
+      const supa = (await getSupabaseDb())!;
+      const db = supa.db;
+      const existing = await db
+        .select()
+        .from(pgFarmerDocuments)
+        .where(eq(pgFarmerDocuments.farmerId, input.farmerId));
+      const match = existing.find((d) => d.documentTypeCode === input.documentTypeCode);
+      if (input.availabilityStatus === "MISSING" && match) {
+        await db.delete(pgFarmerDocuments).where(eq(pgFarmerDocuments.id, match.id));
+      } else if (match) {
+        await db
+          .update(pgFarmerDocuments)
+          .set({
+            availabilityStatus: input.availabilityStatus,
+            verificationStatus: verStatus,
+            fileName: input.fileName ?? match.fileName,
+            fileUri: input.fileUri ?? match.fileUri,
+            mimeType: input.mimeType ?? match.mimeType,
+            fileSize: input.fileSize ?? match.fileSize,
+            updatedAt: new Date(),
+          })
+          .where(eq(pgFarmerDocuments.id, match.id));
+      } else if (input.availabilityStatus !== "MISSING") {
+        await db.insert(pgFarmerDocuments).values({
+          farmerId: input.farmerId,
+          documentTypeCode: input.documentTypeCode,
+          availabilityStatus: input.availabilityStatus,
+          verificationStatus: verStatus,
+          fileName: input.fileName ?? `${input.documentTypeCode.toLowerCase()}.pdf`,
+          fileUri: input.fileUri ?? null,
+          mimeType: input.mimeType ?? "application/pdf",
+          fileSize: input.fileSize ?? null,
+          isFlagOnly: !input.fileUri,
+        });
+      }
+      await this.evaluateFarmerSupabase(db, input.farmerId);
+    } else if (this.storageMode === "local_json" && this.localDb) {
       const existing = this.localDb.farmerDocuments.find(
         (d) => d.farmerId === input.farmerId && d.documentTypeCode === input.documentTypeCode,
       );
@@ -1049,7 +1573,113 @@ class FarmerSchemesDataStore {
   }): Promise<StoredScheme> {
     await this.ensureInitialized();
     const now = new Date().toISOString();
+    const codeUpper = input.schemeCode.toUpperCase();
     const slug = input.schemeCode.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+    const defaultRuleTree: RuleGroupSpec = {
+      logicalOperator: "AND",
+      groupName: `${codeUpper} Eligibility`,
+      rules: [
+        {
+          ruleCode: `${codeUpper}_LAND`,
+          ruleName: "Cultivable Land Record",
+          descriptionEn: "Farmer must hold cultivable land record",
+          fieldPath: "land.has_land_record",
+          operator: "EQUALS",
+          expectedValue: true,
+          isMandatory: true,
+          verificationStatus: "verified",
+        },
+        ...(input.jurisdiction === "state"
+          ? [
+              {
+                ruleCode: `${codeUpper}_STATE`,
+                ruleName: "Maharashtra Resident",
+                descriptionEn: "Must be a resident farmer of Maharashtra",
+                fieldPath: "address.state",
+                operator: "EQUALS",
+                expectedValue: input.stateName || "Maharashtra",
+                isMandatory: true,
+                verificationStatus: "verified" as const,
+              },
+            ]
+          : []),
+      ],
+      children: [],
+    };
+    const defaultDocs = [
+      { code: "AADHAAR", isMandatory: true, requiresVerification: true },
+      { code: "LAND_7_12", isMandatory: true, requiresVerification: false },
+      { code: "BANK_PASSBOOK", isMandatory: true, requiresVerification: false },
+    ];
+    const defaultForm = {
+      formType: "ONLINE_APPLICATION",
+      formName: `${input.nameEn} Application`,
+      portalUrl: input.primaryPortalUrl ?? "https://mahadbt.maharashtra.gov.in/",
+      offlinePdfPath: "",
+    };
+
+    if (this.storageMode === "supabase_postgres") {
+      const supa = (await getSupabaseDb())!;
+      const db = supa.db;
+      if (input.id) {
+        await db
+          .update(pgSchemes)
+          .set({
+            nameEn: input.nameEn,
+            nameHi: input.nameHi ?? null,
+            nameMr: input.nameMr ?? null,
+            jurisdiction: input.jurisdiction,
+            summaryEn: input.summaryEn,
+            isActive: input.isActive ?? true,
+            updatedAt: new Date(),
+          })
+          .where(eq(pgSchemes.id, input.id));
+        realtimeHub.publish({ type: "scheme_updated", schemeId: input.id });
+        return (await this.getSchemeBySlugOrId(input.id))!;
+      }
+
+      const [inserted] = await db
+        .insert(pgSchemes)
+        .values({
+          schemeCode: codeUpper,
+          slug,
+          nameEn: input.nameEn,
+          nameHi: input.nameHi ?? null,
+          nameMr: input.nameMr ?? null,
+          jurisdiction: input.jurisdiction,
+          stateName: input.stateName ?? (input.jurisdiction === "state" ? "Maharashtra" : null),
+          departmentName: input.departmentName ?? "Department of Agriculture",
+          primaryPortalUrl: input.primaryPortalUrl ?? "https://mahadbt.maharashtra.gov.in/",
+          categories: input.categories.length > 0 ? input.categories : ["income"],
+          summaryEn: input.summaryEn,
+          summaryHi: input.nameHi ?? input.summaryEn,
+          summaryMr: input.nameMr ?? input.summaryEn,
+          howToApply: input.howToApply ?? "Apply via official government portal.",
+          eligibilitySummary: input.summaryEn,
+          helpLine: "18001801551",
+          helpLineNote: "Government Kisan Call Centre",
+          accent: "#5FAF78",
+          tag: input.tag ?? "Verified Scheme",
+          benefitType: input.benefitType ?? "subsidy",
+          amountMinInr: null,
+          amountMaxInr: input.amountMaxInr ?? null,
+          subsidyPercentage: input.subsidyPercentage ?? null,
+          installmentsPerYear: null,
+          benefitDescriptionEn: input.benefitDescriptionEn ?? input.summaryEn,
+          verificationStatus: "verified",
+          versionNumber: 1,
+          isActive: input.isActive ?? true,
+          applicationWindowStatus: "open",
+          isPerpetualWindow: true,
+          requiredDocs: defaultDocs,
+          ruleTree: defaultRuleTree as unknown as Record<string, unknown>,
+          formInfo: defaultForm,
+        })
+        .returning({ id: pgSchemes.id });
+
+      realtimeHub.publish({ type: "scheme_updated", schemeId: inserted.id });
+      return (await this.getSchemeBySlugOrId(inserted.id))!;
+    }
 
     if (this.storageMode === "local_json" && this.localDb) {
       if (input.id) {
@@ -1071,7 +1701,7 @@ class FarmerSchemesDataStore {
       const newId = this.localDb.nextIds.schemes++;
       const created: StoredScheme = {
         id: newId,
-        schemeCode: input.schemeCode.toUpperCase(),
+        schemeCode: codeUpper,
         slug,
         nameEn: input.nameEn,
         nameHi: input.nameHi ?? null,
@@ -1101,48 +1731,9 @@ class FarmerSchemesDataStore {
         isActive: input.isActive ?? true,
         applicationWindowStatus: "open",
         isPerpetualWindow: true,
-        requiredDocs: [
-          { code: "AADHAAR", isMandatory: true, requiresVerification: true },
-          { code: "LAND_7_12", isMandatory: true, requiresVerification: false },
-          { code: "BANK_PASSBOOK", isMandatory: true, requiresVerification: false },
-        ],
-        ruleTree: {
-          logicalOperator: "AND",
-          groupName: `${input.schemeCode} Eligibility`,
-          rules: [
-            {
-              ruleCode: `${input.schemeCode}_LAND`,
-              ruleName: "Cultivable Land Record",
-              descriptionEn: "Farmer must hold cultivable land record",
-              fieldPath: "land.has_land_record",
-              operator: "EQUALS",
-              expectedValue: true,
-              isMandatory: true,
-              verificationStatus: "verified",
-            },
-            ...(input.jurisdiction === "state"
-              ? [
-                  {
-                    ruleCode: `${input.schemeCode}_STATE`,
-                    ruleName: "Maharashtra Resident",
-                    descriptionEn: "Must be a resident farmer of Maharashtra",
-                    fieldPath: "address.state",
-                    operator: "EQUALS",
-                    expectedValue: input.stateName || "Maharashtra",
-                    isMandatory: true,
-                    verificationStatus: "verified" as const,
-                  },
-                ]
-              : []),
-          ],
-          children: [],
-        },
-        formInfo: {
-          formType: "ONLINE_APPLICATION",
-          formName: `${input.nameEn} Application`,
-          portalUrl: input.primaryPortalUrl ?? "https://mahadbt.maharashtra.gov.in/",
-          offlinePdfPath: "",
-        },
+        requiredDocs: defaultDocs,
+        ruleTree: defaultRuleTree,
+        formInfo: defaultForm,
         createdAt: now,
         updatedAt: now,
       };
@@ -1178,33 +1769,33 @@ class FarmerSchemesDataStore {
     const portal = detectPortalForSchemeOrUrl(scheme.schemeCode, scheme.primaryPortalUrl, portals);
     const canonicalFields = buildCanonicalAutofillFields(farmer, true);
 
-    const defaultPortalFormFields: PortalFormFieldInput[] = customFields ?? [
-      { fieldKey: "applicant_name", labelText: "Applicant / Farmer Full Name", isRequired: true },
-      { fieldKey: "mobile_no", labelText: "Mobile Number", isRequired: true },
-      { fieldKey: "state", labelText: "State", isRequired: true },
-      { fieldKey: "district", labelText: "District", isRequired: true },
-      { fieldKey: "taluka", labelText: "Taluka / Block", isRequired: false },
-      { fieldKey: "village", labelText: "Village", isRequired: false },
-      { fieldKey: "survey_no", labelText: "Survey / Gat Number", isRequired: true },
-      { fieldKey: "land_area", labelText: "Total Land Area (Ha)", isRequired: true },
-      { fieldKey: "irrigation", labelText: "Irrigation Source", isRequired: false },
-      { fieldKey: "crop_name", labelText: "Crop Name", isRequired: false },
-      { fieldKey: "bank_name", labelText: "Bank Name", isRequired: true },
-      { fieldKey: "ifsc_code", labelText: "IFSC Code", isRequired: true },
-      { fieldKey: "account_no", labelText: "Bank Account Number", isRequired: true },
-    ];
-
-    const mappedFields = mapFormFieldsToFarmerProfile(
-      defaultPortalFormFields,
-      portal,
-      canonicalFields,
-    );
+    const formFields = customFields ?? getSchemeSpecificFormFields(scheme.schemeCode);
+    const mappedFields = mapFormFieldsToFarmerProfile(formFields, portal, canonicalFields);
 
     return { farmer, scheme, portal, canonicalFields, mappedFields };
   }
 
   async listApplications(farmerId: number): Promise<StoredApplication[]> {
     await this.ensureInitialized();
+    if (this.storageMode === "supabase_postgres") {
+      const supa = (await getSupabaseDb())!;
+      const rows = await supa.db
+        .select()
+        .from(pgSchemeApplications)
+        .where(eq(pgSchemeApplications.farmerId, farmerId));
+      return rows
+        .map((r) => ({
+          ...r,
+          applicationMode: r.applicationMode as StoredApplication["applicationMode"],
+          status: r.status as StoredApplication["status"],
+          fieldMappings: r.fieldMappings as unknown as PortalFieldPreview[],
+          portalUrl: r.portalUrl ?? null,
+          referenceNumber: r.referenceNumber ?? null,
+          createdAt: r.createdAt.toISOString(),
+          updatedAt: r.updatedAt.toISOString(),
+        }))
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    }
     if (this.storageMode === "mysql") {
       const db = (await getDb())!;
       const rows = await db
@@ -1240,6 +1831,76 @@ class FarmerSchemesDataStore {
       ...m,
       approved: confirmedSet.has(m.fieldKey),
     }));
+
+    if (this.storageMode === "supabase_postgres") {
+      const supa = (await getSupabaseDb())!;
+      const db = supa.db;
+      const existingList = await db
+        .select()
+        .from(pgSchemeApplications)
+        .where(eq(pgSchemeApplications.farmerId, input.farmerId));
+      const existing = existingList.find((a) => a.schemeId === bundle.scheme.id);
+
+      if (existing) {
+        const [updated] = await db
+          .update(pgSchemeApplications)
+          .set({
+            confirmedFieldKeys: input.confirmedFieldKeys,
+            fieldMappings: updatedMappings as unknown as Array<Record<string, unknown>>,
+            status: input.status ?? "ready_for_review",
+            referenceNumber:
+              input.referenceNumber !== undefined ? input.referenceNumber : existing.referenceNumber,
+            updatedAt: new Date(),
+          })
+          .where(eq(pgSchemeApplications.id, existing.id))
+          .returning();
+        realtimeHub.publish({
+          type: "application_updated",
+          farmerId: input.farmerId,
+          schemeId: bundle.scheme.id,
+        });
+        return {
+          ...updated,
+          applicationMode: updated.applicationMode as StoredApplication["applicationMode"],
+          status: updated.status as StoredApplication["status"],
+          fieldMappings: updated.fieldMappings as unknown as PortalFieldPreview[],
+          portalUrl: updated.portalUrl ?? null,
+          referenceNumber: updated.referenceNumber ?? null,
+          createdAt: updated.createdAt.toISOString(),
+          updatedAt: updated.updatedAt.toISOString(),
+        };
+      }
+
+      const [inserted] = await db
+        .insert(pgSchemeApplications)
+        .values({
+          farmerId: input.farmerId,
+          schemeId: bundle.scheme.id,
+          schemeCode: bundle.scheme.schemeCode,
+          applicationMode: "online_portal",
+          status: input.status ?? "ready_for_review",
+          confirmedFieldKeys: input.confirmedFieldKeys,
+          fieldMappings: updatedMappings as unknown as Array<Record<string, unknown>>,
+          portalUrl: bundle.scheme.primaryPortalUrl,
+          referenceNumber: input.referenceNumber ?? null,
+        })
+        .returning();
+      realtimeHub.publish({
+        type: "application_updated",
+        farmerId: input.farmerId,
+        schemeId: bundle.scheme.id,
+      });
+      return {
+        ...inserted,
+        applicationMode: inserted.applicationMode as StoredApplication["applicationMode"],
+        status: inserted.status as StoredApplication["status"],
+        fieldMappings: inserted.fieldMappings as unknown as PortalFieldPreview[],
+        portalUrl: inserted.portalUrl ?? null,
+        referenceNumber: inserted.referenceNumber ?? null,
+        createdAt: inserted.createdAt.toISOString(),
+        updatedAt: inserted.updatedAt.toISOString(),
+      };
+    }
 
     if (this.storageMode === "local_json" && this.localDb) {
       const existing = this.localDb.applications.find(

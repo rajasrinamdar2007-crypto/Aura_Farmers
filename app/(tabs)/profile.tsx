@@ -23,6 +23,7 @@ export default function ProfileScreen() {
     dbDocStatuses,
     evaluationSummary,
     realtimeStatus,
+    logoutRole,
   } = useApp();
   const router = useRouter();
   const initials = farmerProfile.fullName
@@ -141,19 +142,11 @@ export default function ProfileScreen() {
 
         <AnimatedEntrance delay={230}>
           <View style={styles.menuList}>
-            <Pressable onPress={() => router.push("/login")} style={styles.menuRow}>
+            <Pressable onPress={() => router.push("/profile-editor")} style={styles.menuRow}>
               <View style={styles.menuIcon}>
                 <Icon name="person" size={19} color={colors.leaf} />
               </View>
               <Text style={styles.menuLabel}>Edit farmer profile (updates eligibility live)</Text>
-              <Icon name="chevron-right" size={18} color={colors.muted} />
-            </Pressable>
-            <Pressable onPress={() => router.push("/database")} style={styles.menuRow}>
-              <View style={styles.menuIcon}>
-                <Icon name="storage" size={19} color={colors.leaf} />
-              </View>
-              <Text style={styles.menuLabel}>View Schemes & Farmers Database</Text>
-              <Text style={styles.menuValue}>Switch / inspect</Text>
               <Icon name="chevron-right" size={18} color={colors.muted} />
             </Pressable>
             <Pressable onPress={() => router.push("/language")} style={styles.menuRow}>
@@ -188,12 +181,14 @@ export default function ProfileScreen() {
               onPress={() => router.push("/vault")}
             />
             <ActionButton
-              title="Open Database Explorer"
-              icon="storage"
+              title="Switch Role / Sign Out (Farmer / Admin)"
+              icon="logout"
               secondary
-              onPress={() => router.push("/database")}
+              onPress={() => {
+                void logoutRole().then(() => router.replace("/login"));
+              }}
             />
-          </View>
+            </View>
         </AnimatedEntrance>
       </ScrollView>
     </ScreenContainer>

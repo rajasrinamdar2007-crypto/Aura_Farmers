@@ -1,6 +1,13 @@
 import { z } from "zod";
 import { dataStore } from "./dataStore";
 import { mapFormFieldsToFarmerProfile } from "./engines/autofill/fieldMapper";
+import { askFarmerAssistant } from "./engines/llm/assistant";
+import {
+  isBhashiniConfigured,
+  synthesizeWithBhashini,
+  transcribeWithBhashini,
+  translateWithBhashini,
+} from "./engines/voice/bhashini";
 import { getSessionCookieName, getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, router } from "./_core/trpc";
@@ -25,6 +32,17 @@ export const appRouter = router({
       });
       return { success: true } as const;
     }),
+    loginAdmin: publicProcedure
+      .input(z.object({ passcode: z.string().min(1) }))
+      .mutation(({ input }) => {
+        const expected = process.env.ADMIN_PASSCODE || "admin123";
+        const ok = input.passcode.trim() === expected;
+        return {
+          ok,
+          role: ok ? ("admin" as const) : null,
+          message: ok ? "Admin authenticated" : "Invalid admin passcode",
+        };
+      }),
   }),
 
   schemes: router({
@@ -66,6 +84,25 @@ export const appRouter = router({
     get: publicProcedure
       .input(z.object({ farmerId: z.number().optional() }))
       .query(({ input }) => dataStore.getFarmer(input.farmerId)),
+    loginByCodeOrMobile: publicProcedure
+      .input(z.object({ identifier: z.string().min(1) }))
+      .mutation(async ({ input }) => {
+        const q = input.identifier.trim().toLowerCase();
+        const digits = q.replace(/\D/g, "");
+        const farmers = await dataStore.listFarmers();
+        const found = farmers.find((f) => {
+          const mobDigits = (f.mobileNumber || "").replace(/\D/g, "");
+          return (
+            f.farmerCode.toLowerCase() === q ||
+            f.fullName.toLowerCase() === q ||
+            (digits.length >= 6 && mobDigits.endsWith(digits.slice(-10)))
+          );
+        });
+        if (!found) {
+          return { ok: false as const, farmer: null, message: "No matching farmer account found" };
+        }
+        return { ok: true as const, farmer: found, message: "Signed in" };
+      }),
     upsert: publicProcedure
       .input(
         z.object({
@@ -202,6 +239,59 @@ export const appRouter = router({
     listApplications: publicProcedure
       .input(z.object({ farmerId: z.number() }))
       .query(({ input }) => dataStore.listApplications(input.farmerId)),
+  }),
+
+  voice: router({
+    status: publicProcedure.query(() => ({
+      bhashiniConfigured: isBhashiniConfigured(),
+      supportedLanguages: ["English", "हिंदी", "मराठी"],
+    })),
+    transcribe: publicProcedure
+      .input(
+        z.object({
+          audioBase64: z.string().min(1),
+          language: z.string().default("English"),
+          audioFormat: z.enum(["wav", "mp3", "webm", "m4a"]).optional(),
+        }),
+      )
+      .mutation(({ input }) => transcribeWithBhashini(input)),
+    tts: publicProcedure
+      .input(
+        z.object({
+          text: z.string().min(1),
+          language: z.string().default("English"),
+        }),
+      )
+      .mutation(({ input }) => synthesizeWithBhashini(input)),
+    translate: publicProcedure
+      .input(
+        z.object({
+          text: z.string().min(1),
+          sourceLanguage: z.string().default("English"),
+          targetLanguage: z.string().default("English"),
+        }),
+      )
+      .mutation(({ input }) => translateWithBhashini(input)),
+  }),
+
+  assistant: router({
+    ask: publicProcedure
+      .input(
+        z.object({
+          farmerId: z.number().optional(),
+          query: z.string().min(1),
+          language: z.enum(["English", "हिंदी", "मराठी"]).default("English"),
+        }),
+      )
+      .mutation(async ({ input }) => {
+        const evalResult = await dataStore.evaluateFarmer(input.farmerId);
+        return askFarmerAssistant({
+          query: input.query,
+          language: input.language,
+          farmer: evalResult.farmer,
+          rankedSchemes: evalResult.results,
+        });
+      }),
   }),
 
   database: router({
