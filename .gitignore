@@ -75,3 +75,5 @@ _legacy_reference/
 *.zip
 *.pdf
 *.docx
+.env*
+.vercel/

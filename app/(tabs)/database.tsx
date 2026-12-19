@@ -22,7 +22,7 @@ type DbViewTab = "schemes" | "farmers";
 
 export default function DatabaseExplorerScreen() {
   const router = useRouter();
-  const { activeFarmerId, switchActiveFarmer, realtimeStatus, refreshAll } = useApp();
+  const { activeFarmerId, switchActiveFarmer, realtimeStatus, refreshAll, logoutRole, userRole } = useApp();
   const [activeTab, setActiveTab] = useState<DbViewTab>("schemes");
   const [query, setQuery] = useState("");
   const [expandedSchemeId, setExpandedSchemeId] = useState<number | null>(null);
@@ -124,12 +124,21 @@ export default function DatabaseExplorerScreen() {
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
         <AnimatedEntrance>
           <TopBar
-            title="Live Databases"
+            title={userRole === "admin" ? "Admin · Live Databases" : "Live Databases"}
             subtitle={`Storage: ${data?.storage.mode ?? "loading"} · ${data?.counts.schemes ?? 0} schemes · ${data?.counts.farmers ?? 0} farmers`}
             right={
               <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
                 <RealtimePill status={realtimeStatus} />
                 <LanguageButton />
+                <Pressable
+                  onPress={() => {
+                    void logoutRole().then(() => router.replace("/login"));
+                  }}
+                  style={{ paddingHorizontal: 10, paddingVertical: 6, borderRadius: 10, backgroundColor: "#FBEAE4", borderWidth: 1, borderColor: "#E8C5B8", flexDirection: "row", alignItems: "center", gap: 4 }}
+                >
+                  <Icon name="logout" size={14} color={colors.terracotta} />
+                  <Text style={{ color: colors.terracotta, fontSize: 11, fontWeight: "800" }}>Sign Out</Text>
+                </Pressable>
               </View>
             }
           />

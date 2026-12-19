@@ -17,7 +17,7 @@ import { AppProvider, useApp } from "@/lib/app-context";
 export const unstable_settings = { anchor: "(tabs)" };
 
 function AppNavigation() {
-  const { profileLoaded, hasTestLogin } = useApp();
+  const { profileLoaded, hasTestLogin, userRole } = useApp();
   const pathname = usePathname();
   if (!profileLoaded) {
     return (
@@ -27,6 +27,9 @@ function AppNavigation() {
     );
   }
   if (!hasTestLogin && pathname !== "/login") return <Redirect href="/login" />;
+  if (hasTestLogin && userRole === "admin" && pathname !== "/database") {
+    return <Redirect href="/(tabs)/database" />;
+  }
   return (
     <>
       <Stack screenOptions={{ headerShown: false }}>

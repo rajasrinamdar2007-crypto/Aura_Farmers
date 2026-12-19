@@ -245,7 +245,7 @@ export default function VaultScreen() {
             <ActionButton
               title="Review profile details"
               icon="edit"
-              onPress={() => router.push("/login")}
+              onPress={() => router.push("/profile-editor")}
             />
           </SectionCard>
         </AnimatedEntrance>

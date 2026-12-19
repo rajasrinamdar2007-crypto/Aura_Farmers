@@ -68,9 +68,18 @@ type AppContextValue = {
   activeFarmerId: number;
   switchActiveFarmer: (farmerId: number) => Promise<void>;
   farmerProfile: ExtendedFarmerProfile;
+  userRole: "farmer" | "admin" | null;
   profileLoaded: boolean;
   hasTestLogin: boolean;
+  loginAsFarmer: (farmerId: number) => Promise<void>;
+  loginAsAdmin: () => Promise<void>;
+  logoutRole: () => Promise<void>;
+  registerNewFarmer: (profile: ExtendedFarmerProfile) => Promise<number | null>;
   saveFarmerProfile: (profile: ExtendedFarmerProfile) => Promise<void>;
+  assistantOpen: boolean;
+  setAssistantOpen: (open: boolean) => void;
+  assistantInitialQuery: string;
+  openAssistantWithQuery: (query?: string) => void;
   farmerDocuments: FarmerDocument[];
   addFarmerDocument: (document: FarmerDocument, docTypeCode?: string) => Promise<void>;
   removeFarmerDocument: (id: string, docTypeCode?: string) => Promise<void>;
@@ -169,7 +178,10 @@ export function AppProvider({ children }: PropsWithChildren) {
   const [activeFarmerId, setActiveFarmerId] = useState<number>(1);
   const [localProfile, setLocalProfile] = useState<ExtendedFarmerProfile>(demoProfile);
   const [profileLoaded, setProfileLoaded] = useState(false);
-  const [hasTestLogin, setHasTestLogin] = useState(true);
+  const [hasTestLogin, setHasTestLogin] = useState(false);
+  const [userRole, setUserRole] = useState<"farmer" | "admin" | null>(null);
+  const [assistantOpen, setAssistantOpen] = useState(false);
+  const [assistantInitialQuery, setAssistantInitialQuery] = useState("");
   const [farmerDocuments, setFarmerDocuments] = useState<FarmerDocument[]>([]);
 
   const utils = trpc.useUtils();
@@ -207,6 +219,7 @@ export function AppProvider({ children }: PropsWithChildren) {
       "farmer-assistant-test-login",
       "farmer-assistant-documents",
       "farmer-assistant-active-farmer-id",
+      "farmer-assistant-role",
     ])
       .then(
         async ([
@@ -216,6 +229,7 @@ export function AppProvider({ children }: PropsWithChildren) {
           loginEntry,
           documentsEntry,
           activeIdEntry,
+          roleEntry,
         ]) => {
           const savedLanguage = languageEntry[1] as Language | null;
           if (savedLanguage && savedLanguage in copy) setLanguageState(savedLanguage);
@@ -248,7 +262,14 @@ export function AppProvider({ children }: PropsWithChildren) {
               setFarmerDocuments([]);
             }
           }
-          if (loginEntry[1] === "done") setHasTestLogin(true);
+          const savedRole = roleEntry?.[1];
+          if (savedRole === "admin" || savedRole === "farmer") {
+            setUserRole(savedRole);
+            setHasTestLogin(true);
+          } else if (loginEntry[1] === "done") {
+            setUserRole("farmer");
+            setHasTestLogin(true);
+          }
         },
       )
       .catch(() => {
@@ -326,6 +347,88 @@ export function AppProvider({ children }: PropsWithChildren) {
     setActiveFarmerId(farmerId);
     await AsyncStorage.setItem("farmer-assistant-active-farmer-id", String(farmerId));
     await refreshAll();
+  };
+
+  const loginAsFarmer = async (farmerId: number) => {
+    setActiveFarmerId(farmerId);
+    setUserRole("farmer");
+    setHasTestLogin(true);
+    await AsyncStorage.multiSet([
+      ["farmer-assistant-active-farmer-id", String(farmerId)],
+      ["farmer-assistant-role", "farmer"],
+      ["farmer-assistant-test-login", "done"],
+    ]);
+    await refreshAll();
+  };
+
+  const loginAsAdmin = async () => {
+    setUserRole("admin");
+    setHasTestLogin(true);
+    await AsyncStorage.multiSet([
+      ["farmer-assistant-role", "admin"],
+      ["farmer-assistant-test-login", "done"],
+    ]);
+    await refreshAll();
+  };
+
+  const logoutRole = async () => {
+    setUserRole(null);
+    setHasTestLogin(false);
+    setAssistantOpen(false);
+    await AsyncStorage.multiRemove(["farmer-assistant-role", "farmer-assistant-test-login"]);
+  };
+
+  const openAssistantWithQuery = (query?: string) => {
+    setAssistantInitialQuery(query ?? "");
+    setAssistantOpen(true);
+  };
+
+  const registerNewFarmer = async (profile: ExtendedFarmerProfile): Promise<number | null> => {
+    const saved = await upsertFarmerMut.mutateAsync({
+      fullName: profile.fullName,
+      mobileNumber: profile.mobileNumber || "",
+      state: profile.state || "Maharashtra",
+      district: profile.district || "Pune",
+      taluka: profile.taluka ?? "",
+      village: profile.village ?? "",
+      gender: profile.gender ?? "male",
+      dateOfBirth: profile.dateOfBirth ?? undefined,
+      farmerCategory: profile.farmerCategory ?? "small",
+      casteCategory: profile.casteCategory ?? "general",
+      annualIncomeInr: profile.annualIncomeInr ?? 120000,
+      totalAreaHa: profile.totalAreaHa ?? 1.5,
+      cultivableAreaHa: profile.totalAreaHa ?? 1.5,
+      landSizeBand: profile.landBand || (Number(profile.totalAreaHa ?? 1.5) <= 2 ? "1-2 ha" : ">2 ha"),
+      irrigationSource: profile.irrigation || "well",
+      hasPermanentWaterSource:
+        profile.hasPermanentWaterSource ?? !(profile.irrigation || "").toLowerCase().includes("rainfed"),
+      hasMsedclAgriConnection: profile.hasMsedclAgriConnection ?? false,
+      msedclPumpHp: profile.msedclPumpHp ?? null,
+      isPocraVillage: profile.isPocraVillage ?? false,
+      isForestBufferVillage: profile.isForestBufferVillage ?? false,
+      isShgMember: profile.isShgMember ?? false,
+      isPmKisanBeneficiary: profile.isPmKisanBeneficiary ?? false,
+      pmKisanEkycDone: profile.pmKisanEkycDone ?? false,
+      surveyNumber: profile.surveyNumber ?? "",
+      gatNumber: profile.gatNumber ?? "",
+      bankName: profile.bankName ?? "Bank of Maharashtra",
+      aadhaarNumber: profile.aadhaarNumber ?? "",
+      farmerIdCode: profile.farmerId ?? "",
+      bankAccountNumber: profile.bankAccountNumber ?? "",
+      ifscCode: profile.ifscCode ?? "",
+      crops: (profile.crops?.length ? profile.crops : ["Soybean"]).map((cropName) => ({
+        cropName,
+        season: "kharif",
+        areaHa: profile.totalAreaHa ?? 1.5,
+        isHorticulture: /onion|grape|mango|banana|pomegranate|orange|fruit/i.test(cropName),
+        isOrganic: /organic/i.test(cropName),
+      })),
+    });
+    if (saved?.id) {
+      await loginAsFarmer(saved.id);
+      return saved.id;
+    }
+    return null;
   };
 
   const saveFarmerProfile = async (profile: ExtendedFarmerProfile) => {
@@ -491,9 +594,18 @@ export function AppProvider({ children }: PropsWithChildren) {
       activeFarmerId,
       switchActiveFarmer,
       farmerProfile,
+      userRole,
       profileLoaded,
       hasTestLogin,
+      loginAsFarmer,
+      loginAsAdmin,
+      logoutRole,
+      registerNewFarmer,
       saveFarmerProfile,
+      assistantOpen,
+      setAssistantOpen,
+      assistantInitialQuery,
+      openAssistantWithQuery,
       farmerDocuments,
       addFarmerDocument,
       removeFarmerDocument,
@@ -511,9 +623,12 @@ export function AppProvider({ children }: PropsWithChildren) {
       tutorialVisible,
       activeFarmerId,
       farmerProfile,
+      userRole,
       profileLoaded,
       hasTestLogin,
       farmerDocuments,
+      assistantOpen,
+      assistantInitialQuery,
       rankedSchemes,
       evaluationSummary,
       dbDocStatuses,
