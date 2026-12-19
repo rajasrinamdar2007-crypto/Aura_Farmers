@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 
 import {
@@ -28,6 +28,7 @@ import {
   localizePortalName,
   localizeSchemeName,
   localizeSchemeTag,
+  localizeUiText,
 } from "@/constants/localization";
 import { trpc } from "@/lib/trpc";
 
@@ -99,6 +100,11 @@ export default function AutofillScreen() {
   };
 
   const handleSaveAndOpenPortal = async () => {
+    if (approvedKeys.size === 0) {
+      notify(localizeUiText("Select at least one saved field before autofilling.", language));
+      return;
+    }
+
     try {
       await saveDraftMut.mutateAsync({
         farmerId: activeFarmerId,
@@ -107,10 +113,20 @@ export default function AutofillScreen() {
         status: "ready_for_review",
       });
       await refreshAll();
-      router.push({ pathname: "/portal/[id]", params: { id: selected.slug } });
     } catch {
-      router.push({ pathname: "/portal/[id]", params: { id: selected.slug } });
+      Alert.alert(
+        localizeUiText("Could not confirm your field approval.", language),
+        localizeUiText("Please try again before opening the portal.", language),
+      );
+      return;
     }
+    router.push({
+      pathname: "/portal/[id]",
+      params: {
+        id: selected.slug,
+        approvedFields: Array.from(approvedKeys).join(","),
+      },
+    });
   };
 
   return (

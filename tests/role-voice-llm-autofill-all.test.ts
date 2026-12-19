@@ -16,7 +16,7 @@ function createPublicCaller() {
   return appRouter.createCaller(ctx);
 }
 
-describe("All-30 Scheme Autofill, Admin/Farmer Roles, Bhashini Voice & Multilingual LLM", () => {
+describe("30-Scheme Autofill Mapping, Admin/Farmer Roles, Bhashini Voice & Multilingual LLM", () => {
   const tmpFile = path.join(os.tmpdir(), `farmassist-suite-${Date.now()}.json`);
 
   beforeAll(async () => {
@@ -25,7 +25,7 @@ describe("All-30 Scheme Autofill, Admin/Farmer Roles, Bhashini Voice & Multiling
     await dataStore.ensureInitialized();
   });
 
-  it("autofills EVERY ONE of the 30 scheme forms cleanly without field collisions", async () => {
+  it("maps all 30 scheme forms cleanly without field collisions", async () => {
     const caller = createPublicCaller();
     const schemes = await caller.schemes.list();
     expect(schemes).toHaveLength(30);
@@ -40,6 +40,12 @@ describe("All-30 Scheme Autofill, Admin/Farmer Roles, Bhashini Voice & Multiling
 
       const filled = bundle.mappedFields.filter((f) => f.approved && Boolean(f.valueToFill));
       expect(filled.length).toBeGreaterThanOrEqual(10);
+
+      const pinCode = bundle.mappedFields.find((f) => f.fieldKey === "pin_code");
+      expect(pinCode?.universalProfileField).toBe("address.pin_code");
+
+      const landArea = bundle.mappedFields.find((f) => f.fieldKey === "land_area");
+      expect(landArea?.universalProfileField).toBe("land.total_area_ha");
 
       // Verify village doesn't collide with age
       const village = bundle.mappedFields.find((f) => f.fieldKey === "village");
