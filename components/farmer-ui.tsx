@@ -6,9 +6,15 @@ import { type ComponentProps, type ReactNode } from "react";
 
 import { useApp } from "@/lib/app-context";
 import type { Scheme } from "@/constants/app-data";
+import {
+  localizeSchemeCategory,
+  localizeSchemeName,
+  localizeSchemeTag,
+} from "@/constants/localization";
 import type { EligibilityStatus, RankedSchemeEvaluation } from "@/shared/farmerTypes";
 
 type IconName = ComponentProps<typeof MaterialIcons>["name"];
+type TranslationKey = Parameters<ReturnType<typeof useApp>["t"]>[0];
 
 export function Icon({ name, size = 22, color = colors.ink, style }: { name: IconName; size?: number; color?: string; style?: any }) {
   return <MaterialIcons name={name} size={size} color={color} style={style} />;
@@ -96,7 +102,10 @@ export function ActionButton({ title, icon, onPress, secondary = false, compact 
 
 export function SchemeCard({ scheme, onPress, compact = false }: { scheme: Scheme; onPress?: () => void; compact?: boolean }) {
   const { language, t } = useApp();
-  const displayName = scheme.localizedName[language] ?? scheme.name;
+  const displayName = localizeSchemeName(
+    scheme.localizedName[language] ?? scheme.name,
+    language,
+  );
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [styles.schemeCard, compact && styles.schemeCardCompact, pressed && styles.cardPressed]}>
       <View style={[styles.schemeAccent, { backgroundColor: scheme.accent }]} />
@@ -106,13 +115,13 @@ export function SchemeCard({ scheme, onPress, compact = false }: { scheme: Schem
           <Icon name="arrow-outward" size={17} color={colors.muted} />
         </View>
         <Text style={[styles.schemeCardTitle, compact && styles.schemeCardTitleCompact]} numberOfLines={2}>{displayName}</Text>
-        <Text style={styles.schemeCardTag}>{scheme.tag}</Text>
+        <Text style={styles.schemeCardTag}>{localizeSchemeTag(scheme.tag, language)}</Text>
         <View style={styles.schemeCardBottom}>
           <View style={styles.readyMeta}>
             <ProgressBar value={(scheme.ready / scheme.documents.length) * 100} color={scheme.accent} />
             <Text style={styles.readyText}>{scheme.ready}/{scheme.documents.length} {t("ready")}</Text>
           </View>
-          <Text style={styles.categoryText}>{scheme.category}</Text>
+          <Text style={styles.categoryText}>{localizeSchemeCategory(scheme.category, language)}</Text>
         </View>
       </View>
     </Pressable>
@@ -121,24 +130,26 @@ export function SchemeCard({ scheme, onPress, compact = false }: { scheme: Schem
 
 
 export function EligibilityBadge({ status }: { status: EligibilityStatus }) {
-  const map: Record<EligibilityStatus, { label: string; tone: "green" | "yellow" | "terracotta" | "purple" | "blue"; icon: IconName }> = {
-    LIKELY_ELIGIBLE: { label: "Likely Eligible", tone: "green", icon: "check-circle" },
-    DOCUMENTS_INCOMPLETE: { label: "Docs Incomplete", tone: "yellow", icon: "assignment-late" },
-    NEEDS_MORE_INFORMATION: { label: "Needs Info", tone: "blue", icon: "help-outline" },
-    NEEDS_VERIFICATION: { label: "Needs Verification", tone: "purple", icon: "verified-user" },
-    SCHEME_INACTIVE: { label: "Window Closed", tone: "terracotta", icon: "schedule" },
-    NOT_ELIGIBLE: { label: "Not Eligible", tone: "terracotta", icon: "block" },
+  const { t } = useApp();
+  const map: Record<EligibilityStatus, { label: TranslationKey; tone: "green" | "yellow" | "terracotta" | "purple" | "blue"; icon: IconName }> = {
+    LIKELY_ELIGIBLE: { label: "likelyEligible", tone: "green", icon: "check-circle" },
+    DOCUMENTS_INCOMPLETE: { label: "documentsIncomplete", tone: "yellow", icon: "assignment-late" },
+    NEEDS_MORE_INFORMATION: { label: "needsInfo", tone: "blue", icon: "help-outline" },
+    NEEDS_VERIFICATION: { label: "needsVerification", tone: "purple", icon: "verified-user" },
+    SCHEME_INACTIVE: { label: "windowClosed", tone: "terracotta", icon: "schedule" },
+    NOT_ELIGIBLE: { label: "notEligible", tone: "terracotta", icon: "block" },
   };
   const item = map[status] ?? map.NEEDS_VERIFICATION;
-  return <Pill tone={item.tone} icon={item.icon}>{item.label}</Pill>;
+  return <Pill tone={item.tone} icon={item.icon}>{t(item.label)}</Pill>;
 }
 
 export function RealtimePill({ status }: { status: "connecting" | "live" | "polling" }) {
+  const { t } = useApp();
   return (
     <View style={[styles.pill, status === "live" ? styles.pillGreen : styles.pillYellow]}>
       <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: status === "live" ? "#22A06B" : colors.turmeric }} />
       <Text style={[styles.pillText, { color: status === "live" ? colors.leaf : "#815A17" }]}>
-        {status === "live" ? "Live DB" : status === "polling" ? "Synced" : "Connecting"}
+        {status === "live" ? t("liveDb") : status === "polling" ? t("synced") : t("connecting")}
       </Text>
     </View>
   );
@@ -154,12 +165,13 @@ export function RankedSchemeCard({
   compact?: boolean;
 }) {
   const { language, t } = useApp();
-  const displayName =
+  const schemeName =
     language === "हिंदी"
       ? item.schemeNameHi || item.schemeNameEn
       : language === "मराठी"
         ? item.schemeNameMr || item.schemeNameEn
         : item.schemeNameEn;
+  const displayName = localizeSchemeName(schemeName, language);
   const totalDocs = item.documentChecklist.length;
   const readyDocs = item.documentChecklist.filter((d) => d.status === "AVAILABLE").length;
 
@@ -183,14 +195,14 @@ export function RankedSchemeCard({
           </View>
           <View style={{ backgroundColor: colors.mist, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 4 }}>
             <Text style={{ color: colors.leaf, fontSize: 10, fontWeight: "900" }}>
-              Score {Math.round(item.rankScore)}
+              {t("score")} {Math.round(item.rankScore)}
             </Text>
           </View>
         </View>
         <Text style={[styles.schemeCardTitle, compact && styles.schemeCardTitleCompact]} numberOfLines={2}>
           {displayName}
         </Text>
-        <Text style={styles.schemeCardTag}>{item.tag}</Text>
+        <Text style={styles.schemeCardTag}>{localizeSchemeTag(item.tag, language)}</Text>
         <View style={styles.schemeCardBottom}>
           <View style={styles.readyMeta}>
             <ProgressBar value={item.documentReadinessPct} color={item.accent} />
@@ -198,7 +210,9 @@ export function RankedSchemeCard({
               {totalDocs > 0 ? `${readyDocs}/${totalDocs} ${t("ready")} (${item.documentReadinessPct}%)` : `${item.documentReadinessPct}% ${t("ready")}`}
             </Text>
           </View>
-          <Text style={styles.categoryText}>{item.categories[0] ?? "scheme"}</Text>
+          <Text style={styles.categoryText}>
+            {localizeSchemeCategory(item.categories[0] ?? "scheme", language)}
+          </Text>
         </View>
       </View>
     </Pressable>

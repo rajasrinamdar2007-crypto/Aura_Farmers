@@ -3,6 +3,7 @@ import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "
 import { useRouter } from "expo-router";
 import * as DocumentPicker from "expo-document-picker";
 import { Directory, File, Paths } from "expo-file-system";
+import * as FileSystemLegacy from "expo-file-system/legacy";
 
 import {
   ActionButton,
@@ -17,6 +18,7 @@ import {
   TopBar,
 } from "@/components/farmer-ui";
 import { ScreenContainer } from "@/components/screen-container";
+import { localizeUiText } from "@/constants/localization";
 import { useApp } from "@/lib/app-context";
 import { trpc } from "@/lib/trpc";
 
@@ -32,6 +34,7 @@ export default function VaultScreen() {
     dbDocStatuses,
     realtimeStatus,
   } = useApp();
+  const ui = (text: string) => localizeUiText(text, language);
   const router = useRouter();
   const [busyCode, setBusyCode] = useState<string | null>(null);
   const docTypesQuery = trpc.schemes.documentTypes.useQuery();
@@ -39,23 +42,31 @@ export default function VaultScreen() {
 
   const pickDocument = async (code: string, label: string) => {
     setBusyCode(code);
+    let failedStep = "open the document picker";
     try {
       const result = await DocumentPicker.getDocumentAsync({
         type: ["application/pdf", "image/*"],
-        copyToCacheDirectory: true,
+        copyToCacheDirectory: Platform.OS !== "android",
         multiple: false,
       });
       if (result.canceled || !result.assets[0]) return;
       const asset = result.assets[0];
       let storedUri = asset.uri;
       if (Platform.OS !== "web") {
+        failedStep = "prepare local storage";
         const documentDirectory = new Directory(Paths.document, "farmer-documents");
         documentDirectory.create({ idempotent: true, intermediates: true });
         const safeName = asset.name.replace(/[^a-zA-Z0-9._-]/g, "_");
         const localFile = new File(documentDirectory, `${Date.now()}-${safeName}`);
-        await new File(asset.uri).copy(localFile);
+        failedStep = "copy the selected file";
+        if (Platform.OS === "android") {
+          await FileSystemLegacy.copyAsync({ from: asset.uri, to: localFile.uri });
+        } else {
+          await new File(asset.uri).copy(localFile);
+        }
         storedUri = localFile.uri;
       }
+      failedStep = "save the attachment";
       await addFarmerDocument(
         {
           id: `${Date.now()}-${code}`,
@@ -67,8 +78,13 @@ export default function VaultScreen() {
         },
         code,
       );
-    } catch {
-      Alert.alert("Could not attach this file", "Choose a PDF or image and try again.");
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      console.error(`[Vault] Failed to ${failedStep}`, error);
+      Alert.alert(
+        ui("Could not attach this file"),
+        `${ui("Could not")} ${ui(failedStep)}. ${message || ui("Choose a PDF or image and try again.")}`,
+      );
     } finally {
       setBusyCode(null);
     }
@@ -91,7 +107,7 @@ export default function VaultScreen() {
         <AnimatedEntrance>
           <TopBar
             title={t("vault")}
-            subtitle={`${farmerProfile.fullName} · ${readyCount} / ${canonicalDocTypes.length || 17} ready`}
+            subtitle={`${farmerProfile.fullName} · ${readyCount} / ${canonicalDocTypes.length || 17} ${t("ready")}`}
             right={
               <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
                 <RealtimePill status={realtimeStatus} />
@@ -107,9 +123,9 @@ export default function VaultScreen() {
               <Icon name="lock" size={21} color={colors.leaf} />
             </View>
             <View style={styles.noticeCopy}>
-              <Text style={styles.noticeTitle}>Real-time Document Vault</Text>
+              <Text style={styles.noticeTitle}>{ui("Real-time Document Vault")}</Text>
               <Text style={styles.noticeText}>
-                Mark documents available or attach files. Every change updates scheme eligibility and ranking in real time.
+                {ui("Mark documents available or attach files. Every change updates scheme eligibility and ranking in real time.")}
               </Text>
             </View>
           </SectionCard>
@@ -117,8 +133,8 @@ export default function VaultScreen() {
 
         <AnimatedEntrance delay={120}>
           <SectionTitle
-            eyebrow="17 CANONICAL DOCUMENT TYPES"
-            title="Toggle availability or attach file"
+            eyebrow={ui("17 CANONICAL DOCUMENT TYPES")}
+            title={ui("Toggle availability or attach file")}
           />
           <View style={styles.types}>
             {canonicalDocTypes.map((dt) => {
@@ -160,15 +176,15 @@ export default function VaultScreen() {
                     <Text style={styles.docTitle}>{label}</Text>
                     <Text style={styles.docDetail}>
                       {attached
-                        ? `Attached: ${attached.name}`
+                        ? `${ui("Attached:")} ${attached.name}`
                         : dbEntry?.fileName && isAvailable
-                          ? `DB Flag: ${dbEntry.fileName} (${dbEntry.verificationStatus})`
+                          ? `${ui("DB Flag:")} ${dbEntry.fileName} (${ui(dbEntry.verificationStatus)})`
                           : dt.issuingAuthority}
                     </Text>
                   </Pressable>
                   <View style={{ alignItems: "flex-end", gap: 6 }}>
                     <Pill tone={isAvailable ? "green" : isPending ? "purple" : "yellow"}>
-                      {isAvailable ? "READY" : isPending ? "PENDING" : "MISSING"}
+                      {ui(isAvailable ? "READY" : isPending ? "PENDING" : "MISSING")}
                     </Pill>
                     <Pressable
                       disabled={busyCode !== null}
@@ -177,7 +193,7 @@ export default function VaultScreen() {
                     >
                       <Icon name="upload-file" size={14} color={colors.leaf} />
                       <Text style={styles.attachChipText}>
-                        {busyCode === dt.code ? "Opening…" : "Attach"}
+                        {busyCode === dt.code ? ui("Opening…") : ui("Attach")}
                       </Text>
                     </Pressable>
                   </View>
@@ -190,8 +206,8 @@ export default function VaultScreen() {
         {farmerDocuments.length ? (
           <AnimatedEntrance delay={160}>
             <SectionTitle
-              eyebrow="LOCAL ATTACHMENTS"
-              title={`${farmerDocuments.length} ${farmerDocuments.length === 1 ? "file" : "files"}`}
+              eyebrow={ui("LOCAL ATTACHMENTS")}
+              title={`${farmerDocuments.length} ${ui(farmerDocuments.length === 1 ? "file" : "files")}`}
             />
             <View style={styles.attachments}>
               {farmerDocuments.map((document) => (
@@ -208,18 +224,18 @@ export default function VaultScreen() {
                   </View>
                   <Pressable
                     accessibilityRole="button"
-                    accessibilityLabel={`Remove ${document.name}`}
+                    accessibilityLabel={`${ui("Remove")} ${document.name}`}
                     onPress={() => {
                       if (Platform.OS === "web") {
                         void removeFarmerDocument(document.id);
                       } else {
                         Alert.alert(
-                          "Remove this local file?",
-                          "The attached file will be deleted and DB status updated.",
+                          ui("Remove this local file?"),
+                          ui("The attached file will be deleted and DB status updated."),
                           [
-                            { text: "Cancel", style: "cancel" },
+                            { text: ui("Cancel"), style: "cancel" },
                             {
-                              text: "Remove",
+                              text: ui("Remove"),
                               style: "destructive",
                               onPress: () => void removeFarmerDocument(document.id),
                             },
@@ -238,12 +254,12 @@ export default function VaultScreen() {
 
         <AnimatedEntrance delay={190}>
           <SectionCard style={styles.reviewCard}>
-            <Text style={styles.reviewTitle}>Review profile before Autofill</Text>
+            <Text style={styles.reviewTitle}>{ui("Review profile before Autofill")}</Text>
             <Text style={styles.reviewText}>
-              Confirm farmer profile and bank details used by the autofill engine. Autofill always skips OTP, captcha, and password fields.
+              {ui("Confirm farmer profile and bank details used by the autofill engine. Autofill always skips OTP, captcha, and password fields.")}
             </Text>
             <ActionButton
-              title="Review profile details"
+              title={ui("Review profile details")}
               icon="edit"
               onPress={() => router.push("/profile-editor")}
             />

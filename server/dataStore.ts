@@ -148,6 +148,34 @@ interface LocalDatabaseSnapshot {
 
 const DEFAULT_DB_FILE = path.resolve(process.cwd(), ".data", "aura-farmers-db.json");
 const engine = new EligibilityEngine();
+const LEGACY_PKVY_PORTAL_URL = "https://www.jaivikkheti.in/";
+const PGS_INDIA_REGISTRATION_URL = "https://pgsindia-ncof.gov.in/PGSI/user/register";
+const PKVY_HOW_TO_APPLY =
+  "Use the PGS-India portal for organic farmer certification; confirm current PKVY cluster enrollment with the district Agriculture Office or cluster lead.";
+
+function migrateLegacyPkvyPortal(snapshot: LocalDatabaseSnapshot): boolean {
+  const scheme = snapshot.schemes.find((item) => item.slug === "pkvy");
+  if (!scheme) return false;
+
+  let changed = false;
+  if (scheme.primaryPortalUrl === LEGACY_PKVY_PORTAL_URL) {
+    scheme.primaryPortalUrl = PGS_INDIA_REGISTRATION_URL;
+    changed = true;
+  }
+  if (scheme.formInfo.portalUrl === LEGACY_PKVY_PORTAL_URL) {
+    scheme.formInfo.portalUrl = PGS_INDIA_REGISTRATION_URL;
+    changed = true;
+  }
+  if (
+    scheme.howToApply ===
+    "Cluster formation via State Agriculture Department / PGS-India Regional Councils & jaivikkheti.in."
+  ) {
+    scheme.howToApply = PKVY_HOW_TO_APPLY;
+    changed = true;
+  }
+  if (changed) scheme.updatedAt = new Date().toISOString();
+  return changed;
+}
 
 function computeCompleteness(farmer: {
   fullName?: string | null;
@@ -542,6 +570,7 @@ class FarmerSchemesDataStore {
         const raw = fs.readFileSync(this.dbFilePath, "utf-8");
         this.localDb = JSON.parse(raw) as LocalDatabaseSnapshot;
         if (this.localDb?.schemes?.length > 0 && this.localDb?.farmers?.length > 0) {
+          if (migrateLegacyPkvyPortal(this.localDb)) this.persistLocal();
           return;
         }
       } catch {

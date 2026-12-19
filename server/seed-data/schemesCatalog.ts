@@ -2431,7 +2431,7 @@ export const SCHEMES_CATALOG_SEED: SchemeSeedItem[] = [
     "jurisdiction": "central",
     "stateName": null,
     "departmentName": "Department of Agriculture & Farmers Welfare",
-    "primaryPortalUrl": "https://www.jaivikkheti.in/",
+    "primaryPortalUrl": "https://pgsindia-ncof.gov.in/PGSI/user/register",
     "categories": [
       "productivity_soil",
       "organic",
@@ -2440,7 +2440,7 @@ export const SCHEMES_CATALOG_SEED: SchemeSeedItem[] = [
     "summaryEn": "Cluster-based organic farming (~20 ha clusters) with PGS-India certification, bio-inputs & Jaivik Kheti marketplace linkage.",
     "summaryHi": "परम्परागत कृषि विकास योजना (पीकेवीवाई)",
     "summaryMr": "परंपरागत कृषी विकास योजना (PKVY)",
-    "howToApply": "Cluster formation via State Agriculture Department / PGS-India Regional Councils & jaivikkheti.in.",
+    "howToApply": "Use the PGS-India portal for organic farmer certification; confirm current PKVY cluster enrollment with the district Agriculture Office or cluster lead.",
     "eligibilitySummary": "Cluster-based organic farming (~20 ha clusters) with PGS-India certification, bio-inputs & Jaivik Kheti marketplace linkage.",
     "helpLine": "18001801551",
     "helpLineNote": "Government Kisan Call Centre for general agriculture questions.",
@@ -2504,7 +2504,7 @@ export const SCHEMES_CATALOG_SEED: SchemeSeedItem[] = [
     "formInfo": {
       "formType": "OFFLINE_HANDWRITTEN",
       "formName": "PKVY PGS-India Organic Cluster Form",
-      "portalUrl": "https://www.jaivikkheti.in/",
+      "portalUrl": "https://pgsindia-ncof.gov.in/PGSI/user/register",
       "offlinePdfPath": "offline_forms/21_PKVY_PGS_India_Organic_Cluster_Form.pdf"
     }
   },

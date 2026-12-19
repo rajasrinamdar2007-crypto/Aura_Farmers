@@ -15,6 +15,7 @@ import { useRouter } from "expo-router";
 
 import { colors, Icon, Pill } from "@/components/farmer-ui";
 import type { Language } from "@/constants/app-data";
+import { localizeUiText } from "@/constants/localization";
 import { useApp } from "@/lib/app-context";
 import { trpc } from "@/lib/trpc";
 import { useVoice } from "@/lib/use-voice";
@@ -130,6 +131,7 @@ export function AssistantModal() {
   } = useVoice(language);
 
   const ui = MODAL_COPY[language];
+  const commonUi = (text: string) => localizeUiText(text, language);
 
   useEffect(() => {
     if (assistantOpen && assistantInitialQuery.trim()) {
@@ -240,12 +242,12 @@ export function AssistantModal() {
             <View style={{ flex: 1 }}>
               <Text style={styles.title}>{ui.title}</Text>
               <Text style={styles.subtitle}>
-                {ui.subtitle} · {bhashiniConfigured ? "Bhashini Voice Ready" : "Voice + Text Ready"}
+                {ui.subtitle} · {commonUi(bhashiniConfigured ? "Bhashini Voice Ready" : "Voice + Text Ready")}
               </Text>
             </View>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Close assistant"
+              accessibilityLabel={commonUi("Close assistant")}
               onPress={() => {
                 stopSpeaking();
                 setAssistantOpen(false);

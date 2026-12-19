@@ -19,6 +19,16 @@ import {
 } from "@/components/farmer-ui";
 import { ScreenContainer } from "@/components/screen-container";
 import { useApp } from "@/lib/app-context";
+import {
+  localizeApplicationStatus,
+  localizeAutofillValue,
+  localizeCanonicalField,
+  localizeMappingSource,
+  localizePortalInstruction,
+  localizePortalName,
+  localizeSchemeName,
+  localizeSchemeTag,
+} from "@/constants/localization";
 import { trpc } from "@/lib/trpc";
 
 export default function AutofillScreen() {
@@ -68,12 +78,13 @@ export default function AutofillScreen() {
 
   if (!selected) return null;
 
-  const displayName =
+  const selectedSchemeName =
     language === "हिंदी"
       ? selected.schemeNameHi || selected.schemeNameEn
       : language === "मराठी"
         ? selected.schemeNameMr || selected.schemeNameEn
         : selected.schemeNameEn;
+  const displayName = localizeSchemeName(selectedSchemeName, language);
 
   const mappedFields = bundleQuery.data?.mappedFields ?? [];
   const portal = bundleQuery.data?.portal;
@@ -123,11 +134,11 @@ export default function AutofillScreen() {
             <CropMotif color="#B7DEC6" dense />
             <View style={styles.processBadge}>
               <Icon name="auto-awesome" size={20} color={colors.leaf} />
-              <Text style={styles.processBadgeText}>EXPLICIT APPROVAL AUTOFILL ENGINE</Text>
+              <Text style={styles.processBadgeText}>{t("autofillEngine")}</Text>
             </View>
-            <Text style={styles.processTitle}>Less typing. Full control.</Text>
+            <Text style={styles.processTitle}>{t("processTitle")}</Text>
             <Text style={styles.processBody}>
-              Review & approve each mapped field below before filling. OTP, CAPTCHA, and Submit are never auto-triggered.
+              {t("processBody")}
             </Text>
             <View style={styles.stepRow}>
               {["1", "2", "3"].map((step, index) => (
@@ -138,7 +149,7 @@ export default function AutofillScreen() {
                   <Text style={styles.stepLabel}>
                     {[
                       t("chooseScheme").replace("1. ", ""),
-                      "Approve fields",
+                      t("approveFields"),
                       t("openForm").replace("2. ", ""),
                     ][index]}
                   </Text>
@@ -153,12 +164,13 @@ export default function AutofillScreen() {
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.schemeRail}>
             {rankedSchemes.map((scheme) => {
               const active = selected.slug === scheme.slug;
-              const name =
+              const schemeName =
                 language === "हिंदी"
                   ? scheme.schemeNameHi || scheme.schemeNameEn
                   : language === "मराठी"
                     ? scheme.schemeNameMr || scheme.schemeNameEn
                     : scheme.schemeNameEn;
+              const name = localizeSchemeName(schemeName, language);
               return (
                 <Pressable
                   key={scheme.schemeCode}
@@ -203,7 +215,7 @@ export default function AutofillScreen() {
               <View style={styles.selectedCopy}>
                 <Text style={styles.selectedTitle}>{displayName}</Text>
                 <Text style={styles.selectedSub}>
-                  {selected.tag} · {selected.documentReadinessPct}% docs ready
+                  {localizeSchemeTag(selected.tag, language)} · {selected.documentReadinessPct}% {t("docsReady")}
                 </Text>
               </View>
               <EligibilityBadge status={selected.eligibilityStatus} />
@@ -215,10 +227,12 @@ export default function AutofillScreen() {
 
             {portal ? (
               <View style={styles.portalNotice}>
-                <Text style={styles.portalNoticeTitle}>{portal.portalName}</Text>
+                <Text style={styles.portalNoticeTitle}>
+                  {localizePortalName(portal.portalName, language)}
+                </Text>
                 {portal.manualStepsNotice.map((note, idx) => (
                   <Text key={idx} style={styles.portalNoticeText}>
-                    • {note}
+                    • {localizePortalInstruction(note, language)}
                   </Text>
                 ))}
               </View>
@@ -226,7 +240,7 @@ export default function AutofillScreen() {
 
             <View style={styles.divider} />
             <Text style={styles.fieldLabel}>
-              Canonical Field Mapping Preview ({approvedKeys.size}/{mappedFields.length} approved)
+              {t("canonicalFieldPreview")} ({approvedKeys.size}/{mappedFields.length} {t("approved")})
             </Text>
             <View style={styles.docList}>
               {mappedFields.map((field) => {
@@ -252,18 +266,15 @@ export default function AutofillScreen() {
                     />
                     <View style={{ flex: 1 }}>
                       <Text style={styles.mappingLabel}>
-                        {field.governmentFieldLabel}{" "}
-                        <Text style={{ color: colors.muted, fontWeight: "600" }}>
-                          ({field.universalProfileField ?? "unmapped"})
-                        </Text>
+                        {localizeCanonicalField(field.universalProfileField, language)}
                       </Text>
                       <Text style={styles.mappingValue}>
                         {hasVal
-                          ? `${field.maskedPreview} · ${Math.round(field.confidence * 100)}% (${field.mappingSource})`
-                          : "Missing in farmer profile"}
+                          ? `${localizeAutofillValue(field.universalProfileField, field.maskedPreview, language)} · ${Math.round(field.confidence * 100)}% (${localizeMappingSource(field.mappingSource, language)})`
+                          : t("missingProfile")}
                       </Text>
                     </View>
-                    {field.isSensitive ? <Pill tone="yellow">Sensitive</Pill> : null}
+                    {field.isSensitive ? <Pill tone="yellow">{t("sensitive")}</Pill> : null}
                   </Pressable>
                 );
               })}
@@ -272,8 +283,8 @@ export default function AutofillScreen() {
             <ActionButton
               title={
                 saveDraftMut.isPending
-                  ? "Saving draft…"
-                  : `Approve ${approvedKeys.size} fields & ${t("openPortal")}`
+                  ? t("savingDraft")
+                  : `${t("approveFields")} (${approvedKeys.size}) · ${t("openPortal")}`
               }
               icon="open-in-new"
               onPress={() => void handleSaveAndOpenPortal()}
@@ -283,7 +294,7 @@ export default function AutofillScreen() {
 
         {(appsQuery.data?.length ?? 0) > 0 ? (
           <AnimatedEntrance delay={210}>
-            <SectionTitle eyebrow="APPLICATION DRAFTS IN DATABASE" title="Saved autofill sessions" />
+            <SectionTitle eyebrow={t("applicationDrafts")} title={t("savedAutofillSessions")} />
             <View style={{ gap: 8 }}>
               {appsQuery.data!.map((app) => (
                 <SectionCard key={app.id} style={{ padding: 12 }}>
@@ -291,11 +302,11 @@ export default function AutofillScreen() {
                     <Text style={{ color: colors.ink, fontSize: 13, fontWeight: "900" }}>
                       {app.schemeCode}
                     </Text>
-                    <Pill tone={app.status === "submitted" ? "green" : "purple"}>{app.status}</Pill>
+                    <Pill tone={app.status === "submitted" ? "green" : "purple"}>{localizeApplicationStatus(app.status, language)}</Pill>
                   </View>
                   <Text style={{ color: colors.muted, fontSize: 11, marginTop: 4 }}>
-                    {app.confirmedFieldKeys.length} approved fields
-                    {app.referenceNumber ? ` · Ref: ${app.referenceNumber}` : ""}
+                    {app.confirmedFieldKeys.length} {t("approvedFields")}
+                    {app.referenceNumber ? ` · ${t("reference")}: ${app.referenceNumber}` : ""}
                   </Text>
                 </SectionCard>
               ))}
@@ -313,7 +324,7 @@ export default function AutofillScreen() {
               <Text style={styles.offlineBody}>{t("scanBody")}</Text>
             </View>
             <Pressable
-              onPress={() => notify("Offline form guidance checklist is ready in Scheme Details")}
+              onPress={() => notify(t("offlineGuidanceReady"))}
               style={styles.scanButton}
             >
               <Text style={styles.scanButtonText}>{t("scanNow")}</Text>
@@ -322,7 +333,7 @@ export default function AutofillScreen() {
         </AnimatedEntrance>
 
         <Pressable onPress={() => router.push(`/scheme/${selected.slug}`)} style={styles.detailLink}>
-          <Text style={styles.detailLinkText}>Read the full scheme checklist</Text>
+          <Text style={styles.detailLinkText}>{t("readSchemeChecklist")}</Text>
           <Icon name="arrow-forward" size={17} color={colors.leaf} />
         </Pressable>
       </ScrollView>

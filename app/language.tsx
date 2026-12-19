@@ -1,21 +1,22 @@
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 
-import { languages } from "@/constants/app-data";
+import { getFarmerGreeting, languages } from "@/constants/app-data";
 import { ActionButton, AnimatedEntrance, BrandMark, colors, Icon, SectionCard } from "@/components/farmer-ui";
 import { ScreenContainer } from "@/components/screen-container";
 import { useApp } from "@/lib/app-context";
 
 export default function LanguageScreen() {
-  const { language, setLanguage, t } = useApp();
+  const { language, setLanguage, t, farmerProfile } = useApp();
   const router = useRouter();
+  const greeting = getFarmerGreeting(language, farmerProfile.fullName);
   return (
     <ScreenContainer safeAreaClassName="bg-[#FFFDF7]" containerClassName="bg-[#FFFDF7]">
       <ScrollView contentContainerStyle={styles.content}>
         <AnimatedEntrance><View style={styles.top}><Pressable onPress={() => router.back()} style={styles.back}><Icon name="arrow-back" size={21} color={colors.ink} /></Pressable><BrandMark /><View style={{ width: 42 }} /></View></AnimatedEntrance>
-        <AnimatedEntrance delay={70}><Text style={styles.eyebrow}>YOUR VOICE, YOUR CHOICE</Text><Text style={styles.title}>{t("language")}</Text><Text style={styles.body}>Every screen, advisory, and form hint will follow the language you choose.</Text></AnimatedEntrance>
-        <AnimatedEntrance delay={130}><View style={styles.languageList}>{languages.map((item) => <Pressable key={item} onPress={() => setLanguage(item)} style={[styles.languageRow, language === item && styles.languageRowActive]}><View style={[styles.languageIcon, language === item && styles.languageIconActive]}><Text style={[styles.languageLetter, language === item && styles.languageLetterActive]}>{item === "English" ? "A" : item === "हिंदी" ? "अ" : "अ"}</Text></View><View style={styles.languageCopy}><Text style={[styles.languageTitle, language === item && styles.languageTitleActive]}>{item}</Text><Text style={styles.languageSub}>{item === "English" ? "Clear, familiar, and official" : item === "हिंदी" ? "सरल, सहज और आपकी भाषा" : "सोपे, स्पष्ट आणि तुमच्या भाषेत"}</Text></View>{language === item ? <Icon name="check-circle" size={22} color={colors.leaf} /> : <Icon name="radio-button-unchecked" size={22} color={colors.line} />}</Pressable>)}</View></AnimatedEntrance>
-        <AnimatedEntrance delay={190}><SectionCard style={styles.preview}><View style={styles.previewTop}><Icon name="translate" size={20} color={colors.leaf} /><Text style={styles.previewLabel}>LIVE PREVIEW</Text></View><Text style={styles.previewTitle}>{t("greeting")}</Text><Text style={styles.previewBody}>{t("askHint")}</Text><View style={styles.previewLine} /><View style={styles.previewRow}><Icon name="record-voice-over" size={18} color={colors.leaf} /><Text style={styles.previewVoice}>{t("listen")}</Text></View></SectionCard></AnimatedEntrance>
+        <AnimatedEntrance delay={70}><Text style={styles.eyebrow}>{t("languageEyebrow")}</Text><Text style={styles.title}>{t("language")}</Text><Text style={styles.body}>{t("languageBody")}</Text></AnimatedEntrance>
+        <AnimatedEntrance delay={130}><View style={styles.languageList}>{languages.map((item) => <Pressable key={item} onPress={() => setLanguage(item)} style={[styles.languageRow, language === item && styles.languageRowActive]}><View style={[styles.languageIcon, language === item && styles.languageIconActive]}><Text style={[styles.languageLetter, language === item && styles.languageLetterActive]}>{item === "English" ? "A" : "अ"}</Text></View><View style={styles.languageCopy}><Text style={[styles.languageTitle, language === item && styles.languageTitleActive]}>{item}</Text><Text style={styles.languageSub}>{item === "English" ? t("languageEnglishDescription") : item === "हिंदी" ? t("languageHindiDescription") : t("languageMarathiDescription")}</Text></View>{language === item ? <Icon name="check-circle" size={22} color={colors.leaf} /> : <Icon name="radio-button-unchecked" size={22} color={colors.line} />}</Pressable>)}</View></AnimatedEntrance>
+        <AnimatedEntrance delay={190}><SectionCard style={styles.preview}><View style={styles.previewTop}><Icon name="translate" size={20} color={colors.leaf} /><Text style={styles.previewLabel}>{t("livePreview")}</Text></View><Text style={styles.previewTitle}>{greeting}</Text><Text style={styles.previewBody}>{t("askHint")}</Text><View style={styles.previewLine} /><View style={styles.previewRow}><Icon name="record-voice-over" size={18} color={colors.leaf} /><Text style={styles.previewVoice}>{t("listen")}</Text></View></SectionCard></AnimatedEntrance>
         <AnimatedEntrance delay={240}><ActionButton title={t("tutorialDone")} icon="check" onPress={() => router.back()} /></AnimatedEntrance>
       </ScrollView>
     </ScreenContainer>

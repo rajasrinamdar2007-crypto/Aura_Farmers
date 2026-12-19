@@ -14,6 +14,11 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { WebView, type WebViewMessageEvent } from "react-native-webview";
 
 import type { FarmerProfile } from "@/constants/app-data";
+import {
+  localizePortalName,
+  localizeSchemeName,
+  localizeUiText,
+} from "@/constants/localization";
 import { ActionButton, colors, Icon, Pill, SectionCard } from "@/components/farmer-ui";
 import { ScreenContainer } from "@/components/screen-container";
 import { useApp } from "@/lib/app-context";
@@ -173,6 +178,7 @@ export default function OfficialPortalScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const { activeFarmerId, farmerProfile, rankedSchemes, refreshAll, language } = useApp();
+  const ui = (text: string) => localizeUiText(text, language);
   const webView = useRef<any>(null);
   const filledCount = useRef(0);
 
@@ -180,7 +186,7 @@ export default function OfficialPortalScreen() {
   const [loading, setLoading] = useState(true);
   const [webError, setWebError] = useState<string | null>(null);
   const [status, setStatus] = useState(
-    "Tap 'Autofill All Blank Approved Fields' below to populate the form cleanly. OTP & CAPTCHA stay manual.",
+    ui("Tap 'Autofill All Blank Approved Fields' below to populate the form cleanly. OTP & CAPTCHA stay manual."),
   );
 
   const scheme = useMemo(
@@ -216,9 +222,9 @@ export default function OfficialPortalScreen() {
     setPortalUrl(officialUrl);
     setWebError(null);
     setStatus(
-      "Tap 'Autofill All Blank Approved Fields' below to populate the form cleanly. OTP & CAPTCHA stay manual.",
+      ui("Tap 'Autofill All Blank Approved Fields' below to populate the form cleanly. OTP & CAPTCHA stay manual."),
     );
-  }, [scheme?.slug, officialUrl]);
+  }, [scheme?.slug, officialUrl, language]);
 
   const canonicalLookup = useMemo(() => {
     const out: Record<string, string> = {};
@@ -251,8 +257,12 @@ export default function OfficialPortalScreen() {
     const totalFilled = confirmed.filter((k) => Boolean(nextValues[k])).length;
     setStatus(
       newlyFilled > 0
-        ? `Autofilled ${newlyFilled} blank field${newlyFilled === 1 ? "" : "s"} (${totalFilled}/${mappings.length} ready). Review values below.`
-        : `All ${totalFilled} approved fields are already filled cleanly.`,
+        ? ui("Autofilled {filled} blank fields ({total}/{all} ready). Review values below.")
+            .replace("{filled}", String(newlyFilled))
+            .replace("{total}", String(totalFilled))
+            .replace("{all}", String(mappings.length))
+        : ui("All {total} approved fields are already filled cleanly.")
+            .replace("{total}", String(totalFilled)),
     );
 
     if (scheme) {
@@ -289,22 +299,23 @@ export default function OfficialPortalScreen() {
       });
       setReferenceNo(ref);
       setSavedAppStatus("submitted");
-      setStatus(`Application record saved (${ref}). View status in Database / Autofill.`);
+      setStatus(ui("Application record saved ({reference}). View status in Database / Autofill.")
+        .replace("{reference}", ref));
       await refreshAll();
     } catch {
-      setStatus("Could not save submission status right now.");
+      setStatus(ui("Could not save submission status right now."));
     }
   };
 
   const clearGuidedForm = () => {
     setFormValues({});
     setSavedAppStatus(null);
-    setStatus("Cleared autofilled fields. Tap Autofill again anytime.");
+    setStatus(ui("Cleared autofilled fields. Tap Autofill again anytime."));
   };
 
   const autofillNativeWebView = () => {
     filledCount.current = 0;
-    setStatus("Scanning live official portal for blank matching fields…");
+    setStatus(ui("Scanning live official portal for blank matching fields…"));
     webView.current?.injectJavaScript(`
       ${makeAutofillScript(farmerProfile, canonicalLookup)};
       Array.from(document.querySelectorAll('iframe')).forEach((frame) => {
@@ -315,7 +326,7 @@ export default function OfficialPortalScreen() {
     setTimeout(() => {
       if (!filledCount.current) {
         setStatus(
-          "No blank text inputs visible yet on this portal page (portal may require login/captcha first). Switch to 'Guided Form' tab above for smooth full-form autofill!",
+          ui("No blank text inputs visible yet on this portal page (portal may require login/captcha first). Switch to 'Guided Form' tab above for smooth full-form autofill!"),
         );
       }
     }, 1500);
@@ -327,20 +338,24 @@ export default function OfficialPortalScreen() {
       if (message.type === "autofill" && message.count) {
         filledCount.current += message.count;
         setStatus(
-          `${filledCount.current} blank field${filledCount.current === 1 ? "" : "s"} filled on live portal. Review every value before submitting.`,
+          ui("{count} blank fields filled on live portal. Review every value before submitting.")
+            .replace("{count}", String(filledCount.current)),
         );
       }
     } catch {
-      setStatus("Please review the form before continuing.");
+      setStatus(ui("Please review the form before continuing."));
     }
   };
 
-  const displayName =
+  const schemeName =
     language === "हिंदी"
       ? scheme?.schemeNameHi || scheme?.schemeNameEn
       : language === "मराठी"
         ? scheme?.schemeNameMr || scheme?.schemeNameEn
         : scheme?.schemeNameEn;
+  const displayName = schemeName
+    ? localizeSchemeName(schemeName, language)
+    : undefined;
 
   const mappings = bundleQuery.data?.mappedFields ?? [];
   const filledCountUi = mappings.filter((m) => Boolean(formValues[m.fieldKey]?.trim())).length;
@@ -351,7 +366,7 @@ export default function OfficialPortalScreen() {
         <View style={styles.header}>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Go back"
+            accessibilityLabel={ui("Go back")}
             onPress={() => router.back()}
             style={styles.backButton}
           >
@@ -359,16 +374,18 @@ export default function OfficialPortalScreen() {
           </Pressable>
           <View style={styles.heading}>
             <Text numberOfLines={1} style={styles.title}>
-              {displayName || "Scheme Application Form"}
+              {displayName || ui("Scheme Application Form")}
             </Text>
             <Text numberOfLines={1} style={styles.host}>
-              {bundleQuery.data?.portal?.portalName ?? new URL(portalUrl).hostname}
+              {bundleQuery.data?.portal?.portalName
+                ? localizePortalName(bundleQuery.data.portal.portalName, language)
+                : new URL(portalUrl).hostname}
             </Text>
           </View>
           <Pressable
             onPress={() => void Linking.openURL(officialUrl)}
             style={styles.extButton}
-            accessibilityLabel="Open official portal in browser"
+            accessibilityLabel={ui("Open official portal in browser")}
           >
             <Icon name="open-in-new" size={18} color={colors.leaf} />
           </Pressable>
@@ -385,7 +402,7 @@ export default function OfficialPortalScreen() {
               color={viewMode === "guided" ? "#FFFFFF" : colors.ink}
             />
             <Text style={[styles.modeText, viewMode === "guided" && styles.modeTextActive]}>
-              Guided Autofill Form ({mappings.length})
+              {ui("Guided Autofill Form ({count})").replace("{count}", String(mappings.length))}
             </Text>
           </Pressable>
           <Pressable
@@ -398,7 +415,7 @@ export default function OfficialPortalScreen() {
               color={viewMode === "live" ? "#FFFFFF" : colors.ink}
             />
             <Text style={[styles.modeText, viewMode === "live" && styles.modeTextActive]}>
-              Official Portal
+              {ui("Official Portal")}
             </Text>
           </Pressable>
         </View>
@@ -407,20 +424,20 @@ export default function OfficialPortalScreen() {
           <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
             <Text style={styles.noticeTitle}>
               {savedAppStatus === "submitted"
-                ? `Submitted · ${referenceNo}`
+                ? `${ui("Submitted ·")} ${referenceNo}`
                 : savedAppStatus === "autofilled"
-                  ? `Draft Saved · ${filledCountUi}/${mappings.length} filled`
-                  : "Saved profile autofill · review before submit"}
+                  ? `${ui("Draft Saved ·")} ${filledCountUi}/${mappings.length} ${ui("filled")}`
+                  : ui("Saved profile autofill · review before submit")}
             </Text>
             {filledCountUi > 0 ? (
               <Pill tone="green">
-                {filledCountUi}/{mappings.length} filled
+                {filledCountUi}/{mappings.length} {ui("filled")}
               </Pill>
             ) : null}
           </View>
           <Text style={styles.noticeBody}>{status}</Text>
           <Text style={styles.privacy}>
-            Only blank approved fields are filled. OTP, CAPTCHA, and Final Submit stay manual.
+            {ui("Only blank approved fields are filled. OTP, CAPTCHA, and Final Submit stay manual.")}
           </Text>
         </View>
 
@@ -432,23 +449,25 @@ export default function OfficialPortalScreen() {
                   <ActionButton
                     title={
                       filledCountUi === 0
-                        ? "Autofill All Blank Approved Fields"
-                        : "Fill Remaining Blank Fields"
+                        ? ui("Autofill All Blank Approved Fields")
+                        : ui("Fill Remaining Blank Fields")
                     }
                     icon="auto-awesome"
                     onPress={() => void runGuidedAutofill()}
                   />
                 </View>
-                <ActionButton title="Clear" secondary compact onPress={clearGuidedForm} />
+                <ActionButton title={ui("Clear")} secondary compact onPress={clearGuidedForm} />
               </View>
               <Text style={{ color: colors.muted, fontSize: 11, lineHeight: 16 }}>
-                Tailored application fields for {scheme?.schemeCode}. Edit any value directly before saving or submitting on {new URL(officialUrl).hostname}.
+                {ui("Tailored application fields for {code}. Edit any value directly before saving or submitting on {host}.")
+                  .replace("{code}", scheme?.schemeCode ?? "")
+                  .replace("{host}", new URL(officialUrl).hostname)}
               </Text>
             </SectionCard>
 
             <SectionCard style={{ gap: 11 }}>
               <Text style={{ color: colors.ink, fontSize: 14, fontWeight: "900" }}>
-                Application Form Fields
+                {ui("Application Form Fields")}
               </Text>
 
               {bundleQuery.isLoading ? (
@@ -472,10 +491,10 @@ export default function OfficialPortalScreen() {
                         </Text>
                         <Pill tone={isFilled ? "green" : field.valueToFill ? "yellow" : "terracotta"}>
                           {isFilled
-                            ? "Autofilled"
+                            ? ui("Autofilled")
                             : field.valueToFill
-                              ? `${Math.round(field.confidence * 100)}% ready`
-                              : "Needs profile"}
+                              ? `${Math.round(field.confidence * 100)}% ${ui("ready")}`
+                              : ui("Needs profile")}
                         </Pill>
                       </View>
                       <TextInput
@@ -485,8 +504,11 @@ export default function OfficialPortalScreen() {
                         }
                         placeholder={
                           field.valueToFill
-                            ? `Tap Autofill (${field.isSensitive ? field.maskedPreview : field.valueToFill})`
-                            : "Enter manually"
+                            ? ui("Tap Autofill ({value})").replace(
+                                "{value}",
+                                field.isSensitive ? field.maskedPreview : field.valueToFill,
+                              )
+                            : ui("Enter manually")
                         }
                         placeholderTextColor={colors.muted}
                         style={[styles.webInput, isFilled ? styles.webInputFilled : null]}
@@ -498,12 +520,12 @@ export default function OfficialPortalScreen() {
 
               <View style={styles.guardBox}>
                 <Text style={{ color: colors.terracotta, fontSize: 11, fontWeight: "900" }}>
-                  Safety Guard: Manual-Only Fields (Never Autofilled)
+                  {ui("Safety Guard: Manual-Only Fields (Never Autofilled)")}
                 </Text>
                 <TextInput
                   value={otpInput}
                   onChangeText={setOtpInput}
-                  placeholder="Mobile / Aadhaar OTP (manual entry only)"
+                  placeholder={ui("Mobile / Aadhaar OTP (manual entry only)")}
                   placeholderTextColor={colors.muted}
                   keyboardType="number-pad"
                   style={styles.webInput}
@@ -511,7 +533,7 @@ export default function OfficialPortalScreen() {
                 <TextInput
                   value={captchaInput}
                   onChangeText={setCaptchaInput}
-                  placeholder="CAPTCHA Verification Code (manual entry only)"
+                  placeholder={ui("CAPTCHA Verification Code (manual entry only)")}
                   placeholderTextColor={colors.muted}
                   style={styles.webInput}
                 />
@@ -521,18 +543,18 @@ export default function OfficialPortalScreen() {
                 <TextInput
                   value={referenceNo}
                   onChangeText={setReferenceNo}
-                  placeholder="Official Portal Acknowledgement / Reference ID (optional)"
+                  placeholder={ui("Official Portal Acknowledgement / Reference ID (optional)")}
                   placeholderTextColor={colors.muted}
                   style={styles.webInput}
                 />
                 <ActionButton
-                  title="Save & Mark Submitted in Supabase"
+                  title={ui("Save & Mark Submitted in Supabase")}
                   icon="check-circle"
                   secondary
                   onPress={() => void handleMarkSubmitted()}
                 />
                 <ActionButton
-                  title={`Open ${new URL(officialUrl).hostname}`}
+                  title={`${ui("Launch")} ${new URL(officialUrl).hostname}`}
                   icon="open-in-new"
                   onPress={() => {
                     if (Platform.OS === "web") {
@@ -549,13 +571,14 @@ export default function OfficialPortalScreen() {
           <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 15, gap: 12 }}>
             <SectionCard style={{ gap: 10 }}>
               <Text style={{ color: colors.ink, fontSize: 14, fontWeight: "900" }}>
-                Official Portal Browser Tab
+                {ui("Official Portal Browser Tab")}
               </Text>
               <Text style={{ color: colors.muted, fontSize: 12, lineHeight: 17 }}>
-                Most Indian government portals block embedding inside browser iframes (X-Frame-Options). Open {new URL(officialUrl).hostname} in a new tab and copy values from Guided Autofill Form.
+                {ui("Most Indian government portals block embedding inside browser iframes (X-Frame-Options). Open {host} in a new tab and copy values from Guided Autofill Form.")
+                  .replace("{host}", new URL(officialUrl).hostname)}
               </Text>
               <ActionButton
-                title={`Launch ${new URL(officialUrl).hostname}`}
+                title={`${ui("Launch")} ${new URL(officialUrl).hostname}`}
                 icon="open-in-new"
                 onPress={() => void Linking.openURL(officialUrl)}
               />
@@ -568,16 +591,16 @@ export default function OfficialPortalScreen() {
                 <View style={styles.loader}>
                   <Icon name="wifi-off" size={32} color={colors.terracotta} />
                   <Text style={{ color: colors.ink, fontSize: 14, fontWeight: "800" }}>
-                    Portal did not load inside WebView
+                    {ui("Portal did not load inside WebView")}
                   </Text>
                   <Text style={styles.loaderText}>{webError}</Text>
                   <ActionButton
-                    title="Use Guided Autofill Form"
+                    title={ui("Use Guided Autofill Form")}
                     icon="auto-awesome"
                     onPress={() => setViewMode("guided")}
                   />
                   <ActionButton
-                    title="Open in Chrome Browser"
+                    title={ui("Open in Chrome Browser")}
                     secondary
                     onPress={() => void Linking.openURL(officialUrl)}
                   />
@@ -589,7 +612,7 @@ export default function OfficialPortalScreen() {
                   onLoadEnd={() => setLoading(false)}
                   onError={(e: { nativeEvent?: { description?: string } }) => {
                     setLoading(false);
-                    setWebError(e?.nativeEvent?.description || "Government server timeout or SSL block.");
+                    setWebError(ui(e?.nativeEvent?.description || "Government server timeout or SSL block."));
                   }}
                   onMessage={onMessage}
                   onShouldStartLoadWithRequest={(request: { url: string }) =>
@@ -617,7 +640,7 @@ export default function OfficialPortalScreen() {
                   renderLoading={() => (
                     <View style={styles.loader}>
                       <ActivityIndicator color={colors.leaf} />
-                      <Text style={styles.loaderText}>Loading official portal…</Text>
+                      <Text style={styles.loaderText}>{ui("Loading official portal…")}</Text>
                     </View>
                   )}
                   style={styles.webView}
@@ -631,7 +654,7 @@ export default function OfficialPortalScreen() {
             </View>
             <Pressable accessibilityRole="button" onPress={autofillNativeWebView} style={styles.fillButton}>
               <Icon name="auto-awesome" size={19} color="#FFFFFF" />
-              <Text style={styles.fillText}>Fill saved details on page</Text>
+              <Text style={styles.fillText}>{ui("Fill saved details on page")}</Text>
             </Pressable>
           </>
         )}

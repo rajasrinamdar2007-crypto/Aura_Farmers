@@ -14,10 +14,16 @@ import {
 } from "@/components/farmer-ui";
 import { ScreenContainer } from "@/components/screen-container";
 import { useApp } from "@/lib/app-context";
+import {
+  localizeSchemeName,
+  localizeSchemeTag,
+  localizeUiText,
+} from "@/constants/localization";
 
 export default function SchemeDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t, language, rankedSchemes, toggleDbDocument } = useApp();
+  const ui = (text: string) => localizeUiText(text, language);
   const router = useRouter();
 
   const item = useMemo(
@@ -30,12 +36,13 @@ export default function SchemeDetailScreen() {
 
   if (!item) return null;
 
-  const displayName =
+  const schemeName =
     language === "हिंदी"
       ? item.schemeNameHi || item.schemeNameEn
       : language === "मराठी"
         ? item.schemeNameMr || item.schemeNameEn
         : item.schemeNameEn;
+  const displayName = localizeSchemeName(schemeName, language);
 
   const explanation =
     language === "हिंदी"
@@ -59,7 +66,7 @@ export default function SchemeDetailScreen() {
             <Pressable onPress={() => router.back()} style={styles.backButton}>
               <Icon name="arrow-back" size={21} color={colors.ink} />
             </Pressable>
-            <Text style={styles.headerTitle}>Scheme details · Rank #{item.rankPosition}</Text>
+            <Text style={styles.headerTitle}>{ui("Scheme details")} · {ui("Rank")} #{item.rankPosition}</Text>
             <View style={styles.scoreBadge}>
               <Text style={styles.scoreBadgeText}>{Math.round(item.rankScore)}/100</Text>
             </View>
@@ -93,30 +100,30 @@ export default function SchemeDetailScreen() {
             </View>
             <Text style={styles.heroTitle}>{displayName}</Text>
             <Text style={[styles.heroTag, { color: item.accent }]}>
-              {item.tag} · {item.schemeCode}
+              {localizeSchemeTag(item.tag, language)} · {item.schemeCode}
             </Text>
           </View>
         </AnimatedEntrance>
 
         <AnimatedEntrance delay={110}>
           <SectionCard>
-            <Text style={styles.sectionLabel}>Real-Time Eligibility Assessment</Text>
+            <Text style={styles.sectionLabel}>{ui("Real-Time Eligibility Assessment")}</Text>
             <Text style={styles.sectionBody}>{explanation}</Text>
             <View style={styles.breakdownGrid}>
               <View style={styles.breakdownItem}>
-                <Text style={styles.breakdownLabel}>Eligibility Tier</Text>
+                <Text style={styles.breakdownLabel}>{ui("Eligibility Tier")}</Text>
                 <Text style={styles.breakdownVal}>{item.scoreBreakdown.eligibilityTierPts}/50</Text>
               </View>
               <View style={styles.breakdownItem}>
-                <Text style={styles.breakdownLabel}>Rules & Conf.</Text>
+                <Text style={styles.breakdownLabel}>{ui("Rules & Conf.")}</Text>
                 <Text style={styles.breakdownVal}>{item.scoreBreakdown.confidenceAndRulesPts}/15</Text>
               </View>
               <View style={styles.breakdownItem}>
-                <Text style={styles.breakdownLabel}>Doc Readiness</Text>
+                <Text style={styles.breakdownLabel}>{ui("Doc Readiness")}</Text>
                 <Text style={styles.breakdownVal}>{item.scoreBreakdown.documentReadinessPts}/15</Text>
               </View>
               <View style={styles.breakdownItem}>
-                <Text style={styles.breakdownLabel}>Benefit + Farm Fit</Text>
+                <Text style={styles.breakdownLabel}>{ui("Benefit + Farm Fit")}</Text>
                 <Text style={styles.breakdownVal}>
                   {(item.scoreBreakdown.financialBenefitPts + item.scoreBreakdown.farmContextAffinityPts).toFixed(1)}/20
                 </Text>
@@ -130,7 +137,7 @@ export default function SchemeDetailScreen() {
             <Text style={styles.sectionLabel}>{t("benefit")}</Text>
             <Text style={styles.sectionBody}>{item.benefitDescriptionEn}</Text>
             <View style={styles.divider} />
-            <Text style={styles.sectionLabel}>{t("eligibility")} Rule Trace</Text>
+            <Text style={styles.sectionLabel}>{t("eligibility")} {ui("Rule Trace")}</Text>
             <View style={{ gap: 8, marginTop: 10 }}>
               {item.passedRules.map((r) => (
                 <View key={r.ruleCode} style={styles.ruleRow}>
@@ -176,9 +183,9 @@ export default function SchemeDetailScreen() {
           <SectionCard>
             <View style={styles.checklistHeader}>
               <View>
-                <Text style={styles.sectionLabel}>{t("required")} (Tap to toggle in Vault)</Text>
+                <Text style={styles.sectionLabel}>{t("required")} ({ui("Tap to toggle in Vault")})</Text>
                 <Text style={styles.checklistSub}>
-                  {readyDocs} / {totalDocs} ready in database · updates ranking live
+                  {readyDocs} / {totalDocs} {ui("ready in database · updates ranking live")}
                 </Text>
               </View>
               <Text style={styles.checklistPercent}>{item.documentReadinessPct}%</Text>
@@ -220,7 +227,7 @@ export default function SchemeDetailScreen() {
                         </Text>
                       ) : null}
                     </View>
-                    <Pill tone={done ? "green" : "yellow"}>{doc.status}</Pill>
+                    <Pill tone={done ? "green" : "yellow"}>{ui(doc.status)}</Pill>
                   </Pressable>
                 );
               })}
@@ -232,7 +239,7 @@ export default function SchemeDetailScreen() {
           <View style={styles.offlineCard}>
             <Icon name="storefront" size={23} color={colors.terracotta} />
             <View style={styles.offlineCopy}>
-              <Text style={styles.offlineTitle}>How to apply</Text>
+              <Text style={styles.offlineTitle}>{ui("How to apply")}</Text>
               <Text style={styles.offlineBody}>{item.howToApply || item.eligibilitySummary}</Text>
             </View>
           </View>
@@ -251,12 +258,12 @@ export default function SchemeDetailScreen() {
           </View>
           <View style={styles.helpCard}>
             <View style={styles.helpCopy}>
-              <Text style={styles.helpTitle}>Need help with this scheme?</Text>
+              <Text style={styles.helpTitle}>{ui("Need help with this scheme?")}</Text>
               <Text style={styles.helpNote}>{item.helpLineNote}</Text>
             </View>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={`Call ${item.helpLine}`}
+              accessibilityLabel={`${ui("Call")} ${item.helpLine}`}
               onPress={callHelpLine}
               style={styles.helpButton}
             >

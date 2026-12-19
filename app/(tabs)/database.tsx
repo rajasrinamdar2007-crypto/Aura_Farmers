@@ -15,6 +15,7 @@ import {
   TopBar,
 } from "@/components/farmer-ui";
 import { ScreenContainer } from "@/components/screen-container";
+import { localizeUiText } from "@/constants/localization";
 import { useApp } from "@/lib/app-context";
 import { trpc } from "@/lib/trpc";
 
@@ -22,7 +23,8 @@ type DbViewTab = "schemes" | "farmers";
 
 export default function DatabaseExplorerScreen() {
   const router = useRouter();
-  const { activeFarmerId, switchActiveFarmer, realtimeStatus, refreshAll, logoutRole, userRole } = useApp();
+  const { activeFarmerId, language, t, switchActiveFarmer, realtimeStatus, refreshAll, logoutRole, userRole } = useApp();
+  const ui = (text: string) => localizeUiText(text, language);
   const [activeTab, setActiveTab] = useState<DbViewTab>("schemes");
   const [query, setQuery] = useState("");
   const [expandedSchemeId, setExpandedSchemeId] = useState<number | null>(null);
@@ -124,8 +126,8 @@ export default function DatabaseExplorerScreen() {
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
         <AnimatedEntrance>
           <TopBar
-            title={userRole === "admin" ? "Admin · Live Databases" : "Live Databases"}
-            subtitle={`Storage: ${data?.storage.mode ?? "loading"} · ${data?.counts.schemes ?? 0} schemes · ${data?.counts.farmers ?? 0} farmers`}
+            title={ui(userRole === "admin" ? "Admin · Live Databases" : "Live Databases")}
+            subtitle={`${ui("Storage")}: ${ui(data?.storage.mode ?? "loading")} · ${data?.counts.schemes ?? 0} ${t("schemes")} · ${data?.counts.farmers ?? 0} ${ui("farmers")}`}
             right={
               <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
                 <RealtimePill status={realtimeStatus} />
@@ -137,7 +139,7 @@ export default function DatabaseExplorerScreen() {
                   style={{ paddingHorizontal: 10, paddingVertical: 6, borderRadius: 10, backgroundColor: "#FBEAE4", borderWidth: 1, borderColor: "#E8C5B8", flexDirection: "row", alignItems: "center", gap: 4 }}
                 >
                   <Icon name="logout" size={14} color={colors.terracotta} />
-                  <Text style={{ color: colors.terracotta, fontSize: 11, fontWeight: "800" }}>Sign Out</Text>
+                  <Text style={{ color: colors.terracotta, fontSize: 11, fontWeight: "800" }}>{ui("Sign Out")}</Text>
                 </Pressable>
               </View>
             }
@@ -148,22 +150,22 @@ export default function DatabaseExplorerScreen() {
           <View style={styles.statsGrid}>
             <View style={styles.statCard}>
               <Text style={styles.statValue}>{data?.counts.schemes ?? 30}</Text>
-              <Text style={styles.statLabel}>Schemes DB</Text>
+              <Text style={styles.statLabel}>{ui("Schemes DB")}</Text>
               <Text style={styles.statSub}>
-                {data?.counts.centralSchemes ?? 16} Central · {data?.counts.stateSchemes ?? 14} MH
+                {data?.counts.centralSchemes ?? 16} {t("central")} · {data?.counts.stateSchemes ?? 14} {t("maharashtra")}
               </Text>
             </View>
             <View style={styles.statCard}>
               <Text style={styles.statValue}>{data?.counts.farmers ?? 4}</Text>
-              <Text style={styles.statLabel}>Farmers DB</Text>
+              <Text style={styles.statLabel}>{ui("Farmers DB")}</Text>
               <Text style={styles.statSub}>
                 Active ID #{activeFarmerId}
               </Text>
             </View>
             <View style={styles.statCard}>
               <Text style={styles.statValue}>{data?.counts.documentTypes ?? 17}</Text>
-              <Text style={styles.statLabel}>Doc Types</Text>
-              <Text style={styles.statSub}>{data?.counts.portals ?? 5} portals</Text>
+              <Text style={styles.statLabel}>{ui("Doc Types")}</Text>
+              <Text style={styles.statSub}>{data?.counts.portals ?? 5} {ui("portals")}</Text>
             </View>
           </View>
         </AnimatedEntrance>
@@ -180,7 +182,7 @@ export default function DatabaseExplorerScreen() {
                 color={activeTab === "schemes" ? colors.paper : colors.leaf}
               />
               <Text style={[styles.segmentText, activeTab === "schemes" && styles.segmentTextActive]}>
-                Schemes Database ({data?.counts.schemes ?? 0})
+                {ui("Schemes Database")} ({data?.counts.schemes ?? 0})
               </Text>
             </Pressable>
             <Pressable
@@ -193,7 +195,7 @@ export default function DatabaseExplorerScreen() {
                 color={activeTab === "farmers" ? colors.paper : colors.leaf}
               />
               <Text style={[styles.segmentText, activeTab === "farmers" && styles.segmentTextActive]}>
-                Farmers Database ({data?.counts.farmers ?? 0})
+                {ui("Farmers Database")} ({data?.counts.farmers ?? 0})
               </Text>
             </Pressable>
           </View>
@@ -206,8 +208,8 @@ export default function DatabaseExplorerScreen() {
                 onChangeText={setQuery}
                 placeholder={
                   activeTab === "schemes"
-                    ? "Filter schemes table by code, name, dept…"
-                    : "Filter farmers table by name, code, district, crop…"
+                    ? ui("Filter schemes table by code, name, dept…")
+                    : ui("Filter farmers table by name, code, district, crop…")
                 }
                 placeholderTextColor={colors.muted}
                 style={styles.searchInput}
@@ -220,7 +222,7 @@ export default function DatabaseExplorerScreen() {
               style={styles.addBtn}
             >
               <Icon name="add" size={20} color={colors.paper} />
-              <Text style={styles.addBtnText}>Add</Text>
+              <Text style={styles.addBtnText}>{ui("Add")}</Text>
             </Pressable>
           </View>
         </AnimatedEntrance>
@@ -228,8 +230,8 @@ export default function DatabaseExplorerScreen() {
         {activeTab === "schemes" ? (
           <AnimatedEntrance delay={140}>
             <SectionTitle
-              eyebrow="TABLE: schemes"
-              title={`${filteredSchemes.length} records`}
+              eyebrow={ui("TABLE: schemes")}
+              title={`${filteredSchemes.length} ${ui("records")}`}
             />
             <View style={{ gap: 10 }}>
               {filteredSchemes.map((s) => {
@@ -248,7 +250,7 @@ export default function DatabaseExplorerScreen() {
                             #{s.id} · {s.schemeCode}
                           </Pill>
                           <Pill tone={s.verificationStatus === "verified" ? "blue" : "yellow"}>
-                            {s.verificationStatus}
+                            {ui(s.verificationStatus)}
                           </Pill>
                         </View>
                         <Text style={styles.dbTitle}>{s.nameEn}</Text>
@@ -277,7 +279,7 @@ export default function DatabaseExplorerScreen() {
                           </Text>
                         ))}
                         <ActionButton
-                          title="Open Scheme Detail & Checklist"
+                          title={ui("Open Scheme Detail & Checklist")}
                           icon="open-in-new"
                           compact
                           onPress={() => router.push(`/scheme/${s.slug}`)}
@@ -292,8 +294,8 @@ export default function DatabaseExplorerScreen() {
         ) : (
           <AnimatedEntrance delay={140}>
             <SectionTitle
-              eyebrow="TABLE: farmers + farmer_documents"
-              title={`${filteredFarmers.length} records`}
+              eyebrow={ui("TABLE: farmers + farmer_documents")}
+              title={`${filteredFarmers.length} ${ui("records")}`}
             />
             <View style={{ gap: 10 }}>
               {filteredFarmers.map((f) => {
@@ -313,8 +315,8 @@ export default function DatabaseExplorerScreen() {
                           <Pill tone={isActive ? "green" : "yellow"}>
                             #{f.id} · {f.farmerCode}
                           </Pill>
-                          {isActive ? <Pill tone="green" icon="check-circle">ACTIVE</Pill> : null}
-                          <Pill tone="purple">{f.casteCategory.toUpperCase()}</Pill>
+                          {isActive ? <Pill tone="green" icon="check-circle">{ui("ACTIVE")}</Pill> : null}
+                          <Pill tone="purple">{ui(f.casteCategory.toLowerCase())}</Pill>
                         </View>
                         <Text style={styles.dbTitle}>{f.fullName}</Text>
                         <Text style={styles.dbMeta}>
@@ -327,7 +329,7 @@ export default function DatabaseExplorerScreen() {
                     <View style={{ flexDirection: "row", gap: 8, marginTop: 10 }}>
                       <View style={{ flex: 1 }}>
                         <ActionButton
-                          title={isActive ? "Currently Active Farmer" : "Switch & Evaluate Live"}
+                          title={ui(isActive ? "Currently Active Farmer" : "Switch & Evaluate Live")}
                           icon={isActive ? "check-circle" : "swap-horiz"}
                           compact
                           secondary={isActive}
@@ -372,18 +374,18 @@ export default function DatabaseExplorerScreen() {
       <Modal visible={addFarmerVisible} transparent animationType="slide" onRequestClose={() => setAddFarmerVisible(false)}>
         <View style={styles.modalBackdrop}>
           <View style={styles.modalCard}>
-            <Text style={styles.modalTitle}>Add Farmer to Farmers Database</Text>
+            <Text style={styles.modalTitle}>{ui("Add Farmer to Farmers Database")}</Text>
             <TextInput
               value={newFarmerName}
               onChangeText={setNewFarmerName}
-              placeholder="Full Name (e.g. Suresh Kulkarni)"
+              placeholder={ui("Full Name (e.g. Suresh Kulkarni)")}
               placeholderTextColor={colors.muted}
               style={styles.modalInput}
             />
             <TextInput
               value={newFarmerDistrict}
               onChangeText={setNewFarmerDistrict}
-              placeholder="District (e.g. Pune, Nashik, Yavatmal, Ratnagiri)"
+              placeholder={ui("District (e.g. Pune, Nashik, Yavatmal, Ratnagiri)")}
               placeholderTextColor={colors.muted}
               style={styles.modalInput}
             />
@@ -391,14 +393,14 @@ export default function DatabaseExplorerScreen() {
               <TextInput
                 value={newFarmerArea}
                 onChangeText={setNewFarmerArea}
-                placeholder="Area (ha)"
+                placeholder={ui("Area (ha)")}
                 keyboardType="numeric"
                 style={[styles.modalInput, { flex: 1 }]}
               />
               <TextInput
                 value={newFarmerCaste}
                 onChangeText={setNewFarmerCaste}
-                placeholder="Caste (general/obc/sc/st)"
+                placeholder={ui("Caste (general/obc/sc/st)")}
                 style={[styles.modalInput, { flex: 1 }]}
               />
             </View>
@@ -406,19 +408,19 @@ export default function DatabaseExplorerScreen() {
               <TextInput
                 value={newFarmerIncome}
                 onChangeText={setNewFarmerIncome}
-                placeholder="Income INR"
+                placeholder={ui("Income INR")}
                 keyboardType="numeric"
                 style={[styles.modalInput, { flex: 1 }]}
               />
               <TextInput
                 value={newFarmerCrop}
                 onChangeText={setNewFarmerCrop}
-                placeholder="Primary Crop"
+                placeholder={ui("Primary Crop")}
                 style={[styles.modalInput, { flex: 1 }]}
               />
             </View>
-            <ActionButton title="Save Farmer & Switch Live" icon="check" onPress={() => void handleCreateFarmer()} />
-            <ActionButton title="Cancel" secondary onPress={() => setAddFarmerVisible(false)} />
+            <ActionButton title={ui("Save Farmer & Switch Live")} icon="check" onPress={() => void handleCreateFarmer()} />
+            <ActionButton title={ui("Cancel")} secondary onPress={() => setAddFarmerVisible(false)} />
           </View>
         </View>
       </Modal>
@@ -427,18 +429,18 @@ export default function DatabaseExplorerScreen() {
       <Modal visible={addSchemeVisible} transparent animationType="slide" onRequestClose={() => setAddSchemeVisible(false)}>
         <View style={styles.modalBackdrop}>
           <View style={styles.modalCard}>
-            <Text style={styles.modalTitle}>Add Scheme to Schemes Database</Text>
+            <Text style={styles.modalTitle}>{ui("Add Scheme to Schemes Database")}</Text>
             <TextInput
               value={newSchemeCode}
               onChangeText={setNewSchemeCode}
-              placeholder="Scheme Code (e.g. MH-DRIP-BONUS)"
+              placeholder={ui("Scheme Code (e.g. MH-DRIP-BONUS)")}
               placeholderTextColor={colors.muted}
               style={styles.modalInput}
             />
             <TextInput
               value={newSchemeName}
               onChangeText={setNewSchemeName}
-              placeholder="Scheme Name"
+              placeholder={ui("Scheme Name")}
               placeholderTextColor={colors.muted}
               style={styles.modalInput}
             />
@@ -450,7 +452,7 @@ export default function DatabaseExplorerScreen() {
                   style={[styles.filterChip, newSchemeJurisdiction === j && styles.filterChipActive]}
                 >
                   <Text style={[styles.filterText, newSchemeJurisdiction === j && styles.filterTextActive]}>
-                    {j.toUpperCase()}
+                    {ui(j === "state" ? "Maharashtra" : "Central")}
                   </Text>
                 </Pressable>
               ))}
@@ -458,13 +460,13 @@ export default function DatabaseExplorerScreen() {
             <TextInput
               value={newSchemeSummary}
               onChangeText={setNewSchemeSummary}
-              placeholder="Summary & benefit description"
+              placeholder={ui("Summary & benefit description")}
               placeholderTextColor={colors.muted}
               multiline
               style={[styles.modalInput, { minHeight: 74 }]}
             />
-            <ActionButton title="Save Scheme to DB" icon="check" onPress={() => void handleCreateScheme()} />
-            <ActionButton title="Cancel" secondary onPress={() => setAddSchemeVisible(false)} />
+            <ActionButton title={ui("Save Scheme to DB")} icon="check" onPress={() => void handleCreateScheme()} />
+            <ActionButton title={ui("Cancel")} secondary onPress={() => setAddSchemeVisible(false)} />
           </View>
         </View>
       </Modal>

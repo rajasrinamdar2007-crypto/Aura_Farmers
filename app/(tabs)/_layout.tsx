@@ -69,7 +69,7 @@ export default function TabLayout() {
         <Tabs.Screen
           name="database"
           options={{
-            title: "Database",
+            title: t("database"),
             href: isAdmin ? undefined : null,
             tabBarIcon: ({ color, size }) => (
               <MaterialIcons name="storage" color={color as string} size={size} />
@@ -91,12 +91,12 @@ export default function TabLayout() {
       {!isAdmin ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Ask AI Doubt Assistant"
+          accessibilityLabel={t("askAi")}
           onPress={() => openAssistantWithQuery()}
           style={[styles.fab, { bottom: 78 + bottomPadding }]}
         >
           <MaterialIcons name="support-agent" size={20} color="#FFFFFF" />
-          <Text style={styles.fabText}>Ask AI</Text>
+          <Text style={styles.fabText}>{t("askAi")}</Text>
         </Pressable>
       ) : null}
 

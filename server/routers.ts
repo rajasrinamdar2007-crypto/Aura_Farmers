@@ -11,6 +11,7 @@ import {
 import { getSessionCookieName, getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, router } from "./_core/trpc";
+import { cropAdvisoryRouter } from "./crop-advisory";
 
 const cropInputSchema = z.object({
   cropName: z.string().min(1),
@@ -22,6 +23,7 @@ const cropInputSchema = z.object({
 
 export const appRouter = router({
   system: systemRouter,
+  weather: cropAdvisoryRouter,
   auth: router({
     me: publicProcedure.query((opts) => opts.ctx.user),
     logout: publicProcedure.mutation(({ ctx }) => {

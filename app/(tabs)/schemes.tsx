@@ -14,6 +14,7 @@ import {
   TopBar,
 } from "@/components/farmer-ui";
 import { ScreenContainer } from "@/components/screen-container";
+import { localizeUiText } from "@/constants/localization";
 import { useApp } from "@/lib/app-context";
 
 type Filter =
@@ -28,15 +29,16 @@ type Filter =
   | "equipment";
 
 export default function SchemesScreen() {
-  const { t, farmerProfile, rankedSchemes, evaluationSummary, realtimeStatus } = useApp();
+  const { t, language, farmerProfile, rankedSchemes, evaluationSummary, realtimeStatus } = useApp();
+  const ui = (text: string) => localizeUiText(text, language);
   const router = useRouter();
   const [filter, setFilter] = useState<Filter>("All");
   const [query, setQuery] = useState("");
 
   const filters: { key: Filter; label: string }[] = [
     { key: "All", label: `${t("all")} (${rankedSchemes.length})` },
-    { key: "Eligible", label: `Eligible (${evaluationSummary.likelyEligibleCount})` },
-    { key: "DocsNeeded", label: `Docs Needed (${evaluationSummary.documentsIncompleteCount})` },
+    { key: "Eligible", label: `${ui("Eligible")} (${evaluationSummary.likelyEligibleCount})` },
+    { key: "DocsNeeded", label: `${ui("Docs Needed")} (${evaluationSummary.documentsIncompleteCount})` },
     { key: "Central", label: t("central") },
     { key: "Maharashtra", label: t("maharashtra") },
     { key: "income", label: t("income") },
@@ -72,7 +74,7 @@ export default function SchemesScreen() {
         <AnimatedEntrance>
           <TopBar
             title={t("schemes")}
-            subtitle={`Ranked for ${farmerProfile.fullName} · ${farmerProfile.district}, ${farmerProfile.state}`}
+            subtitle={`${ui("Ranked for")} ${farmerProfile.fullName} · ${farmerProfile.district}, ${farmerProfile.state}`}
             right={
               <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
                 <RealtimePill status={realtimeStatus} />
@@ -88,7 +90,7 @@ export default function SchemesScreen() {
             <TextInput
               value={query}
               onChangeText={setQuery}
-              placeholder="Search 30 verified schemes, crops, or codes"
+              placeholder={ui("Search 30 verified schemes, crops, or codes")}
               placeholderTextColor={colors.muted}
               style={styles.searchInput}
             />
@@ -117,14 +119,14 @@ export default function SchemesScreen() {
 
         <AnimatedEntrance delay={120}>
           <SectionTitle
-            eyebrow="DETERMINISTIC ELIGIBILITY + RANKING"
+            eyebrow={ui("DETERMINISTIC ELIGIBILITY + RANKING")}
             title={`${filtered.length} ${t("schemes").toLowerCase()}`}
           />
           {filtered.length === 0 ? (
             <EmptyState
               icon="search-off"
-              title="No schemes match this filter"
-              body="Try switching to All or clearing your search query."
+              title={ui("No schemes match this filter")}
+              body={ui("Try switching to All or clearing your search query.")}
             />
           ) : (
             <View style={styles.list}>
@@ -142,7 +144,7 @@ export default function SchemesScreen() {
         <View style={styles.sourceNote}>
           <Icon name="verified" size={18} color={colors.leaf} />
           <Text style={styles.sourceText}>
-            Real-time ranking combines eligibility status, rule confidence, document readiness, financial benefit, and farm context. Always confirm the live window on the official portal.
+            {ui("Real-time ranking combines eligibility status, rule confidence, document readiness, financial benefit, and farm context. Always confirm the live window on the official portal.")}
           </Text>
         </View>
       </ScrollView>
