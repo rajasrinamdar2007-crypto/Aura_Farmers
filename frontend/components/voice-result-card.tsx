@@ -2,7 +2,8 @@ import { StyleSheet, Text, View } from "react-native";
 
 import { colors, Icon } from "@/components/farmer-ui";
 import { useApp } from "@/lib/app-context";
-import type { VoiceAnalysisResult, VoiceCategory } from "@/shared/voice";
+import type { AdvisorAnswer } from "@/lib/useVoiceQuery";
+import type { VoiceAnalysisResult, VoiceCategory } from "@shared/voice";
 
 const CATEGORY_LABELS: Record<VoiceCategory, string> = {
   FARMER_SCHEME: "Farmer scheme",
@@ -10,7 +11,7 @@ const CATEGORY_LABELS: Record<VoiceCategory, string> = {
   OTHER: "Other",
 };
 
-export function VoiceResultCard({ result }: { result: VoiceAnalysisResult }) {
+export function VoiceResultCard({ result, advisor }: { result: VoiceAnalysisResult; advisor?: AdvisorAnswer | null }) {
   const { t } = useApp();
 
   return (

@@ -8,7 +8,7 @@ const getSupabaseConfig = () => {
     process.env.SUPABASE_KEY ||
     process.env.SUPABASE_ANON_KEY;
   if (!url || !key) {
-    throw new Error("SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are required");
+    throw new Error("SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (or SUPABASE_KEY) are required");
   }
   return { url: url.replace(/\/$/, ""), key };
 };
@@ -26,6 +26,77 @@ async function supabaseGet<T>(path: string): Promise<T> {
     throw new Error(`Supabase GET ${path} failed (${res.status}): ${await res.text()}`);
   }
   return (await res.json()) as T;
+}
+
+async function supabaseRpc<T>(fn: string, body: Record<string, unknown>): Promise<T> {
+  const { url, key } = getSupabaseConfig();
+  const res = await fetch(`${url}/rest/v1/rpc/${fn}`, {
+    method: "POST",
+    headers: {
+      apikey: key,
+      Authorization: `Bearer ${key}`,
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) {
+    throw new Error(`Supabase RPC ${fn} failed (${res.status}): ${await res.text()}`);
+  }
+  return (await res.json()) as T;
+}
+
+async function embedQuery(text: string): Promise<number[] | null> {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) return null;
+  const model = process.env.GEMINI_EMBEDDING_MODEL || "text-embedding-004";
+  try {
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:embedContent?key=${apiKey}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          content: { parts: [{ text }] },
+          outputDimensionality: 768,
+        }),
+      },
+    );
+    if (!res.ok) return null;
+    const data = (await res.json()) as { embedding?: { values?: number[] } };
+    const values = data.embedding?.values;
+    return Array.isArray(values) && values.length === 768 ? values : null;
+  } catch {
+    return null;
+  }
+}
+
+type ChunkMatch = { id: string; content: string; metadata: Record<string, unknown> | null; similarity?: number };
+
+async function searchKbChunks(query: string, cropId: string | null): Promise<ChunkMatch[]> {
+  const embedding = await embedQuery(query);
+  if (!embedding) return [];
+  try {
+    const rows = await supabaseRpc<ChunkMatch[]>("hybrid_search_kb_chunks", {
+      query_text: query,
+      query_embedding: embedding,
+      match_threshold: 0.2,
+      match_count: 8,
+    });
+    if (!Array.isArray(rows)) return [];
+    const filtered = cropId
+      ? rows.filter((r) => {
+          const meta = r.metadata ?? {};
+          return (
+            meta.crop_id === cropId ||
+            (Array.isArray(meta.affected_crops) && meta.affected_crops.includes(cropId))
+          );
+        })
+      : rows;
+    return (filtered.length > 0 ? filtered : rows).slice(0, 5);
+  } catch {
+    return [];
+  }
 }
 
 export interface CropTip {
@@ -110,18 +181,35 @@ async function callGeminiAdvisor(
   crop: CropRow | null,
   relevantTips: CropTip[],
   issues: IssueRow[],
-): Promise<{ answerMarkdown: string; safetyNote: string }> {
+  chunks: ChunkMatch[],
+): Promise<{ answerMarkdown: string; citations: Array<{ source_title: string; pages: number[] }>; safetyNote: string }> {
   const apiKey = process.env.GEMINI_API_KEY;
   const langName = language === "mr" ? "Marathi" : language === "hi" ? "Hindi" : "English";
 
+  const chunkCitations = chunks
+    .map((c) => {
+      const meta = c.metadata ?? {};
+      const title = typeof meta.source_title === "string" ? meta.source_title : "Knowledge Base";
+      const pages = Array.isArray(meta.pages) ? meta.pages.filter((p): p is number => typeof p === "number") : [];
+      return { source_title: title, pages };
+    })
+    .filter((c, i, arr) => arr.findIndex((x) => x.source_title === c.source_title && String(x.pages) === String(c.pages)) === i)
+    .slice(0, 5);
+
+  const mergedCitations = [...(crop?.source_refs ?? []), ...chunkCitations]
+    .filter((c, i, arr) => arr.findIndex((x) => x.source_title === c.source_title) === i)
+    .slice(0, 4);
+
   if (!apiKey) {
-    // Offline/no-key fallback: return only the selected relevant tips concisely.
     const lines = relevantTips.map((t) => `- **${t.category.replace(/_/g, " ")}**: ${t.text}`);
+    const chunkLines = chunks.slice(0, 2).map((c) => `- ${c.content.slice(0, 280).trim()}`);
+    const body = lines.length > 0 ? lines : chunkLines;
     return {
       answerMarkdown:
-        lines.length > 0
-          ? `Here is the relevant guidance for **${crop?.crop_name_en ?? "your query"}**:\n\n${lines.join("\n")}`
-          : "No matching crop advisory found in the knowledge base.",
+        body.length > 0
+          ? `Relevant guidance for **${crop?.crop_name_en ?? "your query"}**:\n\n${body.join("\n")}`
+          : "No matching crop advisory found in the knowledge base for this question.",
+      citations: mergedCitations,
       safetyNote: "Always verify chemical dosages on the product label or with your local Krishi Vigyan Kendra before spraying.",
     };
   }
@@ -129,28 +217,40 @@ async function callGeminiAdvisor(
   const contextParts: string[] = [];
   if (crop) {
     contextParts.push(`Crop: ${crop.crop_name_en} (${crop.crop_id})`);
-    if (crop.varieties.length) {
-      contextParts.push(`Varieties: ${crop.varieties.slice(0, 12).join(", ")}`);
-    }
+    if (crop.regions?.length) contextParts.push(`Regions: ${crop.regions.join(", ")}`);
+    if (crop.varieties?.length) contextParts.push(`Varieties: ${crop.varieties.slice(0, 12).join(", ")}`);
     if (relevantTips.length) {
       contextParts.push(
-        "Relevant Tips:\n" +
+        "Relevant tips (use only what answers the question):\n" +
           relevantTips.map((t, i) => `${i + 1}. [${t.category}] ${t.text}`).join("\n"),
       );
     }
   }
   if (issues.length) {
     contextParts.push(
-      "Relevant Pests/Diseases:\n" +
+      "Relevant pests/diseases:\n" +
         issues
           .slice(0, 3)
           .map(
             (iss) =>
-              `- ${iss.name_en} (${iss.type}): bio=${iss.biological_and_mechanical_controls.slice(0, 2).join("; ")}; chem=${iss.chemical_controls
+              `- ${iss.name_en} (${iss.type}, crops: ${iss.affected_crops.slice(0, 5).join(", ")}): bio=${iss.biological_and_mechanical_controls.slice(0, 2).join("; ") || "n/a"}; chem=${iss.chemical_controls
                 .slice(0, 3)
                 .map((c) => `${c.active_ingredient} ${c.dose || c.formulation_or_notes}`)
-                .join(", ")}`,
+                .join(", ") || "n/a"}`,
           )
+          .join("\n"),
+    );
+  }
+  if (chunks.length) {
+    contextParts.push(
+      "Retrieved knowledge chunks (ground truth):\n" +
+        chunks
+          .slice(0, 5)
+          .map((c, i) => {
+            const meta = c.metadata ?? {};
+            const src = typeof meta.source_title === "string" ? meta.source_title : "KB";
+            return `${i + 1}. [${src}] ${c.content.slice(0, 700).trim()}`;
+          })
           .join("\n"),
     );
   }
@@ -158,12 +258,14 @@ async function callGeminiAdvisor(
   const prompt = [
     `You are an expert Indian agricultural advisor. Answer the farmer's question in ${langName}.`,
     `STRICT RULES:`,
-    `- Return ONLY the information directly relevant to the farmer's specific question and crop. Do NOT dump unrelated sections or other crops.`,
-    `- Be concise, practical, and use bullet points with exact doses/units from the context.`,
-    `- If the context does not contain the answer, say so clearly.`,
+    `- Use ONLY the CONTEXT below. Do not invent doses, products, or facts.`,
+    `- Answer ONLY what the farmer asked, for the specific crop mentioned. Do NOT dump unrelated crops or unrelated sections.`,
+    `- If the question is about one crop, never include advice for other crops.`,
+    `- Be concise and practical. Prefer short bullet points with exact doses/units when present in context.`,
+    `- If the context does not contain the answer, say clearly what is missing.`,
     ``,
     `CONTEXT:`,
-    contextParts.join("\n\n"),
+    contextParts.join("\n\n") || "No matching context found.",
     ``,
     `FARMER QUESTION: ${query}`,
   ].join("\n");
@@ -187,7 +289,8 @@ async function callGeminiAdvisor(
       answerMarkdown:
         lines.length > 0
           ? `Relevant guidance for **${crop?.crop_name_en ?? "your query"}**:\n\n${lines.join("\n")}`
-          : "Unable to reach AI service right now.",
+          : "Unable to reach AI service right now. Showing no KB match.",
+      citations: mergedCitations,
       safetyNote: "Verify chemical dosages on the product label or with your local agricultural officer.",
     };
   }
@@ -201,11 +304,12 @@ async function callGeminiAdvisor(
 
   return {
     answerMarkdown,
+    citations: mergedCitations,
     safetyNote:
       language === "mr"
-        ? "फवारणीपूर्वी लेबलवरील मात्रा तपासा किंवा जवळच्या कृषी विज्ञान केंद्राचा सल्ला घ्या."
+        ? "?????? ???????????? ????? ?????? ???????? ?????? ????? ??????? ???? ??????????? ????? ?????."
         : language === "hi"
-          ? "छिड़काव से पहले उत्पाद लेबल पर मात्रा की पुष्टि करें या कृषि विज्ञान केंद्र से सलाह लें।"
+          ? "??????? ?? ???? ????? ?????? ???? ?? ?? ?? ?????? ?? ??????? ???? ??????? ?? ?????? ?????"
           : "Always verify chemical dosages on the product label or with your local Krishi Vigyan Kendra before spraying.",
   };
 }
@@ -300,6 +404,7 @@ export const kbRouter = router({
       z.object({
         query: z.string().min(2),
         cropId: z.string().optional(),
+        region: z.string().optional(),
         language: z.enum(["en", "mr", "hi"]).default("en"),
       }),
     )
@@ -309,12 +414,17 @@ export const kbRouter = router({
       );
 
       const ql = input.query.toLowerCase();
+      const regionNorm = input.region?.trim().toLowerCase();
+      const cropPool = regionNorm
+        ? allCrops.filter((c) => c.regions?.some((r) => r.toLowerCase().includes(regionNorm)))
+        : allCrops;
       const matchedCrop =
         (input.cropId ? allCrops.find((c) => c.crop_id === input.cropId) : undefined) ||
-        allCrops.find(
+        (cropPool.length ? cropPool : allCrops).find(
           (c) =>
             ql.includes(c.crop_name_en.toLowerCase()) ||
-            ql.includes(c.crop_id.replace(/_/g, " ")),
+            ql.includes(c.crop_id.replace(/_/g, " ")) ||
+            (c.crop_name_mr && ql.includes(c.crop_name_mr.toLowerCase())),
         ) ||
         null;
 
@@ -325,18 +435,23 @@ export const kbRouter = router({
       const allIssues = await supabaseGet<IssueRow[]>(
         "diseases_pests_catalog?select=issue_id,name_en,type,affected_crops,chemical_controls,biological_and_mechanical_controls,cultural_preventive_measures,source_refs",
       );
+      // Filter issues to the asked crop and/or explicitly named issue; never dump unrelated crop issues.
       const relevantIssues = allIssues.filter((iss) => {
         const nameMatch = ql.includes(iss.name_en.toLowerCase());
-        const cropMatch = matchedCrop ? iss.affected_crops.includes(matchedCrop.crop_id) : true;
-        return nameMatch && cropMatch;
+        const cropMatch = matchedCrop ? iss.affected_crops.includes(matchedCrop.crop_id) : false;
+        if (matchedCrop) return nameMatch || (cropMatch && (ql.includes("pest") || ql.includes("disease") || ql.includes("control") || ql.includes("spray") || ql.includes("dose")));
+        return nameMatch;
       });
 
-      const { answerMarkdown, safetyNote } = await callGeminiAdvisor(
+      const chunks = await searchKbChunks(input.query, matchedCrop?.crop_id ?? null);
+
+      const { answerMarkdown, citations, safetyNote } = await callGeminiAdvisor(
         input.query,
         input.language,
         matchedCrop,
         relevantTips,
-        relevantIssues,
+        relevantIssues.slice(0, 4),
+        chunks,
       );
 
       return {
@@ -344,7 +459,7 @@ export const kbRouter = router({
         cropName: matchedCrop?.crop_name_en ?? null,
         answerMarkdown,
         relevantTips,
-        citations: matchedCrop?.source_refs ?? [],
+        citations,
         safetyNote,
       };
     }),

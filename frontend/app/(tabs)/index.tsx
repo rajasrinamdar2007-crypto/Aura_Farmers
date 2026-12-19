@@ -1,4 +1,4 @@
-import { useRouter } from "expo-router";
+﻿import { useRouter } from "expo-router";
 import { useState } from "react";
 import { ActivityIndicator, Animated, Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
@@ -10,11 +10,12 @@ import { useApp } from "@/lib/app-context";
 import { useVoiceQuery } from "@/lib/useVoiceQuery";
 
 export default function HomeScreen() {
-  const { t, tutorialVisible, dismissTutorial } = useApp();
+  const { t, tutorialVisible, dismissTutorial, language } = useApp();
   const router = useRouter();
   const [tutorialStep, setTutorialStep] = useState(0);
   const [pulse] = useState(() => new Animated.Value(1));
-  const voice = useVoiceQuery();
+  const langCode: "en" | "mr" | "hi" = language === "English" ? "en" : (String(language).includes("हिं") ? "hi" : "mr");
+  const voice = useVoiceQuery({ language: langCode });
   const matchedSchemes = schemes.slice(0, 3);
 
   const pulseOnce = () => {
@@ -52,11 +53,11 @@ export default function HomeScreen() {
               <Text style={styles.heroKicker}>{t("advisory")}</Text>
               <Text style={styles.heroTitle}>{t("advisoryTitle")}</Text>
               <Text style={styles.heroBody}>{t("advisoryBody")}</Text>
-              <View style={styles.heroMeta}><Pill tone="yellow" icon="verified">{t("verified")}</Pill><Text style={styles.heroSource}>IMD · Soil & Water note</Text></View>
+              <View style={styles.heroMeta}><Pill tone="yellow" icon="verified">{t("verified")}</Pill><Text style={styles.heroSource}>IMD Â· Soil & Water note</Text></View>
             </View>
             <Animated.View style={[styles.sunBadge, { transform: [{ scale: pulse }] }]}>
               <Icon name="wb-sunny" size={27} color={colors.paper} />
-              <Text style={styles.sunTemp}>28°</Text>
+              <Text style={styles.sunTemp}>28Â°</Text>
               <Text style={styles.sunLabel}>warm</Text>
             </Animated.View>
           </View>
@@ -87,7 +88,7 @@ export default function HomeScreen() {
               <Text style={styles.voiceStatusText}>
                 {voice.status === "processing"
                   ? t("processing")
-                  : `${t("recording")} · 0:${String(voice.recordingSeconds).padStart(2, "0")}`}
+                  : `${t("recording")} Â· 0:${String(voice.recordingSeconds).padStart(2, "0")}`}
               </Text>
             </View>
           </AnimatedEntrance>
@@ -104,7 +105,7 @@ export default function HomeScreen() {
 
         {voice.result ? (
           <AnimatedEntrance>
-            <VoiceResultCard result={voice.result} />
+            <VoiceResultCard result={voice.result} advisor={voice.advisor} />
           </AnimatedEntrance>
         ) : null}
 
@@ -206,3 +207,4 @@ const styles = StyleSheet.create({
   tutorialButton: { minHeight: 52, borderRadius: 18, backgroundColor: colors.leaf, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 8, marginTop: 25 },
   tutorialButtonText: { color: colors.paper, fontSize: 15, fontWeight: "900" },
 });
+

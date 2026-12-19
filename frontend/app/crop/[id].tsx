@@ -46,9 +46,13 @@ export default function CropDetailScreen() {
         {crop && (
           <>
             <Text style={styles.title}>{crop.crop_name_en}</Text>
+            {crop.crop_name_mr ? <Text style={styles.localName}>{crop.crop_name_mr}</Text> : null}
             <Text style={styles.meta}>
               Regions: {crop.regions?.join(", ") || "Maharashtra"}
             </Text>
+            {crop.varieties?.length > 0 && (
+              <Text style={styles.meta}>Varieties: {crop.varieties.slice(0, 10).join(", ")}{crop.varieties.length > 10 ? "?" : ""}</Text>
+            )}
 
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.pillRow}>
               {categories.map((cat) => (
@@ -88,6 +92,7 @@ const styles = StyleSheet.create({
   backRow: { flexDirection: "row", alignItems: "center", gap: 6 },
   backText: { fontSize: 14, fontWeight: "700", color: colors.ink },
   title: { fontSize: 24, fontWeight: "800", color: colors.ink },
+  localName: { fontSize: 16, fontWeight: "700", color: colors.leaf, marginTop: -4 },
   meta: { fontSize: 13, color: colors.muted },
   pillRow: { gap: 8, paddingVertical: 4 },
   pill: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 16, backgroundColor: colors.paper, borderWidth: 1, borderColor: colors.line },

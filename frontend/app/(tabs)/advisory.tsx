@@ -19,18 +19,23 @@ import { trpc } from "@/lib/trpc";
 
 const CACHE_CROPS_KEY = "kb_cache_crops_v1";
 const CACHE_ISSUES_KEY = "kb_cache_issues_v1";
+const REGIONS = ["All", "Vidarbha", "Marathwada", "Western Maharashtra", "Konkan", "Khandesh"];
 
 export default function AdvisoryScreen() {
   const router = useRouter();
   const { language } = useApp();
   const [tab, setTab] = useState<"crops" | "issues" | "advisor">("crops");
   const [search, setSearch] = useState("");
+  const [region, setRegion] = useState("All");
   const [issueType, setIssueType] = useState<"all" | "pest" | "disease">("all");
   const [question, setQuestion] = useState("");
   const [cachedCrops, setCachedCrops] = useState<any[]>([]);
   const [cachedIssues, setCachedIssues] = useState<any[]>([]);
 
-  const cropsQuery = trpc.kb.listCrops.useQuery({ search: search || undefined });
+  const cropsQuery = trpc.kb.listCrops.useQuery({
+    search: search || undefined,
+    region: region === "All" ? undefined : region,
+  });
   const issuesQuery = trpc.kb.listIssues.useQuery({
     type: issueType === "all" ? undefined : issueType,
     search: search || undefined,
@@ -60,7 +65,7 @@ export default function AdvisoryScreen() {
 
   const crops = cropsQuery.data ?? cachedCrops;
   const issues = issuesQuery.data ?? cachedIssues;
-  const langCode = language === "mr" || language === "hi" ? language : "en";
+  const langCode: "en" | "mr" | "hi" = language === "English" ? "en" : (String(language).includes("?") ? "hi" : "mr");
 
   const handleAsk = () => {
     const q = question.trim();
@@ -102,9 +107,23 @@ export default function AdvisoryScreen() {
         )}
 
         {tab === "crops" && (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filterRow}>
+            {REGIONS.map((r) => (
+              <Pressable key={r} onPress={() => setRegion(r)} style={[styles.pill, region === r && styles.pillActive]}>
+                <Text style={[styles.pillText, region === r && styles.pillTextActive]}>{r}</Text>
+              </Pressable>
+            ))}
+          </ScrollView>
+        )}
+
+        {tab !== "advisor" && ((tab === "crops" && cropsQuery.error && crops.length > 0) || (tab === "issues" && issuesQuery.error && issues.length > 0)) && (
+          <Text style={styles.offlineBanner}>Showing saved offline data. Some info may be outdated.</Text>
+        )}
+
+        {tab === "crops" && (
           <View style={styles.list}>
             {cropsQuery.isLoading && crops.length === 0 && <ActivityIndicator color={colors.leaf} />}
-            {crops.map((crop) => (
+            {crops.map((crop: any) => (
               <Pressable
                 key={crop.crop_id}
                 onPress={() => router.push(`/crop/${crop.crop_id}` as any)}
@@ -140,7 +159,7 @@ export default function AdvisoryScreen() {
               ))}
             </View>
             {issuesQuery.isLoading && issues.length === 0 && <ActivityIndicator color={colors.leaf} />}
-            {issues.map((issue) => (
+            {issues.map((issue: any) => (
               <Pressable
                 key={issue.issue_id}
                 onPress={() => router.push(`/issue/${issue.issue_id}` as any)}
@@ -181,7 +200,7 @@ export default function AdvisoryScreen() {
             </Pressable>
 
             {advisorMutation.error && (
-              <Text style={styles.errorText}>{advisorMutation.error.message}</Text>
+              <Text style={styles.errorText}>{advisorMutation.error.message}. {crops.length > 0 ? "You can still browse cached crops/issues offline." : "Check your connection."}</Text>
             )}
 
             {advisorMutation.data && (
@@ -192,7 +211,7 @@ export default function AdvisoryScreen() {
                 <Text style={styles.answerText}>{advisorMutation.data.answerMarkdown}</Text>
                 {advisorMutation.data.citations.length > 0 && (
                   <Text style={styles.citationText}>
-                    Sources: {advisorMutation.data.citations.map((c) => c.source_title).join(", ")}
+                    Sources: {advisorMutation.data.citations.map((c: any) => c.source_title).join(", ")}
                   </Text>
                 )}
                 <Text style={styles.safetyText}>{advisorMutation.data.safetyNote}</Text>
@@ -235,4 +254,5 @@ const styles = StyleSheet.create({
   answerText: { fontSize: 14, lineHeight: 20, color: colors.ink },
   citationText: { fontSize: 12, color: colors.muted, fontStyle: "italic" },
   safetyText: { fontSize: 12, color: "#92400e", backgroundColor: "#fef3c7", padding: 8, borderRadius: 8 },
+  offlineBanner: { fontSize: 12, color: "#92400e", backgroundColor: "#fef3c7", padding: 8, borderRadius: 8 },
 });

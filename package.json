@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "concurrently -k \"npm run dev:server\" \"npm run dev:metro\"",
     "dev:server": "cross-env PORT=3000 NODE_ENV=development tsx watch backend/server/_core/index.ts",
-    "dev:metro": "cross-env EXPO_USE_METRO_WORKSPACE_ROOT=1 EXPO_PORT=8081 npx expo start frontend --web --port 8081",
+    "dev:metro": "cd frontend && cross-env EXPO_PORT=8081 npx expo start --web --port 8081",
     "build": "esbuild backend/server/_core/index.ts --platform=node --packages=external --bundle --format=esm --outdir=dist",
     "start": "NODE_ENV=production node dist/index.js",
     "check": "tsc --noEmit",
@@ -14,8 +14,8 @@
     "format": "prettier --write .",
     "test": "vitest run",
     "db:push": "drizzle-kit generate --config=backend/drizzle.config.ts && drizzle-kit migrate --config=backend/drizzle.config.ts",
-    "android": "expo start frontend --android",
-    "ios": "expo start frontend --ios",
+    "android": "cd frontend && npx expo start --android",
+    "ios": "cd frontend && npx expo start --ios",
     "qr": "node backend/scripts/generate_qr.mjs"
   },
   "dependencies": {

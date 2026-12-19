@@ -11,9 +11,18 @@ import { Platform } from "react-native";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { trpc } from "@/lib/trpc";
-import type { VoiceAnalysisResult } from "@/shared/voice";
+import type { VoiceAnalysisResult } from "@shared/voice";
 
 export type VoiceQueryStatus = "idle" | "recording" | "processing";
+
+export type AdvisorAnswer = {
+  cropId: string | null;
+  cropName: string | null;
+  answerMarkdown: string;
+  relevantTips: { category: string; text: string }[];
+  citations: { source_title: string; pages?: number[] }[];
+  safetyNote: string;
+};
 
 type RecordedAudio = {
   audioBase64: string;
@@ -145,13 +154,16 @@ function friendlyError(error: unknown): string {
   return message;
 }
 
-export function useVoiceQuery() {
+export function useVoiceQuery(options?: { language?: "en" | "mr" | "hi" }) {
   const [status, setStatus] = useState<VoiceQueryStatus>("idle");
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<VoiceAnalysisResult | null>(null);
+  const [advisor, setAdvisor] = useState<AdvisorAnswer | null>(null);
   const stoppingRef = useRef(false);
   const finalizeRef = useRef<(uri: string) => void>(() => {});
   const analyzeMutation = trpc.voice.analyze.useMutation();
+  const advisorMutation = trpc.kb.askAdvisor.useMutation();
+  const language = options?.language ?? "en";
 
   const handleRecorderStatus = useCallback((recordingStatus: RecordingStatus) => {
     if (recordingStatus.hasError) {
@@ -180,6 +192,23 @@ export function useVoiceQuery() {
           const audio = await readRecording(uri);
           const response = await analyzeMutation.mutateAsync(audio);
           setResult(response);
+
+          // For crop-advisory questions, fetch a grounded, crop-specific KB answer
+          // (only the relevant crop/tips) instead of returning generic/noisy output.
+          const isAdvisory = response.category === "CROP_ADVISORY" || response.category === "OTHER";
+          const queryText = (response.englishTranslation || response.originalTranscription || "").trim();
+          if (isAdvisory && queryText.length >= 2) {
+            try {
+              const ans = await advisorMutation.mutateAsync({
+                query: queryText,
+                // Let server match crop from the query/metadata text; avoids wrong ID guessing.
+                language,
+              });
+              setAdvisor(ans);
+            } catch {
+              // Keep the voice classification result visible even if advisor lookup fails.
+            }
+          }
         } catch (caught) {
           setError(friendlyError(caught));
         } finally {
@@ -188,9 +217,8 @@ export function useVoiceQuery() {
         }
       })();
     },
-    [analyzeMutation],
+    [advisorMutation, analyzeMutation, language],
   );
-
   useEffect(() => {
     finalizeRef.current = finalize;
   }, [finalize]);
@@ -224,6 +252,7 @@ export function useVoiceQuery() {
 
   const reset = useCallback(() => {
     setResult(null);
+    setAdvisor(null);
     setError(null);
     setStatus("idle");
   }, []);
@@ -232,6 +261,7 @@ export function useVoiceQuery() {
     status,
     error,
     result,
+    advisor,
     recordingSeconds: Math.floor(recorderState.durationMillis / 1000),
     startRecording,
     stopRecording,

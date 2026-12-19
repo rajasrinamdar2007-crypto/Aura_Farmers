@@ -1,4 +1,5 @@
-import "./scripts/load-env.js";
+// env is loaded by Expo/Metro or shell environment
+
 import type { ExpoConfig } from "expo/config";
 
 const bundleId = "space.manus.farmassist.t143379985436030";
