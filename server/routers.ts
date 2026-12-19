@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { dataStore } from "./dataStore";
+import { getPublicSupabaseConfig } from "./supabaseRealtime";
 import { mapFormFieldsToFarmerProfile } from "./engines/autofill/fieldMapper";
 import { askFarmerAssistant } from "./engines/llm/assistant";
 import {
@@ -295,6 +296,7 @@ export const appRouter = router({
   }),
 
   database: router({
+    realtimeConfig: publicProcedure.query(() => getPublicSupabaseConfig()),
     overview: publicProcedure.query(async () => {
       const [allSchemes, allFarmers, allDocTypes, allCategories, allPortals] = await Promise.all([
         dataStore.listSchemes(),

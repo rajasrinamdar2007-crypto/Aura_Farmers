@@ -22,7 +22,7 @@ type DbViewTab = "schemes" | "farmers";
 
 export default function DatabaseExplorerScreen() {
   const router = useRouter();
-  const { activeFarmerId, switchActiveFarmer, realtimeStatus, refreshAll, logoutRole, userRole } = useApp();
+  const { activeFarmerId, switchActiveFarmer, realtimeStatus, lastSyncedAt, refreshAll, logoutRole, userRole } = useApp();
   const [activeTab, setActiveTab] = useState<DbViewTab>("schemes");
   const [query, setQuery] = useState("");
   const [expandedSchemeId, setExpandedSchemeId] = useState<number | null>(null);
@@ -125,7 +125,7 @@ export default function DatabaseExplorerScreen() {
         <AnimatedEntrance>
           <TopBar
             title={userRole === "admin" ? "Admin · Live Databases" : "Live Databases"}
-            subtitle={`Storage: ${data?.storage.mode ?? "loading"} · ${data?.counts.schemes ?? 0} schemes · ${data?.counts.farmers ?? 0} farmers`}
+            subtitle={`${data?.storage.mode ?? "loading"} · ${data?.counts.schemes ?? 0} schemes · ${data?.counts.farmers ?? 0} farmers · All fields realtime${lastSyncedAt ? ` · ${new Date(lastSyncedAt).toLocaleTimeString()}` : ""}`}
             right={
               <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
                 <RealtimePill status={realtimeStatus} />
@@ -261,12 +261,37 @@ export default function DatabaseExplorerScreen() {
 
                     {isOpen ? (
                       <View style={styles.expandedBody}>
-                        <Text style={styles.codeLine}>slug: {s.slug}</Text>
-                        <Text style={styles.codeLine}>categories: {s.categories.join(", ")}</Text>
-                        <Text style={styles.codeLine}>benefitType: {s.benefitType} ({s.benefitDescriptionEn})</Text>
-                        <Text style={styles.codeLine}>portal: {s.primaryPortalUrl}</Text>
+                        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, marginBottom: 4 }}>
+                          <Pressable
+                            onPress={() => {
+                              void upsertSchemeMut
+                                .mutateAsync({
+                                  id: s.id,
+                                  schemeCode: s.schemeCode,
+                                  nameEn: s.nameEn,
+                                  jurisdiction: s.jurisdiction,
+                                  summaryEn: s.summaryEn,
+                                  categories: s.categories,
+                                  isActive: !s.isActive,
+                                })
+                                .then(() => refreshAll());
+                            }}
+                            style={[styles.filterChip, s.isActive && styles.filterChipActive]}
+                          >
+                            <Text style={[styles.filterText, s.isActive && styles.filterTextActive]}>
+                              isActive: {String(s.isActive)} (tap to toggle realtime)
+                            </Text>
+                          </Pressable>
+                        </View>
+                        {Object.entries(s)
+                          .filter(([k]) => !["requiredDocs", "ruleTree", "eligibilityCriteria", "exclusionCriteria"].includes(k))
+                          .map(([key, val]) => (
+                            <Text key={key} style={styles.codeLine}>
+                              {key}: {typeof val === "object" ? JSON.stringify(val) : String(val ?? "null")}
+                            </Text>
+                          ))}
                         <Text style={styles.codeLine}>
-                          requiredDocs: {s.requiredDocs.map((d) => d.code).join(", ")}
+                          requiredDocs ({s.requiredDocs.length}): {s.requiredDocs.map((d) => `${d.code}(${d.isMandatory ? "M" : "O"})`).join(", ")}
                         </Text>
                         <Text style={styles.codeLine}>
                           ruleTree ({s.ruleTree.logicalOperator}): {s.ruleTree.groupName}
@@ -276,12 +301,6 @@ export default function DatabaseExplorerScreen() {
                             • [{r.ruleCode}] {r.fieldPath} {r.operator} {JSON.stringify(r.expectedValue)}
                           </Text>
                         ))}
-                        <ActionButton
-                          title="Open Scheme Detail & Checklist"
-                          icon="open-in-new"
-                          compact
-                          onPress={() => router.push(`/scheme/${s.slug}`)}
-                        />
                       </View>
                     ) : null}
                   </SectionCard>
@@ -340,20 +359,57 @@ export default function DatabaseExplorerScreen() {
 
                     {isOpen ? (
                       <View style={styles.expandedBody}>
-                        <Text style={styles.codeLine}>
-                          gender: {f.gender} · age: {f.age ?? "N/A"} · category: {f.farmerCategory}
+                        <Text style={[styles.codeLine, { fontWeight: "700", color: colors.leaf }]}>
+                          Live Boolean Field Toggles (syncs Supabase Postgres immediately):
                         </Text>
+                        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, marginBottom: 6 }}>
+                          {([
+                            ["isPmKisanBeneficiary", "PM-KISAN"],
+                            ["pmKisanEkycDone", "eKYC"],
+                            ["isPocraVillage", "PoCRA"],
+                            ["isForestBufferVillage", "Forest"],
+                            ["isShgMember", "SHG"],
+                            ["hasMsedclAgriConnection", "MSEDCL"],
+                            ["hasPermanentWaterSource", "PermWater"],
+                            ["bplFlag", "BPL"],
+                            ["hasAadhaar", "Aadhaar"],
+                            ["hasLandRecord", "7/12"],
+                            ["isIncomeTaxPayer", "TaxPayer"],
+                            ["isGovtEmployee", "GovtEmp"],
+                          ] as const).map(([fieldKey, label]) => {
+                            const active = Boolean(f[fieldKey]);
+                            return (
+                              <Pressable
+                                key={fieldKey}
+                                onPress={() => {
+                                  void upsertFarmerMut
+                                    .mutateAsync({
+                                      id: f.id,
+                                      fullName: f.fullName,
+                                      state: f.state,
+                                      district: f.district,
+                                      [fieldKey]: !active,
+                                    })
+                                    .then(() => refreshAll());
+                                }}
+                                style={[styles.filterChip, active && styles.filterChipActive]}
+                              >
+                                <Text style={[styles.filterText, active && styles.filterTextActive]}>
+                                  {label}: {active ? "YES" : "NO"}
+                                </Text>
+                              </Pressable>
+                            );
+                          })}
+                        </View>
+                        {Object.entries(f)
+                          .filter(([k]) => !["documents", "crops"].includes(k))
+                          .map(([key, val]) => (
+                            <Text key={key} style={styles.codeLine}>
+                              {key}: {typeof val === "object" ? JSON.stringify(val) : String(val ?? "null")}
+                            </Text>
+                          ))}
                         <Text style={styles.codeLine}>
-                          location: {f.village}, {f.taluka}, {f.district} (PoCRA={String(f.isPocraVillage)}, Forest={String(f.isForestBufferVillage)}, Konkan={String(f.isKonkanDivision)})
-                        </Text>
-                        <Text style={styles.codeLine}>
-                          land: {f.totalAreaHa} ha · survey: {f.surveyNumber || "N/A"} · water: {f.irrigationSource} (permanent={String(f.hasPermanentWaterSource)})
-                        </Text>
-                        <Text style={styles.codeLine}>
-                          crops: {f.crops.map((c) => `${c.cropName} (${c.season})`).join(", ")}
-                        </Text>
-                        <Text style={styles.codeLine}>
-                          bank: {f.bankName} · IFSC {f.ifscCode} · MSEDCL Pump: {f.hasMsedclAgriConnection ? `${f.msedclPumpHp ?? "?"} HP` : "None"}
+                          crops: {f.crops.map((c) => `${c.cropName} (${c.season}, ${c.areaHa} ha)`).join(", ")}
                         </Text>
                         <Text style={styles.codeLine}>
                           docs: {f.documents.map((d) => `${d.documentTypeCode}:${d.availabilityStatus}`).join(", ")}

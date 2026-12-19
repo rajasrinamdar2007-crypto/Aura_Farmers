@@ -52,4 +52,8 @@ export async function ensureSupabaseSchema(pool: Pool): Promise<void> {
   if (!fs.existsSync(sqlPath)) return;
   const sql = fs.readFileSync(sqlPath, "utf-8");
   await pool.query(sql);
+  const rtSqlPath = path.resolve(process.cwd(), "supabase", "migrations", "002_enable_realtime_all_tables.sql");
+  if (fs.existsSync(rtSqlPath)) {
+    await pool.query(fs.readFileSync(rtSqlPath, "utf-8"));
+  }
 }

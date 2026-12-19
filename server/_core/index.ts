@@ -12,9 +12,11 @@ import { createCorsMiddleware } from "./cors";
 import { clearLegacySessionCookie } from "./cookies";
 import { dataStore } from "../dataStore";
 import { realtimeHub } from "../realtime";
+import { startSupabaseRealtimeBridge } from "../supabaseRealtime";
 
 async function startServer() {
   await dataStore.ensureInitialized();
+  startSupabaseRealtimeBridge();
 
   const app = express();
   const server = createServer(app);

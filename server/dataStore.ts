@@ -1122,22 +1122,35 @@ class FarmerSchemesDataStore {
       if (input.id) {
         const existing = await this.getFarmerSupabase(db, input.id);
         if (existing) {
-          const merged = { ...existing, ...farmerFields, isKonkanDivision: isKonkan };
+          const effDistrict = (farmerFields.district ?? existing.district ?? "").trim().toLowerCase();
+          const effKonkan = farmerFields.isKonkanDivision ?? KONKAN_DISTRICTS.has(effDistrict);
+          const merged = { ...existing, ...farmerFields, isKonkanDivision: effKonkan };
           await db
             .update(pgFarmers)
             .set({
               fullName: merged.fullName,
+              email: merged.email,
               mobileNumber: merged.mobileNumber,
               district: merged.district,
               state: merged.state,
               taluka: merged.taluka,
               village: merged.village,
+              pinCode: merged.pinCode,
               gender: merged.gender,
               dateOfBirth: merged.dateOfBirth,
               age: merged.dateOfBirth ? calculateAge(merged.dateOfBirth) : merged.age,
               farmerCategory: merged.farmerCategory,
               casteCategory: merged.casteCategory,
               annualIncomeInr: merged.annualIncomeInr,
+              bplFlag: merged.bplFlag,
+              hasAadhaar: merged.hasAadhaar,
+              isIncomeTaxPayer: merged.isIncomeTaxPayer,
+              isGovtEmployee: merged.isGovtEmployee,
+              isInstitutionalLandholder: merged.isInstitutionalLandholder,
+              preferredLanguage: merged.preferredLanguage,
+              hasLandRecord: merged.hasLandRecord,
+              ownershipStatus: merged.ownershipStatus,
+              soilType: merged.soilType,
               totalAreaHa: merged.totalAreaHa,
               cultivableAreaHa: merged.cultivableAreaHa,
               landSizeBand: merged.landSizeBand,
@@ -1150,7 +1163,7 @@ class FarmerSchemesDataStore {
               isShgMember: merged.isShgMember,
               isPmKisanBeneficiary: merged.isPmKisanBeneficiary,
               pmKisanEkycDone: merged.pmKisanEkycDone,
-              isKonkanDivision: isKonkan,
+              isKonkanDivision: effKonkan,
               surveyNumber: merged.surveyNumber,
               gatNumber: merged.gatNumber,
               crops: merged.crops,
