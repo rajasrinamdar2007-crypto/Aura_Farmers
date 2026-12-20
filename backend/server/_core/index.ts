@@ -3,29 +3,54 @@ import express from "express";
 import { createServer } from "http";
 import { createExpressMiddleware } from "@trpc/server/adapters/express";
 import { registerOAuthRoutes } from "./oauth";
-import { registerStorageProxy } from "./storageProxy";
 import { appRouter } from "../routers";
 import { createContext } from "./context";
 import { createCorsMiddleware } from "./cors";
-import { clearLegacySessionCookie } from "./cookies";
+import { dataStore } from "../dataStore";
+import { realtimeHub } from "../realtime";
 
 async function startServer() {
+  await dataStore.ensureInitialized().catch((err) => {
+    console.warn("[DataStore] init failed, continuing with fallback where possible:", err);
+  });
+
   const app = express();
   const server = createServer(app);
 
+  // Enable CORS for all origins
   app.use(createCorsMiddleware());
-  app.use(clearLegacySessionCookie());
 
+  // Enable JSON parsing with larger limit for voice audio payloads.
   app.use(express.json({ limit: "50mb" }));
   app.use(express.urlencoded({ limit: "50mb", extended: true }));
 
-  registerStorageProxy(app);
   registerOAuthRoutes(app);
 
   app.get("/api/health", (_req, res) => {
-    res.json({ ok: true, timestamp: Date.now() });
+    res.json({
+      ok: true,
+      storage: dataStore.getStorageInfo(),
+      timestamp: Date.now(),
+    });
   });
 
+  app.get("/api/events", (req, res) => {
+    const unsubscribe = realtimeHub.subscribe(res);
+    const ping = setInterval(() => {
+      try {
+        res.write(": ping\n\n");
+      } catch {
+        // ignore
+      }
+    }, 25000);
+
+    req.on("close", () => {
+      clearInterval(ping);
+      unsubscribe();
+    });
+  });
+
+  // tRPC API
   app.use(
     "/api/trpc",
     createExpressMiddleware({
@@ -35,11 +60,10 @@ async function startServer() {
   );
 
   const port = parseInt(process.env.PORT || "3000");
+
   server.listen(port, () => {
-    console.log("[api] server listening");
+    console.log(`[api] server listening on port ${port}`);
   });
 }
 
-startServer().catch(() => {
-  console.error("[api] server failed to start");
-});
+startServer().catch(console.error);

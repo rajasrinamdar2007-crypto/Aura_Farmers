@@ -14,7 +14,7 @@ import { trpc, createTRPCClient } from "@/lib/trpc";
 import { initManusRuntime } from "@/lib/_core/manus-runtime";
 import { AppProvider, useApp } from "@/lib/app-context";
 
-export const unstable_settings = { anchor: "(tabs)" };
+export const unstable_settings = { initialRouteName: "login", anchor: "login" };
 
 function AppNavigation() {
   const { profileLoaded, hasTestLogin } = useApp();
@@ -22,9 +22,9 @@ function AppNavigation() {
   if (!profileLoaded) return <View style={{ flex:  1, alignItems: "center", justifyContent: "center", backgroundColor: "#FFFDF7" }}><ActivityIndicator color="#2F7654" /></View>;
   if (!hasTestLogin && pathname !== "/login") return <Redirect href="/login" />;
   return <>
-    <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="(tabs)" />
+    <Stack initialRouteName="login" screenOptions={{ headerShown: false }}>
       <Stack.Screen name="login" />
+      <Stack.Screen name="(tabs)" />
       <Stack.Screen name="oauth/callback" />
     </Stack>
     <StatusBar style="auto" />
@@ -41,17 +41,17 @@ export default function RootLayout() {
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <AppProvider>
-        <trpc.Provider client={trpcClient} queryClient={queryClient}>
-          <QueryClientProvider client={queryClient}>
-            <ThemeProvider>
-              <SafeAreaProvider>
+      <trpc.Provider client={trpcClient} queryClient={queryClient}>
+        <QueryClientProvider client={queryClient}>
+          <ThemeProvider>
+            <SafeAreaProvider>
+              <AppProvider>
                 <AppNavigation />
-              </SafeAreaProvider>
-            </ThemeProvider>
-          </QueryClientProvider>
-        </trpc.Provider>
-      </AppProvider>
+              </AppProvider>
+            </SafeAreaProvider>
+          </ThemeProvider>
+        </QueryClientProvider>
+      </trpc.Provider>
     </GestureHandlerRootView>
   );
 }

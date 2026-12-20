@@ -237,3 +237,24 @@ const styles = StyleSheet.create({
   emptyBody: { color: colors.muted, fontSize: 13, lineHeight: 19, textAlign: "center", marginTop: 5, maxWidth: 280 },
   sectionCard: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, borderRadius: radii.md, padding: 16, ...shadow },
 });
+
+
+export function RealtimePill({ status }: { status: "connecting" | "live" | "polling" }) {
+  const label = status === "live" ? "Live" : status === "polling" ? "Polling" : "Connecting";
+  const tone = status === "live" ? colors.leaf : status === "polling" ? colors.turmeric : colors.muted;
+  const bg = status === "live" ? colors.mist : status === "polling" ? colors.paleYellow : "#F3F1EC";
+  return <View style={{ flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: bg, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999 }}><View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: tone }} /><Text style={{ color: tone, fontSize: 10, fontWeight: "900" }}>{label}</Text></View>;
+}
+
+export function EligibilityBadge({ status }: { status: string }) {
+  const map: Record<string, { label: string; bg: string; fg: string }> = {
+    LIKELY_ELIGIBLE: { label: "Likely eligible", bg: colors.mist, fg: colors.leaf },
+    DOCUMENTS_INCOMPLETE: { label: "Documents incomplete", bg: colors.paleYellow, fg: "#815A17" },
+    NEEDS_MORE_INFORMATION: { label: "Needs info", bg: "#EEF3FF", fg: "#2B638E" },
+    NEEDS_VERIFICATION: { label: "Needs verification", bg: "#F6F0FF", fg: "#6850A1" },
+    SCHEME_INACTIVE: { label: "Scheme inactive", bg: "#F3F1EC", fg: colors.muted },
+    NOT_ELIGIBLE: { label: "Not eligible", bg: "#FDEBE7", fg: colors.terracotta },
+  };
+  const v = map[status] ?? { label: status, bg: "#F3F1EC", fg: colors.muted };
+  return <View style={{ backgroundColor: v.bg, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999 }}><Text style={{ color: v.fg, fontSize: 10, fontWeight: "900" }}>{v.label}</Text></View>;
+}

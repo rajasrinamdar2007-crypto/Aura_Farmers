@@ -20,9 +20,9 @@ from dataclasses import dataclass
 
 from dotenv import load_dotenv
 
-# Shell-exported vars take precedence, then .env. override=False keeps
-# higher-precedence values intact.
+# Shell-exported vars take precedence, then .env (cwd or repo root).
 load_dotenv(".env", override=False)
+load_dotenv("../.env", override=False)
 
 LOGGER = logging.getLogger("parser.translator")
 

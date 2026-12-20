@@ -4,8 +4,8 @@ import type { ExpoConfig } from "expo/config";
 
 const bundleId = "space.manus.farmassist.t143379985436030";
 const config: ExpoConfig = {
-  name: "Farmer Assistant",
-  slug: "farmassist",
+  name: "FarmSahayak",
+  slug: "farmsahayak",
   version: "1.0.0",
   orientation: "portrait",
   icon: "./assets/images/icon.png",

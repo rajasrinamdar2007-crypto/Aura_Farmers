@@ -1,4 +1,4 @@
-﻿import { useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 import { useState } from "react";
 import { ActivityIndicator, Animated, Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
@@ -49,7 +49,7 @@ export default function HomeScreen() {
           <View style={styles.heroCard}>
             <CropMotif color="#B7DEC6" dense />
             <View style={styles.heroCopy}>
-              <View style={styles.brandLine}><BrandMark small /><Text style={styles.brandWordmark}>farmer assistant</Text></View>
+              <View style={styles.brandLine}><BrandMark small /><Text style={styles.brandWordmark}>FarmSahayak</Text></View>
               <Text style={styles.heroKicker}>{t("advisory")}</Text>
               <Text style={styles.heroTitle}>{t("advisoryTitle")}</Text>
               <Text style={styles.heroBody}>{t("advisoryBody")}</Text>
@@ -121,6 +121,13 @@ export default function HomeScreen() {
           <SectionTitle eyebrow={t("shortcuts")} title={t("nextStep")} />
           <View style={styles.nextStepCard}><View style={styles.stepNumber}><Text style={styles.stepNumberText}>01</Text></View><View style={styles.nextStepText}><Text style={styles.nextStepTitle}>{t("prepare")}</Text><Text style={styles.nextStepBody}>{t("nextStepBody")}</Text></View><Icon name="chevron-right" size={21} color={colors.muted} /></View>
           <View style={styles.actionRow}><ActionButton title={t("startAutofill")} icon="auto-awesome" onPress={() => router.push("/autofill")} compact /><ActionButton title={t("scanForm")} icon="document-scanner" onPress={() => router.push("/autofill")} secondary compact /></View>
+          <View style={{ marginTop: 10 }}>
+            <ActionButton
+              title={langCode === "mr" ? "विमा दावा करा" : langCode === "hi" ? "बीमा दावा करें" : "Claim Insurance"}
+              icon="verified-user"
+              onPress={() => router.push("/insurance-claim" as any)}
+            />
+          </View>
         </AnimatedEntrance>
 
         <AnimatedEntrance delay={300}>
