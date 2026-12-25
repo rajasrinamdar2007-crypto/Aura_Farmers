@@ -36,6 +36,7 @@ create table if not exists crops_catalog (
     crop_name_en text,
     crop_name_mr text,
     regions text[],
+    season text[],
     varieties text[],
     tips_advice jsonb,
     stage_operations text[],
@@ -67,6 +68,7 @@ create index if not exists idx_kb_chunks_embedding on kb_chunks
     using hnsw (embedding vector_cosine_ops);
 
 create index if not exists idx_crops_catalog_regions on crops_catalog using gin (regions);
+create index if not exists idx_crops_catalog_season on crops_catalog using gin (season);
 create index if not exists idx_crops_catalog_varieties on crops_catalog using gin (varieties);
 
 create index if not exists idx_diseases_pests_catalog_type on diseases_pests_catalog (type);
@@ -187,18 +189,19 @@ create or replace function upsert_crop_profile(
     p_stage_operations text[],
     p_associated_pests text[],
     p_associated_diseases text[],
-    p_source_refs jsonb
+    p_source_refs jsonb,
+    p_season text[] default null
 )
 returns void
 language plpgsql
 as $$
 begin
     insert into crops_catalog (
-        crop_id, crop_name_en, crop_name_mr, regions, varieties,
+        crop_id, crop_name_en, crop_name_mr, regions, season, varieties,
         tips_advice, stage_operations,
         associated_pests, associated_diseases, source_refs
     ) values (
-        p_crop_id, p_crop_name_en, p_crop_name_mr, p_regions, p_varieties,
+        p_crop_id, p_crop_name_en, p_crop_name_mr, p_regions, p_season, p_varieties,
         p_tips_advice, p_stage_operations,
         p_associated_pests, p_associated_diseases, p_source_refs
     )
@@ -206,6 +209,7 @@ begin
         crop_name_en = excluded.crop_name_en,
         crop_name_mr = excluded.crop_name_mr,
         regions = excluded.regions,
+        season = excluded.season,
         varieties = excluded.varieties,
         tips_advice = excluded.tips_advice,
         stage_operations = excluded.stage_operations,

@@ -1,0 +1,44 @@
+name: PMFBY Maharashtra 2026 snapshot
+
+on:
+  schedule:
+    # Mon & Thu 04:00 UTC (09:30 IST) — twice weekly, low volume.
+    - cron: '0 4 * * 1,4'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pmfby-maharashtra-2026
+  cancel-in-progress: false
+
+jobs:
+  crawl:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependency
+        run: python -m pip install "cryptography>=42"
+
+      - name: Fetch Maharashtra 2026 notified crops and premiums
+        run: python backend/ingest/crawl_pmfby.py --year 2026 --state MAHARASHTRA
+
+      - name: Commit updated snapshot
+        run: |
+          if git diff --quiet -- backend/output/pmfby_maharashtra_2026.json; then
+            echo "Snapshot unchanged."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add backend/output/pmfby_maharashtra_2026.json
+          git commit -m "chore(pmfby): refresh Maharashtra 2026 crop premium snapshot [skip ci]"
+          git push

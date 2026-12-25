@@ -20,5 +20,8 @@ python-dotenv>=1.0.0
 # Optional: higher-quality layout extraction for digital PDFs
 # docling>=2.0.0
 
+# PMFBY public calculator snapshot decryption (backend/ingest/crawl_pmfby.py)
+cryptography>=42.0.0
+
 # Testing
 pytest>=8.0.0

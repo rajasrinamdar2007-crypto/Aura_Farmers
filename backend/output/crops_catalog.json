@@ -4,7 +4,21 @@
     "crop_name_en": "Bajra",
     "crop_name_mr": null,
     "regions": [
-      "Western Maharashtra"
+      "Western Maharashtra",
+      "Ahilyanagar",
+      "Beed",
+      "Chhatrapati Sambhajinagar",
+      "Dharashiv",
+      "Dhule",
+      "Jalgaon",
+      "Jalna",
+      "Latur",
+      "Nandurbar",
+      "Nashik",
+      "Pune",
+      "Sangli",
+      "Satara",
+      "Solapur"
     ],
     "varieties": [],
     "stage_operations": [],
@@ -109,6 +123,9 @@
         "category": "kharif_advisory_marathwada",
         "text": "[ICAR Kharif Agro-Advisories for Farmers 2025 - Marathwada] Improved varieties like Shraddha, Saburi, AIMP-92901 and biofortified varieties like AHB-1200 Fe, AHB-1269 Fe should be used for higher yield. Recommended fertilizer dose of 60:30:30 kg NPK should be applied to Pearl Millet out of which 50 % N and full P and K should be given at the time of sowing while remaining 50 % N should be applied after 30 DAS. Seed should be treated with Thiram @ 3 g / kg of seed followed by Metalaxil 35 SD @ 5 g / kg of seed and then inoculate with Azotobacter and PSB biofertilizers @ 25 g / kg of seed."
       }
+    ],
+    "season": [
+      "Kharif"
     ]
   },
   "banana": {
@@ -117,7 +134,33 @@
     "crop_name_mr": null,
     "regions": [
       "Western Maharashtra",
-      "Konkan"
+      "Konkan",
+      "Ahilyanagar",
+      "Akola",
+      "Amravati",
+      "Beed",
+      "Buldhana",
+      "Chhatrapati Sambhajinagar",
+      "Dharashiv",
+      "Dhule",
+      "Hingoli",
+      "Jalgaon",
+      "Jalna",
+      "Kolhapur",
+      "Latur",
+      "Nanded",
+      "Nandurbar",
+      "Nashik",
+      "Palghar",
+      "Parbhani",
+      "Pune",
+      "Sangli",
+      "Satara",
+      "Sindhudurg",
+      "Solapur",
+      "Wardha",
+      "Washim",
+      "Yavatmal"
     ],
     "varieties": [
       "Konkan"
@@ -167,6 +210,9 @@
         "category": "kharif_advisory_khandesh",
         "text": "[ICAR Kharif Agro-Advisories for Farmers 2025 - Khandesh / Northern Maharashtra] Banana is planted on raised beds with a paired row system, ideally after 2-3 monsoon showers. Varieties like Grand 9 and Basarai are recommended. Green manuring and proper drainage are crucial during heavy rains. Preventive soil applications of Pseudomonas and Trichoderma help manage diseases. Practices like de-navelling during fruiting, irrigation at fruit development, and spraying Propiconazole for leaf spot management are recommended for healthy crop growth. During flowering/fruiting stage, carry out de-navelling (removal of male inflorescences for nutrient diversion) practices for better growth of banana fruits. Apply irrigation at fruit development stage. At the time of planting treat the sucker with Mancozeb (3g/l) and Monocrotophos @ 2ml/l, apply Trichoderma viride @ 5 kg) + FYM @ 100 kg for management of soil borne diseases. For management of Sigatoka leaf spot disease in banana orchard, spraying of 0.5 ml Propiconazole 25 EC + Mineral oil 1% per litre of water."
       }
+    ],
+    "season": [
+      "Rabi"
     ]
   },
   "bitter_gourd": {
@@ -282,7 +328,8 @@
         "category": "bitter_gourd_variety_phule_priyanka_f1_hybrid",
         "text": "Phule Priyanka (F1 Hybrid) is a Bitter gourd variety released in 1999 by AICRP on Vegetable Crops, MPKV, Rahuri. It is suited to Sandy loam rich in organic matter soil, grows well in a Moderate warm temperature Sowing Time / Planting climate, and has a sowing/planting period of Kharif : June-July first week Summer : January-February. It requires a seed rate of 600 g per acre, matures in 180 days, and yields 200 q/ha. Key features: Foliage colour dark green, Fruit length 20-22 cm, Tolerant to Downey mildew, Prominent prickles on fruits."
       }
-    ]
+    ],
+    "season": []
   },
   "black_gram": {
     "crop_id": "black_gram",
@@ -290,7 +337,29 @@
     "crop_name_mr": null,
     "regions": [
       "Western Maharashtra",
-      "Konkan"
+      "Konkan",
+      "Ahilyanagar",
+      "Akola",
+      "Beed",
+      "Buldhana",
+      "Chhatrapati Sambhajinagar",
+      "Dharashiv",
+      "Dhule",
+      "Hingoli",
+      "Jalgaon",
+      "Jalna",
+      "Latur",
+      "Nanded",
+      "Nandurbar",
+      "Nashik",
+      "Palghar",
+      "Parbhani",
+      "Pune",
+      "Sangli",
+      "Satara",
+      "Solapur",
+      "Washim",
+      "Yavatmal"
     ],
     "varieties": [
       "Konkan",
@@ -383,6 +452,9 @@
         "category": "kharif_advisory_khandesh",
         "text": "[ICAR Kharif Agro-Advisories for Farmers 2025 - Khandesh / Northern Maharashtra] The recommended seed rate is 15-20 kg/ha with a spacing of 30×10 cm. Seeds should be treated with Trichoderma at 5 g/kg along with Rhizobium and PSB at 25 g/kg each. Apply fertilizers at a rate of 20:40 kg N:P per hectare. Intercropping with pigeon pea and other kharif crops is advised for better resource utilization. Irrigation should be provided at critical stages such as flowering and pod filling to ensure healthy growth and yield."
       }
+    ],
+    "season": [
+      "Kharif"
     ]
   },
   "brinjal": {
@@ -527,7 +599,8 @@
         "category": "kharif_advisory_marathwada",
         "text": "[ICAR Kharif Agro-Advisories for Farmers 2025 - Marathwada] If incidence of shoot and fruit borer observed in Brinjal, collect and destroy caterpillar or Spray Neemark 4 % or Cypermethrin 25% EC 5 ml or Chlorpyriphos 20 EC 20 ml or Deltamethrin 1 % or Traizophos 20 ml per 10 litres of water."
       }
-    ]
+    ],
+    "season": []
   },
   "capsicum": {
     "crop_id": "capsicum",
@@ -577,7 +650,8 @@
         "category": "nutrient_management",
         "text": "For Capsicum, its scientific name is Capsicum annuum, it belongs to the Solanaceae family, its origin is Tropical America, the seed rate is 600 to 800 g per acre, recommended spacing is 60 x 45 cm, 45 x 30 cm, and recommended nutrient application is 15 tonnes FYM, N:P:K 50:32:32 kg/ha."
       }
-    ]
+    ],
+    "season": []
   },
   "chickpea": {
     "crop_id": "chickpea",
@@ -585,7 +659,36 @@
     "crop_name_mr": null,
     "regions": [
       "Western Maharashtra",
-      "Konkan"
+      "Konkan",
+      "Ahilyanagar",
+      "Akola",
+      "Amravati",
+      "Beed",
+      "Bhandara",
+      "Buldhana",
+      "Chandrapur",
+      "Chhatrapati Sambhajinagar",
+      "Dharashiv",
+      "Dhule",
+      "Gadchiroli",
+      "Gondia",
+      "Hingoli",
+      "Jalgaon",
+      "Jalna",
+      "Kolhapur",
+      "Latur",
+      "Nagpur",
+      "Nanded",
+      "Nandurbar",
+      "Nashik",
+      "Parbhani",
+      "Pune",
+      "Sangli",
+      "Satara",
+      "Solapur",
+      "Wardha",
+      "Washim",
+      "Yavatmal"
     ],
     "varieties": [
       "Phule Green Gold",
@@ -742,6 +845,9 @@
         "category": "agricultural_economics",
         "text": "[PDKV Akola Rec #68] The cropping intensity has increased from 117 to 124 per cent during the period 2023-24 to 2024-25. Similarly, the productivity of gram, safflower and wheat has increased by 1.42 to 12.46 q/ha, 1.88 to 7.75 q/ha and 15.32 to19.34 q/ha, respectively due to farm ponds.   Hence, it is recommended that, Government should provide financial support to Government Institutions for establishment of farm ponds along with irrigation systems to enhance the seed production and motivate the farmers for establishing farm ponds through extension agencies"
       }
+    ],
+    "season": [
+      "Rabi"
     ]
   },
   "chilli": {
@@ -878,7 +984,8 @@
         "category": "kharif_advisory_marathwada",
         "text": "[ICAR Kharif Agro-Advisories for Farmers 2025 - Marathwada] To avoid leaf curl infestation in chilli transplanting of seedlings should be done before 30th June. Pest resistant or tolerant varieties like like Pusa Jwala or Pusa Jyoti should be used for planting."
       }
-    ]
+    ],
+    "season": []
   },
   "cotton": {
     "crop_id": "cotton",
@@ -886,7 +993,29 @@
     "crop_name_mr": null,
     "regions": [
       "Western Maharashtra",
-      "Konkan"
+      "Konkan",
+      "Ahilyanagar",
+      "Akola",
+      "Amravati",
+      "Beed",
+      "Buldhana",
+      "Chandrapur",
+      "Chhatrapati Sambhajinagar",
+      "Dharashiv",
+      "Dhule",
+      "Gadchiroli",
+      "Hingoli",
+      "Jalgaon",
+      "Jalna",
+      "Latur",
+      "Nagpur",
+      "Nanded",
+      "Nandurbar",
+      "Nashik",
+      "Parbhani",
+      "Wardha",
+      "Washim",
+      "Yavatmal"
     ],
     "varieties": [
       "Phule Green Gold",
@@ -1022,6 +1151,9 @@
         "category": "kharif_advisory_khandesh",
         "text": "[ICAR Kharif Agro-Advisories for Farmers 2025 - Khandesh / Northern Maharashtra] Use medium to deep black cotton soils with good drainage for optimal crop performance. Prepare land with 1-2 deep ploughings followed by harrowing; adopt ridge-furrow or broad bed-furrow method. Treat seeds with Trichoderma viride or Carbendazim for fungal diseases and imidacloprid for sucking pest protection. Sow Bt cotton hybrids like RCH-2 BG II or NCS-855 BG II from mid-June to early July, depending on monsoon onset. Maintain spacing of 120 × 60 cm for hybrids and 90 × 45 cm for varieties; use seed rate of 450-500 g/acre. Apply basal dose of NPK @ 50:25:25 kg/ha based on soil test; supplement with FYM @ 5-10 t/ha. Apply zinc sulphate @ 25 kg/ha in zinc-deficient soils. Ensure field has proper drainage to prevent waterlogging, especially during early growth stages. Provide protective irrigation during long dry spells, particularly during flowering and boll development. Apply Pendimethalin @ 1.0 kg a.i./ha as pre-emergence herbicide; follow with hand weeding at 20-25 DAS. Monitor for sucking pests (jassids, aphids, whiteflies); control using imidacloprid 0.3 ml/l or thiamethoxam 0.25 g/l. Further, install 5 pheromone traps per hectare to monitor bollworms. If needed spray emamectin benzoate or flubendiamide as per threshold levels. Manage leaf spots and blights with mancozeb or copper oxychloride sprays as needed. Apply top dressing of nitrogen at 30 and 60 DAS for vigorous growth. Use plant growth regulators like NAA to minimize flower and boll drop, if observed. Harvest mature, dry bolls; avoid harvesting during or immediately after rain to prevent boll rotting."
       }
+    ],
+    "season": [
+      "Kharif"
     ]
   },
   "cucumber": {
@@ -1076,14 +1208,34 @@
         "category": "cucumber_variety_phule_prachi",
         "text": "Phule Prachi is a Cucumber variety released in 2001 by AICRP on Vegetable Crops, MPKV, Rahuri. It is suited to Well drained fertile soil, grows well in Warm climate Sowing Time / Planting, and has a sowing/planting period of Kharif : June-July Summer : January-February. It requires a seed rate of 600 g per acre, matures in 90 days, and yields 360 q/ha. Key features: Fruits are yellowish white colour, suitable for green house cultivation."
       }
-    ]
+    ],
+    "season": []
   },
   "custard_apple": {
     "crop_id": "custard_apple",
     "crop_name_en": "Custard apple",
     "crop_name_mr": null,
     "regions": [
-      "Western Maharashtra"
+      "Western Maharashtra",
+      "Ahilyanagar",
+      "Amravati",
+      "Beed",
+      "Buldhana",
+      "Chhatrapati Sambhajinagar",
+      "Dharashiv",
+      "Dhule",
+      "Hingoli",
+      "Jalgaon",
+      "Jalna",
+      "Latur",
+      "Nanded",
+      "Nashik",
+      "Parbhani",
+      "Pune",
+      "Sangli",
+      "Satara",
+      "Solapur",
+      "Washim"
     ],
     "varieties": [],
     "stage_operations": [],
@@ -1131,6 +1283,9 @@
         "category": "custard_apple_variety_pdkv_2025",
         "text": "[PDKV Akola Research Recommendations 2024-25] 8. Custard apple - PDKV- Sangam (CA-12-03)  Fruit yield: 19.89 kg/tree.  Bigger fruit size: 11.91 cm (Equatorial diameter) 12.79 (Polar diameter)  Average fruits/tree: 62.81.  Average fruit wt: 316.71 gm.  Pulp content: 63.11 %.  High TSS: 24.98O B."
       }
+    ],
+    "season": [
+      "Kharif"
     ]
   },
   "garlic": {
@@ -1255,7 +1410,8 @@
         "category": "garlic_variety_phule_nilima",
         "text": "Phule Nilima is a Garlic variety released in 2014 by AICRP on Vegetable Crops, MPKV, Rahuri. It is suited to Medium black, well drained soil, grows well in a Cool season crop Sowing Time / Planting climate, and has a sowing/planting period of Rabi : October-November. It requires a seed rate of 200 kg per acre, matures in 140-150 days, and yields 160-165 q/ha. Key features: Attractive violate coloured bulbs, Big bulb size, Moderately resistant to purple blotch, thrips, mites under field conditions."
       }
-    ]
+    ],
+    "season": []
   },
   "grape": {
     "crop_id": "grape",
@@ -1263,7 +1419,19 @@
     "crop_name_mr": null,
     "regions": [
       "Western Maharashtra",
-      "Konkan"
+      "Konkan",
+      "Ahilyanagar",
+      "Beed",
+      "Buldhana",
+      "Chhatrapati Sambhajinagar",
+      "Dharashiv",
+      "Jalna",
+      "Latur",
+      "Nashik",
+      "Pune",
+      "Sangli",
+      "Satara",
+      "Solapur"
     ],
     "varieties": [
       "Konkan"
@@ -1294,6 +1462,10 @@
         "category": "protected_cultivation",
         "text": "Grape Polycover Structure (to protect grape crop from unseasonal rains): Height 16 ft; MS angle 40 x 40 x 5 mm; 3 rows with middle support GI wire 3 mm and side load GI wire 4 mm; UV-stabilized 200 GSM plastic sheet; white plastic rope (UV 1500 micron). Cover the entire garden during the rainy season."
       }
+    ],
+    "season": [
+      "Kharif",
+      "Rabi"
     ]
   },
   "green_gram": {
@@ -1302,7 +1474,29 @@
     "crop_name_mr": null,
     "regions": [
       "Western Maharashtra",
-      "Konkan"
+      "Konkan",
+      "Ahilyanagar",
+      "Akola",
+      "Amravati",
+      "Beed",
+      "Buldhana",
+      "Chhatrapati Sambhajinagar",
+      "Dharashiv",
+      "Dhule",
+      "Hingoli",
+      "Jalgaon",
+      "Jalna",
+      "Latur",
+      "Nanded",
+      "Nandurbar",
+      "Nashik",
+      "Parbhani",
+      "Pune",
+      "Sangli",
+      "Satara",
+      "Solapur",
+      "Washim",
+      "Yavatmal"
     ],
     "varieties": [
       "Konkan",
@@ -1380,6 +1574,9 @@
         "category": "kharif_advisory_marathwada",
         "text": "[ICAR Kharif Agro-Advisories for Farmers 2025 - Marathwada] Sowing of green gram should be completed with first onset at minimum 80 mm of rainfall. Improved varieties of green gram like BPMR-145, BM-2003-02, Phule Chetak, etc and AKU-10-1 (Black Gold), AKU-15, etc of black gram should be used for sowing. Seed of green gram and black gram should be treated with Thiram @ 2 g/ kg followed by seed inoculation of Rhizobium and PSB biofertilizers @ 10 ml / kg of seed. Green gram and black gram can be taken as intercrop in cotton at 1:1 ratio for higher yield and monitory returns."
       }
+    ],
+    "season": [
+      "Kharif"
     ]
   },
   "groundnut": {
@@ -1388,7 +1585,30 @@
     "crop_name_mr": null,
     "regions": [
       "Western Maharashtra",
-      "Konkan"
+      "Konkan",
+      "Ahilyanagar",
+      "Akola",
+      "Amravati",
+      "Beed",
+      "Dharashiv",
+      "Dhule",
+      "Hingoli",
+      "Jalgaon",
+      "Kolhapur",
+      "Nagpur",
+      "Nandurbar",
+      "Nashik",
+      "Parbhani",
+      "Pune",
+      "Raigad",
+      "Ratnagiri",
+      "Sangli",
+      "Satara",
+      "Sindhudurg",
+      "Solapur",
+      "Wardha",
+      "Washim",
+      "Yavatmal"
     ],
     "varieties": [
       "Phule Green Gold"
@@ -1504,6 +1724,10 @@
         "category": "kharif_advisory_konkan",
         "text": "[ICAR Kharif Agro-Advisories for Farmers 2025 - Konkan] Incorporate 5-7.5 t/ha of well-decomposed FYM during the final tillage to enhance soil fertility. At the time of sowing, apply 25 kg of Nitrogen and 50 kg of Phosphorus per ha using boronated SSP for better root development. Use 100-110 kg of seed per hectare from recommended varieties like Konkan Bhuratna and TAG-24. For effective disease control, treat seeds with Thiram at 5 g/kg along with Rhizobium culture at 25 g/kg before sowing. Follow a sowing pattern of 30 cm paired rows with 15 cm spacing between plants for optimal growth. Ensure proper weed management during the first 30-45 days to avoid competition and promote healthy crop establishment"
       }
+    ],
+    "season": [
+      "Kharif",
+      "Rabi"
     ]
   },
   "jowar": {
@@ -1511,7 +1735,31 @@
     "crop_name_en": "Jowar",
     "crop_name_mr": null,
     "regions": [
-      "Western Maharashtra"
+      "Western Maharashtra",
+      "Ahilyanagar",
+      "Akola",
+      "Amravati",
+      "Beed",
+      "Chandrapur",
+      "Chhatrapati Sambhajinagar",
+      "Dharashiv",
+      "Dhule",
+      "Hingoli",
+      "Jalgaon",
+      "Jalna",
+      "Kolhapur",
+      "Latur",
+      "Nagpur",
+      "Nanded",
+      "Nandurbar",
+      "Nashik",
+      "Parbhani",
+      "Pune",
+      "Sangli",
+      "Satara",
+      "Solapur",
+      "Wardha",
+      "Yavatmal"
     ],
     "varieties": [
       "CSV 65 Yellow (SPV 2906) (Released at National Level)"
@@ -1629,6 +1877,10 @@
         "category": "kharif_advisory_marathwada",
         "text": "[ICAR Kharif Agro-Advisories for Farmers 2025 - Marathwada] Improved varieties of Sorghum like CSV-20, CSV-23, CSV-27, PVK-801, PVK-809, CSH- 25 (Parbhani Sainath), biofortified variety like Parbhani Shakti should be used for sowing. Seed should be treated with Thiram @ 3 g/ kg followed by seed inoculation of Azotobacter and PSB biofertilizers @ 10 ml / kg of seed. Kharif Sorghum should be sown at 45 x 12.5 cm spacing by using 7.5 kg seed rate per hectare. Recommended fertilizer dose of 80:40:40 kg NPK should be applied to Kharif Sorghum out of which 50 % N and full P and K should be given at the time of sowing while remaining 50 % N should be applied after 30 DAS. For the control of Stem Borer and Fall Army Worm, spray 5 % NSKE or Quninolphos 35 % EC @ 15 ml / 10 L of water within one week from sowing. Take another spray at the interval of 10 days if required."
       }
+    ],
+    "season": [
+      "Kharif",
+      "Rabi"
     ]
   },
   "maize": {
@@ -1636,7 +1888,23 @@
     "crop_name_en": "Maize",
     "crop_name_mr": null,
     "regions": [
-      "Western Maharashtra"
+      "Western Maharashtra",
+      "Ahilyanagar",
+      "Amravati",
+      "Beed",
+      "Buldhana",
+      "Chhatrapati Sambhajinagar",
+      "Dharashiv",
+      "Dhule",
+      "Jalgaon",
+      "Jalna",
+      "Nanded",
+      "Nandurbar",
+      "Nashik",
+      "Pune",
+      "Sangli",
+      "Satara",
+      "Solapur"
     ],
     "varieties": [],
     "stage_operations": [],
@@ -1736,6 +2004,10 @@
         "category": "kharif_advisory_western_maharashtra",
         "text": "[ICAR Kharif Agro-Advisories for Farmers 2025 - Western Maharashtra] In the Kharif season, the ideal sowing time is from June 15 to July 15, depending on the onset of monsoon rains. Apply 120 kg Nitrogen (N), 60 kg Phosphorus (P O ), and 2 5 40 kg Potassium (K O) per hectare. At the time of sowing, apply half the nitrogen and 2 the full dose of phosphorus and potassium. Apply the remaining nitrogen in two equal splits: one at 30 days and the other at 50 days after sowing. In case of micronutrient deficiencies, apply 5 kg/ha of Zinc Sulphate (ZnSO ) and 5 kg/ha of 4 Ferrous Sulphate (FeSO ) at sowing and again 30 days after sowing. The first weeding 4 should be done 20 to 25 days after sowing, and the second weeding around 45 days after sowing. To control weeds chemically, apply Atrazine 50% WP @ 1 kg/ha as a pre-emergence herbicide within 2-3 days of sowing. It should be applied uniformly on moist soil using a knapsack sprayer."
       }
+    ],
+    "season": [
+      "Kharif",
+      "Rabi"
     ]
   },
   "mango": {
@@ -1744,7 +2016,34 @@
     "crop_name_mr": null,
     "regions": [
       "Konkan",
-      "Western Maharashtra"
+      "Western Maharashtra",
+      "Ahilyanagar",
+      "Amravati",
+      "Beed",
+      "Buldhana",
+      "Chhatrapati Sambhajinagar",
+      "Dharashiv",
+      "Dhule",
+      "Hingoli",
+      "Jalgaon",
+      "Jalna",
+      "Kolhapur",
+      "Latur",
+      "Nanded",
+      "Nandurbar",
+      "Nashik",
+      "Palghar",
+      "Parbhani",
+      "Pune",
+      "Raigad",
+      "Ratnagiri",
+      "Sangli",
+      "Satara",
+      "Sindhudurg",
+      "Solapur",
+      "Thane",
+      "Wardha",
+      "Washim"
     ],
     "varieties": [
       "Konkan"
@@ -1799,6 +2098,9 @@
         "category": "kharif_advisory_konkan",
         "text": "[ICAR Kharif Agro-Advisories for Farmers 2025 - Konkan] For successful mango plantation, select well-drained sites and use raised beds if necessary. Prepare planting pits by filling them with a mixture of topsoil, compost, and 2 kg of SSP. Ensure the graft joint remains above the soil surface, and provide proper staking. Maintain orchard hygiene and consider 10-20% inter- varietal grafting for better cross- pollination. Before planting, dust pits with 100 g of Folidol 2% or Carbaryl 10% to prevent pests. Use of Skirting bag in Mango Cashew Plant grafts from improved, disease-resistant varieties in pits enriched with compost and 1 kg of bone meal or SSP. When using polybag grafts, remove the bags carefully to avoid damaging the roots. After planting, remove any pegs or bands that might restrict plant growth for optimal development. Coconut & Betel Nut Maintain cleanliness in coconut and betel nut gardens by composting dry leaves and sticks. To control mildew in betel nut plants, apply a 1% Bordeaux mixture as a preventive spray. For better yield, use improved seeds for gourds like padwal and dudhi, and train the vines on trellises for proper growth. For okra, select virus-resistant varieties such as Arka Anamika and ensure planting in well-drained soils. Brinjal and chilli should also be cultivated in well-drained areas with the application of 50 kg of nitrogen and 75 kg of phosphorus per hectare for optimal growth. Pepper For pepper cultivation, spray a 1% Bordeaux mixture on old vines to control fungal infections. Ensure proper drainage and provide adequate support for the climbing vines to promote healthy growth and prevent damage. In animal husbandry, protect animals from stray dogs and rabies. Use rubber mats to improve cow comfort and enhance milk yield. Raise calves from high-milk-yielding cows and ensure the maintenance of genetically superior bulls. Rotate bulls every 3-4 years between villages to maintain genetic diversity. For fisheries, in freshwater ponds, clean and remove debris after harvesting before restocking. In brackish water ponds, dry and apply lime post-harvest to prepare for the next shrimp culture cycle."
       }
+    ],
+    "season": [
+      "Rabi"
     ]
   },
   "marigold": {
@@ -1855,7 +2157,8 @@
         "category": "nutrient_management",
         "text": "Apply 40:40:40 kg NPK/ha, 10 tonnes FYM/ha, ferrous sulphate 8 kg/ha, and zinc sulphate 4 kg/ha at the time of planting."
       }
-    ]
+    ],
+    "season": []
   },
   "mustard": {
     "crop_id": "mustard",
@@ -1916,7 +2219,8 @@
         "category": "agricultural_economics",
         "text": "[PDKV Akola Rec #66] The BEP for Linseed and Mustard were 1067 and 441 kg oil along with percentage margin of safety 22 and 18 per cent respectively. The processing units for both the crops is profitable venture. Hence it is recommended that Government should provide the financial scheme for establishment of such processing unit in Eastern Vidarbha Zone and farmers should be motivated for establishment of processing unit through extension agencies."
       }
-    ]
+    ],
+    "season": []
   },
   "okra": {
     "crop_id": "okra",
@@ -2007,7 +2311,8 @@
         "category": "kharif_advisory_marathwada",
         "text": "[ICAR Kharif Agro-Advisories for Farmers 2025 - Marathwada] For management of fruit borer in okra take a spray of 5 % NSKE or Chlorantraniliprole 18.5 % SC @ 2.5 ml or Cypermethrin 10 % EC @ 15 ml or Quinalphos 25 % EC @ 20 ml per 10 L of water. Harvesting of mature vegetables should be done early in the morning. Irrigation management should be done early in the morning, at evening or during night time in vegetable crops as per availability and requirement of crop. Management practices should be followed to protect the vegetable crops from hot air."
       }
-    ]
+    ],
+    "season": []
   },
   "onion": {
     "crop_id": "onion",
@@ -2015,7 +2320,20 @@
     "crop_name_mr": null,
     "regions": [
       "Western Maharashtra",
-      "Konkan"
+      "Konkan",
+      "Ahilyanagar",
+      "Akola",
+      "Amravati",
+      "Beed",
+      "Buldhana",
+      "Chhatrapati Sambhajinagar",
+      "Dharashiv",
+      "Dhule",
+      "Jalgaon",
+      "Nashik",
+      "Pune",
+      "Satara",
+      "Solapur"
     ],
     "varieties": [
       "Konkan Tara",
@@ -2288,6 +2606,10 @@
         "category": "kharif_advisory_khandesh",
         "text": "[ICAR Kharif Agro-Advisories for Farmers 2025 - Khandesh / Northern Maharashtra] For effective nursery preparation, raise beds enriched with FYM, copper oxychloride, and a balanced mixed fertilizer. Prior to sowing, treat seeds with Thiram or Carbendazim at 2-3g/kg to prevent fungal infections. Apply Basalin at 25ml per 10 L of water as a pre-emergence herbicide for effective weed control. At planting, use a fertilizer dose of 100:50:50 NPK, with 50:50:50 applied at sowing and the remaining 50?N at 45 days after transplanting (DAT). To manage fungal diseases, integrate Trichoderma along with regular fungicide sprays every 10-15 days. For thrips control, install sticky traps and use Profenofos, Fipronil, or Spinosad as required based on pest observation."
       }
+    ],
+    "season": [
+      "Kharif",
+      "Rabi"
     ]
   },
   "paddy": {
@@ -2295,7 +2617,26 @@
     "crop_name_en": "Paddy",
     "crop_name_mr": null,
     "regions": [
-      "Western Maharashtra"
+      "Western Maharashtra",
+      "Ahilyanagar",
+      "Amravati",
+      "Bhandara",
+      "Chandrapur",
+      "Dhule",
+      "Gadchiroli",
+      "Gondia",
+      "Kolhapur",
+      "Nagpur",
+      "Nandurbar",
+      "Nashik",
+      "Palghar",
+      "Pune",
+      "Raigad",
+      "Ratnagiri",
+      "Sangli",
+      "Satara",
+      "Sindhudurg",
+      "Thane"
     ],
     "varieties": [],
     "stage_operations": [],
@@ -2391,6 +2732,10 @@
         "category": "kharif_advisory_konkan",
         "text": "[ICAR Kharif Agro-Advisories for Farmers 2025 - Konkan] Rice nursery sowing should begin with the onset of monsoon showers, typically in the first to the second week of June. It is crucial to select suitable varieties like Ratnagiri-1, Karjat-3, Karjat-4, and Sahyadri based on local climatic conditions and market demand. For one hectare of the main field, approximately 60-75 kg of seed is required, and a nursery area of around 1000 m² should be prepared. Soak rice seeds in water for 24 hours, followed by incubation for 24-36 hours. Treat the seeds with fungicides like Carbendazim (2g/kg seed) or biocontrol agents such as Trichoderma to prevent seed-borne diseases. In regions with heavy rainfall, wet bed nurseries are recommended, especially on low-lying lateritic or clay loam soils. Where drainage is poor, raised beds should be prepared. Select well-drained and fertile fields near water sources, avoiding waterlogged or saline areas. Apply 2 kg of urea and 1 kg of SSP per 100 m² of nursery, and incorporate well-decomposed FYM or compost (5-10 t/ha) during bed preparation. Pre-germinated seeds should be uniformly broadcasted on nursery beds with light pressing to ensure proper soil contact. Maintain a shallow water level of 2-3 cm during the early growth stage, avoiding stagnation to prevent diseases. Weed pressure is generally low, but light raking or manual weeding should be done 10-12 days after sowing if required. To manage weeds effectively, spray Butachlor 50 EC @30 ml/litre water 2-3 days after sowing. Transplant 21-day-old seedlings with a spacing of 20×15 cm for normal varieties and 15×15 cm for short-duration varieties. At transplanting, apply 10 t/ha of Gliricidia leaves or 8 t + 50 kg of nitrogen for better puddling and root establishment. Give the second nitrogen dose (1 kg urea/guntha) 15 days after transplanting to boost growth. Replant damaged or gap areas promptly with healthy seedlings to maintain uniformity Fertilization and Pest/Disease Control: Apply 3 kg of compost per m² of nursery bed before sowing. For mechanized farming, mat nurseries on plastic sheets or trays are recommended, with fertilizers applied at 2.2 kg urea, 3 kg SSP, and 0.8 kg MOP per guntha. For effective pest control, monitor the nursery for stem borers and use Quinolphos (150 ml/guntha) or Carbofuran (165 g/guntha) as needed. Crab control can be managed using toxic bait prepared with Acephate or Carbaryl mixed with cooked rice. Monitor for diseases like blast, brown spot, and root rot, and apply fungicides and insecticides as per local recommendations."
       }
+    ],
+    "season": [
+      "Kharif",
+      "Rabi"
     ]
   },
   "pigeon_pea": {
@@ -2398,7 +2743,31 @@
     "crop_name_en": "Pigeon pea",
     "crop_name_mr": null,
     "regions": [
-      "Western Maharashtra"
+      "Western Maharashtra",
+      "Ahilyanagar",
+      "Akola",
+      "Amravati",
+      "Beed",
+      "Buldhana",
+      "Chandrapur",
+      "Chhatrapati Sambhajinagar",
+      "Dharashiv",
+      "Dhule",
+      "Hingoli",
+      "Jalgaon",
+      "Jalna",
+      "Latur",
+      "Nagpur",
+      "Nanded",
+      "Nandurbar",
+      "Nashik",
+      "Parbhani",
+      "Pune",
+      "Sangli",
+      "Solapur",
+      "Wardha",
+      "Washim",
+      "Yavatmal"
     ],
     "varieties": [],
     "stage_operations": [],
@@ -2544,6 +2913,9 @@
         "category": "kharif_advisory_khandesh",
         "text": "[ICAR Kharif Agro-Advisories for Farmers 2025 - Khandesh / Northern Maharashtra] Recommended varieties for sowing include Phule Trupti, BDN-711, and Renuka, with planting done before the first week of July. Suggested spacing is 60×20 cm, 90×20 cm, or 180×30 cm, depending on field conditions. Treat seeds with Trichoderma (5 g/kg) or a combination of Carboxin and Thiram (4 g/kg), along with Rhizobium and PSB at 25 g/kg each. Apply fertilizers at a rate of 25:50 kg N:P per hectare. The seed rate varies-12-15 kg/ha for normal spacing and 5-6 kg/ha for wider spacing. Intercropping is recommended with bajra, soybean, sorghum, cotton, moong, or urad for better land utilization. Irrigate at 30-35 days after sowing (DAS), 60-70 DAS, and during the pod- filling stage. Perform one hoeing at 15-20 DAS followed by hand weeding for effective weed control."
       }
+    ],
+    "season": [
+      "Kharif"
     ]
   },
   "pomegranate": {
@@ -2552,7 +2924,25 @@
     "crop_name_mr": null,
     "regions": [
       "Western Maharashtra",
-      "Konkan"
+      "Konkan",
+      "Ahilyanagar",
+      "Akola",
+      "Beed",
+      "Buldhana",
+      "Chhatrapati Sambhajinagar",
+      "Dharashiv",
+      "Dhule",
+      "Hingoli",
+      "Jalgaon",
+      "Jalna",
+      "Latur",
+      "Nashik",
+      "Parbhani",
+      "Pune",
+      "Sangli",
+      "Satara",
+      "Solapur",
+      "Washim"
     ],
     "varieties": [
       "Konkan",
@@ -2791,6 +3181,10 @@
         "category": "kharif_advisory_khandesh",
         "text": "[ICAR Kharif Agro-Advisories for Farmers 2025 - Khandesh / Northern Maharashtra] Pomegranate cultivation during Mrig Bahar requires pruning to remove diseased branches, followed by an application of 1% Bordeaux mix. Pre- flowering fertilization includes 700 g urea, 1600 g SSP, and 400 g MOP per tree. Dusting with 4% copper dust or bleaching powder helps in disease prevention. Regular pest control with Azadirachtin or alternate insecticides every 15 days is crucial. At the fruiting stage, apply 500 g DAP + 100 g MOP per tree at the lemon size stage, and 200 g 19:19:19 + 100 g MOP at the guava size stage. Grape After pruning, grapevines are treated with Hydrogen Cyanamide (30-40 ml/L) on the top 2-3 buds to encourage growth. GA sprays of 10 ppm are applied 17-18 days after pruning, followed by 15 ppm after 4-5 days. Mealybug control in September involves removing bark and spraying Methomyl 40 SP at 1 g/L"
       }
+    ],
+    "season": [
+      "Kharif",
+      "Rabi"
     ]
   },
   "potato": {
@@ -2824,7 +3218,8 @@
         "category": "irrigation_and_mulching",
         "text": "Drip irrigation with 80% ETc and black plastic mulch (30 micron) gives higher tuber yield and water use efficiency in potato."
       }
-    ]
+    ],
+    "season": []
   },
   "safflower": {
     "crop_id": "safflower",
@@ -2880,14 +3275,31 @@
         "category": "soil_and_sowing",
         "text": "Soil & Sowing: Can be grown in all soil types except waterlogged or saline soils. Land preparation: 1 ploughing and 2 to 3 harrowings. Sowing time: August 1 to 31. Spacing for hybrid varieties: 120 x 60 cm."
       }
-    ]
+    ],
+    "season": []
   },
   "sapota": {
     "crop_id": "sapota",
     "crop_name_en": "Sapota",
     "crop_name_mr": null,
     "regions": [
-      "Western Maharashtra"
+      "Western Maharashtra",
+      "Ahilyanagar",
+      "Beed",
+      "Buldhana",
+      "Chhatrapati Sambhajinagar",
+      "Dharashiv",
+      "Jalgaon",
+      "Jalna",
+      "Latur",
+      "Nanded",
+      "Nashik",
+      "Palghar",
+      "Parbhani",
+      "Pune",
+      "Sangli",
+      "Solapur",
+      "Thane"
     ],
     "varieties": [],
     "stage_operations": [],
@@ -2915,6 +3327,9 @@
         "category": "sapota_variety_pdkv_2025",
         "text": "[PDKV Akola Research Recommendations 2024-25] 7. Khirni variety PDKV-Aadhar (MGK-31)  Yield: 22.50 Kg/tree.  Excellent rootstock for Sapota grafting.  Maximum Seed Germination.  Early Germination.  High Seedling Vigour.  High Survival Percentage.  Good Graft Compatibility with Scion."
       }
+    ],
+    "season": [
+      "Kharif"
     ]
   },
   "sesame": {
@@ -2922,7 +3337,9 @@
     "crop_name_en": "Sesame",
     "crop_name_mr": null,
     "regions": [
-      "Western Maharashtra"
+      "Western Maharashtra",
+      "Dhule",
+      "Jalgaon"
     ],
     "varieties": [],
     "stage_operations": [],
@@ -2947,6 +3364,9 @@
         "category": "crop_diversification",
         "text": "[PDKV Akola Rec #61] To protect the income of paddy growers, disrupt the life cycle of pests and diseases affecting paddy and to address challenges in adopting alternative crops for summer paddy, extension agencies should focus on strategic extension planning. Additionally, comprehensive extension programs should be implemented to promote alternative crops having higher monetary returns such as watermelon, tomato, brinjal, sesame, summer groundnut, and green gram."
       }
+    ],
+    "season": [
+      "Kharif"
     ]
   },
   "soybean": {
@@ -2955,7 +3375,34 @@
     "crop_name_mr": null,
     "regions": [
       "Western Maharashtra",
-      "Konkan"
+      "Konkan",
+      "Ahilyanagar",
+      "Akola",
+      "Amravati",
+      "Beed",
+      "Bhandara",
+      "Buldhana",
+      "Chandrapur",
+      "Chhatrapati Sambhajinagar",
+      "Dharashiv",
+      "Dhule",
+      "Hingoli",
+      "Jalgaon",
+      "Jalna",
+      "Kolhapur",
+      "Latur",
+      "Nagpur",
+      "Nanded",
+      "Nandurbar",
+      "Nashik",
+      "Parbhani",
+      "Pune",
+      "Sangli",
+      "Satara",
+      "Solapur",
+      "Wardha",
+      "Washim",
+      "Yavatmal"
     ],
     "varieties": [
       "Phule Green Gold"
@@ -3120,6 +3567,9 @@
         "category": "kharif_advisory_khandesh",
         "text": "[ICAR Kharif Agro-Advisories for Farmers 2025 - Khandesh / Northern Maharashtra] The crop must be sown before 1st week of July, after good rain, with a spacing of 45×5?cm; depth <4?cm. the seed must be treated with Carboxin + Thiram 30g/10kg + Thiamethoxam 100ml/10kg. Give a hoeing at 15-20 DAS. Apply water at branching (30-35 DAS) & flowering (40-45 DAS)."
       }
+    ],
+    "season": [
+      "Kharif"
     ]
   },
   "sponge_gourd": {
@@ -3170,7 +3620,8 @@
         "category": "sponge_gourd_variety_phule_komal_f1_hybrid",
         "text": "Phule Komal (F1 Hybrid) is a Sponge gourd variety released in 2017 by AICRP on Vegetable Crops, MPKV, Rahuri. It is suited to Sandy loam soil, grows well in a Optimal temperature range of 24-27oC. Sowing Time / Planting climate, and has a sowing/planting period of Kharif : June-July Summer : January-February. It requires a seed rate of 1.0-1.5 kg per acre, matures in 135-155 days, and yields 210-220 q/ha. Key features: Attractive, shiny green, cylindrical fruits, Average weight of fruit 111.93 g., Moderately resistant to powdery mildew, downy mildew diseases and pests fruit fly, leaf miner, white fly and thrips at field condition."
       }
-    ]
+    ],
+    "season": []
   },
   "sugarcane": {
     "crop_id": "sugarcane",
@@ -3280,7 +3731,8 @@
         "category": "kharif_advisory_western_maharashtra",
         "text": "[ICAR Kharif Agro-Advisories for Farmers 2025 - Western Maharashtra] Well-drained deep loam with good water holding; avoid saline/alkaline soils; requires warm humid climate. Deep ploughing (1-2 times) + 2 cross harrowing; remove stubbles & weeds; level field with proper drainage. Varities like CO-86032, CO-8014, CO-94012, VSI-434, CO-M-0265 (early maturing recommended). Use 9-10- month-old healthy canes; take top 2/3rd portion; avoid flowering canes. Recommended seed rate is 45,000-50,000 three-budded setts/ha (~6-8 tonnes/ha). Treat with 0.25% Bavistin or Carbendazim + 2.5% urea solution for 10-15 minutes before planting. Avoid the use of infested Sets/seedlings. Paired Row planting system provides easy access for plant protection application. Judicious use of nitrogenous fertilizers to prevent infestation of sucking pests like Wooly aphids, Pyrilla, Scale insect, whitefly, etc. Plant Protection: Remove and destroy the lower 4-5 leafs of cane to prevent infestation of Pyrilla and Scale insect. Use pheromone traps for the monitoring of Early Shoot Borer, Internode Borer and Top Borer and fortnight release of Trichogramma parasitoid insect (Trichocard 1.50 eggs/ha) to check the all-stem borer infestation. Preventive management of White Grub should be done by installing light traps in the field (1 trap/acre), collection and destroying beetles from bund trees during evening time. To control the initial infestation of white grub, apply Metarhizium anisopliae 15 kg or Heterorhabditis indica 7 kg per hectare as a biological insecticide in the month of June and repeat the application one month after first when incidence level is high. If the above treatments found unable to control follow the application of a mixed insecticide of Fipronil 40% + Imidacloprid 40% e at the rate of 15 ml per 10 litres of water. Also, if there is a high incidence of this pest, spray with Chlortraniliprole 18.50 SC @ 3-4 ml per 10 L of water. If symptoms of Rust disease observed, spray crop with Mancozeb 0.3% (30 g in 10 L of water) or Tebuconazole 0.1% (30 g in 10 litres of water). Regular monitoring of woolly aphids should be done, if colonies are found, they should be removed and destroyed, and predatory insects like Conobathra, Micromus, Depha aphidivora etc. should be conserved. For the Management of Smut disease spray the crop with Carbendazim 50 WP @ 10 g in 10 litre water. For the management of Pokkah boing Disease spray the crop with Mancozeb 75 WP @ 30 g or Carbendazim 50 WP @ 10 g in 10 litre of water. For the management of Rust and Leaf spot diseases spray the crop with Mancozeb 75 WP @ 30 g or Tebuconazole 25 EC @ 10 ml in 10 litre water."
       }
-    ]
+    ],
+    "season": []
   },
   "sunflower": {
     "crop_id": "sunflower",
@@ -3316,7 +3768,8 @@
         "category": "nutrient_management",
         "text": "[PDKV Akola Rec #12] In medium deep black soil, for obtaining higher yield of sunflower, gross monetary return, oil seed quality and for improving the fertility status of soil, addition of biomass briquette ash @ 2.25 t ha-1 as a source of potassium along with recommended dose of 80:60 N P kg ha-1 is recommended."
       }
-    ]
+    ],
+    "season": []
   },
   "tomato": {
     "crop_id": "tomato",
@@ -3449,7 +3902,8 @@
         "category": "kharif_advisory_marathwada",
         "text": "[ICAR Kharif Agro-Advisories for Farmers 2025 - Marathwada] Triple disease resistant varieties of tomato like Arka Rakshak or Arka Samrat should be used for higher yield."
       }
-    ]
+    ],
+    "season": []
   },
   "wheat": {
     "crop_id": "wheat",
@@ -3457,7 +3911,34 @@
     "crop_name_mr": null,
     "regions": [
       "Western Maharashtra",
-      "Konkan"
+      "Konkan",
+      "Ahilyanagar",
+      "Akola",
+      "Amravati",
+      "Beed",
+      "Bhandara",
+      "Buldhana",
+      "Chandrapur",
+      "Chhatrapati Sambhajinagar",
+      "Dharashiv",
+      "Dhule",
+      "Hingoli",
+      "Jalgaon",
+      "Jalna",
+      "Kolhapur",
+      "Latur",
+      "Nagpur",
+      "Nanded",
+      "Nandurbar",
+      "Nashik",
+      "Parbhani",
+      "Pune",
+      "Sangli",
+      "Satara",
+      "Solapur",
+      "Wardha",
+      "Washim",
+      "Yavatmal"
     ],
     "varieties": [
       "Konkan",
@@ -3557,6 +4038,9 @@
         "category": "agricultural_economics",
         "text": "[PDKV Akola Rec #68] The cropping intensity has increased from 117 to 124 per cent during the period 2023-24 to 2024-25. Similarly, the productivity of gram, safflower and wheat has increased by 1.42 to 12.46 q/ha, 1.88 to 7.75 q/ha and 15.32 to19.34 q/ha, respectively due to farm ponds.   Hence, it is recommended that, Government should provide financial support to Government Institutions for establishment of farm ponds along with irrigation systems to enhance the seed production and motivate the farmers for establishing farm ponds through extension agencies"
       }
+    ],
+    "season": [
+      "Rabi"
     ]
   },
   "bottle_gourd": {
@@ -3583,7 +4067,8 @@
         "category": "bottle_gourd_variety_samrat",
         "text": "Samrat is a Bottle gourd variety released in 1992 by AICRP on Vegetable Crops, MPKV, Rahuri. It is suited to Sandy loam soil, grows well in a Optimal temperature range of 24-27oC. Sowing Time / Planting climate, and has a sowing/planting period of Kharif : June-July Summer : January-February. It requires a seed rate of 600 g per acre, matures in 150-180 days, and yields 400-500 q/ha. Key features: Fruits 30-40 cm long and perfectly cylindrical in shape, Fruits green in colour with dense pubescence and good keeping quality, Good for box packing."
       }
-    ]
+    ],
+    "season": []
   },
   "snake_gourd": {
     "crop_id": "snake_gourd",
@@ -3609,7 +4094,8 @@
         "category": "snake_gourd_variety_phule_vaibhav",
         "text": "Phule Vaibhav is a Snake Gourd variety released in 2001 by AICRP on Vegetable Crops, MPKV, Rahuri. It is suited to Sandy loam soil, grows well in a Optimal temperature range of 24-27o C. Sowing Time / Planting climate, and has a sowing/planting period of Kharif and Summer season. It requires a seed rate of 1 kg per acre, matures in 190 days, and yields 285 q/ha. Key features: Foliage colour green with dark green stem, Fruit colour white with green strips and smooth surface, Tolerant to Downey mildew under field conditions."
       }
-    ]
+    ],
+    "season": []
   },
   "dolichos_bean": {
     "crop_id": "dolichos_bean",
@@ -3651,7 +4137,8 @@
         "category": "dolichos_bean_variety_phule_suruchi",
         "text": "Phule Suruchi is a Dolichos bean variety released in 2009 by N.A.R.P, Ganeshkhind, Pune. It is suited to Light to medium and well drained soil, grows well in a Subtropical Sowing Time / Planting climate, and has a sowing/planting period of Kharif-June-July, Summer-January-February. It requires a seed rate of 12-15 kg per acre, matures in 90-100 days, and yields 85-90 q/ha. Key features: Pods straight slightly curved, attractive green colour with purples tinge at both edges. Remark: Suitable for cultivation in Western Maharashtra."
       }
-    ]
+    ],
+    "season": []
   },
   "broccoli": {
     "crop_id": "broccoli",
@@ -3677,7 +4164,8 @@
         "category": "broccoli_variety_ganesh_broccoli",
         "text": "Ganesh Broccoli is a Broccoli variety released in 2006 by N.A.R.P, Ganeshkhind, Pune. It is suited to Light to medium and well drained soil, grows well in a Subtropical Sowing Time / Planting climate, and has a sowing/planting period of Rabi season Seed sowing - 25th September to 25th October Transplanting - 25th October to 25th November. It requires a seed rate of 200-250 g per acre, matures in 60-70 days, and yields 65-70 q/ha. Key features: Curds are attractive dark green compact, dome shaped with average weight -180-200 g. Remark: Suitable for cultivation in Western Maharashtra."
       }
-    ]
+    ],
+    "season": []
   },
   "cluster_bean": {
     "crop_id": "cluster_bean",
@@ -3705,7 +4193,8 @@
         "category": "cluster_bean_variety_phule_guar",
         "text": "Phule Guar is a Cluster bean variety released in 2016 by AICRP on Vegetable Crops, MPKV, Rahuri. It is suited to Sandy loam soil, grows well in a Optimal temperature range of 30-35o C. Sowing Time / Planting climate, and has a sowing/planting period of Kharif : June-July Summer : January-February. It requires a seed rate of 5-6 kg per acre, matures in 100 to 105 days, and yields Kharif : 104.00 q/ha Summer : 153.00 q/ha. Key features: Attractive light green pods, pod length 6 cm, average weight of 50 pods is 41 g, Moderately resistant to powdery mildew disease."
       }
-    ]
+    ],
+    "season": []
   },
   "lettuce": {
     "crop_id": "lettuce",
@@ -3731,7 +4220,8 @@
         "category": "lettuce_variety_padma",
         "text": "Padma is a Lettuce variety released in 2015 by N.A.R.P, Ganeshkhind, Pune. It is suited to Light to medium and well drained soil, grows well in a Subtropical Sowing Time / Planting climate, and has a sowing/planting period of Seed sowing -25th September to 25th October Transplanting -25th October to 25th November. It requires a seed rate of 200-250 g per acre, matures in 35-45 days, and yields 290 -300 q/ha. Key features: Attractive green and crispy leaves Moderately resistant to downy mildew and as well as aphids and cutworms High content of vitamin A and dietary fiber. Remark: Suitable for cultivation in Western Maharashtra."
       }
-    ]
+    ],
+    "season": []
   },
   "ridge_gourd": {
     "crop_id": "ridge_gourd",
@@ -3759,7 +4249,8 @@
         "category": "ridge_gourd_variety_phule_sucheta",
         "text": "Phule Sucheta is a Ridge gourd variety released in 2001 by AICRP on Vegetable Crops, MPKV, Rahuri. It is suited to Sandy loam soil, grows well in a Optimal temperature range of 24-27oC. Sowing Time / Planting climate, and has a sowing/planting period of Kharif : June-July Summer : January-February. It requires a seed rate of 1 kg per acre, matures in 140-150 days, and yields 120 q/ha. Key features: Foliage colour dark green, Fruit colour green with prominent ridges on fruit, Tolerant to Downey mildew and Powdery mildew under field conditions."
       }
-    ]
+    ],
+    "season": []
   },
   "pea": {
     "crop_id": "pea",
@@ -3787,7 +4278,8 @@
         "category": "pea_variety_phule_priya",
         "text": "Phule Priya is a Pea variety released in 2010 by AICRP on Vegetable Crops, MPKV, Rahuri. It is suited to Sandy loam soil, grows well in a Cool season crop Sowing Time / Planting climate, and has a sowing/planting period of Rabi : October-November. It requires a seed rate of 10 kg, 16 kg (sowing) per acre, matures in 100-110 days, and yields 100-105 q/ha. Key features: Pods straight, green, tender, sweet, 8-10 grains per pod, Tolerant to powdery mildew disease, Suitable for Rabi season,."
       }
-    ]
+    ],
+    "season": []
   },
   "cherry_tomato": {
     "crop_id": "cherry_tomato",
@@ -3815,7 +4307,8 @@
         "category": "cherry_tomato_variety_phule_jayshree",
         "text": "Phule Jayshree is a Cherry Tomato variety released in 2018 by Tomato Improvement Project, MPKV, Rahuri. It is suited to Medium Black soil, grows well in a Warm and Humid Sowing Time / Planting climate, and has a sowing/planting period of Sowing- May-June, September – October, December – January Planting period- June –July, October – November, January - February. It requires a seed rate of 400-500 gm/ha, matures in 165 days, and yields 50 t/ha. Key features: Indeterminate growth habit, Round Fruit shape, Total Soluble Solid (6.30%), Orange red fruits, Moderately resistant to leaf curl and spotted wilt virus."
       }
-    ]
+    ],
+    "season": []
   },
   "french_bean": {
     "crop_id": "french_bean",
@@ -3846,7 +4339,8 @@
         "category": "french_bean_variety_phule_suyash",
         "text": "Phule Suyash is a French bean variety released in 2003 by N.A.R.P, Ganeshkhind, Pune. It is suited to Light to medium and well drained soil, grows well in a Subtropical Sowing Time / Planting climate, and has a sowing/planting period of Kharif -June to July, Rabi - October to November. It requires a seed rate of 25-30 kg per acre, matures in 70-80 days, and yields 160-170 q/ha. Key features: Attractive, tender, straight to slightly curved smooth green pods. Remark: Suitable for cultivation in Western Maharashtra."
       }
-    ]
+    ],
+    "season": []
   },
   "double_bean": {
     "crop_id": "double_bean",
@@ -3872,7 +4366,8 @@
         "category": "double_bean_variety_phule_suvarn",
         "text": "Phule Suvarn is a Double bean variety released in 2019 by NARP, Ganeshkhind, Pune. It is suited to Medium Black soil, grows well in a Warm / Semi tropical Sowing Time / Planting climate, and has a sowing/planting period of Kharif (June-July). It requires a seed rate of 8-10 kg per hectare, matures in 267 days, and yields 132.66 q/ha. Key features: Pods are slightly curved, green in colour with bold grain size, Moderately tolerant to bean common mosaic virus disease, Moderately resistant to aphids."
       }
-    ]
+    ],
+    "season": []
   },
   "fenugreek": {
     "crop_id": "fenugreek",
@@ -3906,7 +4401,8 @@
         "category": "nutrient_management",
         "text": "[PDKV Akola Rec #21] For getting higher yield and monetary returns from organic seed production of fenugreek, application of vermicompost @ 3.0 t ha-1 OR FYM @ 6.0 t ha-1 OR enriched compost @ 3.5 t ha-1 + seed treatment of Rhizobium & PSB (@ 10ml/kg seed each) is recommended."
       }
-    ]
+    ],
+    "season": []
   },
   "guava": {
     "crop_id": "guava",
@@ -3914,7 +4410,28 @@
     "crop_name_mr": null,
     "regions": [
       "Konkan",
-      "Western Maharashtra"
+      "Western Maharashtra",
+      "Ahilyanagar",
+      "Akola",
+      "Beed",
+      "Buldhana",
+      "Chhatrapati Sambhajinagar",
+      "Dharashiv",
+      "Dhule",
+      "Hingoli",
+      "Jalgaon",
+      "Jalna",
+      "Kolhapur",
+      "Latur",
+      "Nagpur",
+      "Nanded",
+      "Nashik",
+      "Parbhani",
+      "Pune",
+      "Sangli",
+      "Satara",
+      "Solapur",
+      "Washim"
     ],
     "varieties": [
       "Konkan"
@@ -3956,6 +4473,9 @@
         "category": "kharif_advisory_western_maharashtra",
         "text": "[ICAR Kharif Agro-Advisories for Farmers 2025 - Western Maharashtra] For new plantations dug the pits at recommended planting distance. Procure seedlings or grafts from licensed fruit crop nursery. Pit filling may be completed before arrival of monsoon rains. Alternatively raised beds of 3 feet width and 1 feet height may be prepared at 15 feet apart. After two three showers of heavy rains go for transplanting of plants. High yielding varieties like L49, Sardar, and Allahabad Safeda are recommended. In Guava fruit skirting bags may be used to cover fruits against sucking pest and sunburn injury. Avoid harvesting guavas during heavy rainfall, as the fruit may be damaged or its quality may be reduced. Store harvested guavas in a cool, dry place to prevent spoilage. During the flowering /fruiting stage, install pheromone traps @ 18 - 20 per ha to control the fruit fly damage. For management of dieback spray zinc sulphate 2.0 kg + lime l.0 kg in 100 L of water and keep fruit fly trap to control fruitfly or spray Spinosad 0.4 ml per liter of water or lambda cyhalothrin 10WP 1.25 g per L of water. For management of Mealybug spray profenophos 1 ml + acephate 1 g + 10 g or soap powder Nematodes bio-control using nematode egg parasitic fungus Paecilomyceslilacinus @25 grams along with farm yard manure @ 100 kg, neem cake @ 250 g. For management of Fruitfly: Collect and destroy fallen and infested fruits summer ploughing to expose pupa. Use methyl eugenol lure trap (25/ha) to monitor and kill adults of fruit flies. Prepare methyl eugenol and Malathion 50 EC mixture at 1:1 ratio (take 10 ml mixture/ trap). Insecticides: Malathion 50 EC 0.05%. Bait spray combining molasses or jaggery 10g/l and one of the insecticides, Malathion 50 EC 2 ml/l, dimethoate 30 EC 1ml/L, two rounds at fortnight interval before ripening of fruits. Grapes Maintain a well-aerated canopy to reduce humidity within the vineyard and improve air circulation. Monitor for any nutrient deficiencies, particularly potassium, and apply appropriate fertilizers as needed. Keep the orchard clean by removing weeds and debris to prevent fungal and bacterial diseases. Ensure proper drainage and prevent waterlogging. The vigorous varieties of grapes the tendrils and the twins may be pruned. Management of April pruning in grape orchard should be done as per availability of water. During rest period, provide only need based irrigation to protect the existing leaves from drying, and also contribute towards increasing the reserves of the vines through photosynthetic activity. Care should be taken to reduce/stop the water in case new growth is observed on the shoot."
       }
+    ],
+    "season": [
+      "Kharif"
     ]
   },
   "papaya": {
@@ -3963,7 +4483,24 @@
     "crop_name_en": "Papaya",
     "crop_name_mr": null,
     "regions": [
-      "Western Maharashtra"
+      "Western Maharashtra",
+      "Ahilyanagar",
+      "Akola",
+      "Beed",
+      "Chhatrapati Sambhajinagar",
+      "Dharashiv",
+      "Dhule",
+      "Hingoli",
+      "Jalgaon",
+      "Jalna",
+      "Latur",
+      "Nanded",
+      "Nandurbar",
+      "Parbhani",
+      "Pune",
+      "Satara",
+      "Solapur",
+      "Washim"
     ],
     "varieties": [],
     "stage_operations": [],
@@ -3998,6 +4535,9 @@
         "category": "kharif_advisory_marathwada",
         "text": "[ICAR Kharif Agro-Advisories for Farmers 2025 - Marathwada] Drenching of copper oxychloride 2 gm/litre or Bavistin 1gm/litre of water to carry out if newly emerged papaya seedlings affected by root rot /Pythium fungal disease."
       }
+    ],
+    "season": [
+      "Rabi"
     ]
   }
 }

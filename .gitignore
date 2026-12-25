@@ -16,6 +16,8 @@ backend/data
 backend/output/batches
 backend/input
 backend/output/batches_final
+backend/output/*.pmfby.bak
+backend/output/*.tmp
 
 # Environment variables (never commit secrets)
 .env

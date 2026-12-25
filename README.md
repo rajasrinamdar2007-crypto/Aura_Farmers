@@ -72,6 +72,20 @@ npm test
 ..\.venv\Scripts\python.exe -m pytest -q
 ```
 
+### PMFBY Maharashtra 2026 snapshot
+`backend/ingest/crawl_pmfby.py` reads the public Insurance Premium Calculator endpoints to save district/crop-wise notified premiums to `backend/output/pmfby_maharashtra_2026.json` (requires `cryptography>=42.0.0`, already in `backend/requirements.txt`):
+
+```bash
+python backend/ingest/crawl_pmfby.py --year 2026 --state MAHARASHTRA
+```
+
+`.github/workflows/pmfby-maharashtra-2026.yml` runs this twice weekly (Mon & Thu, 09:30 IST) and commits changes; it can also be triggered manually via `workflow_dispatch`.
+
+To sync the PMFBY enrichment into Supabase:
+1. Run `backend/supabase/migrations/002_crops_catalog_season.sql` in the Supabase SQL editor (adds `season text[]` and updates `upsert_crop_profile`).
+2. Run `python backend/ingest/update_crops_catalog_pmfby.py` to refresh `crops_catalog.json` from the snapshot.
+3. Run `python backend/ingest/sync_crops_catalog_supabase.py --dry-run`, then without `--dry-run` to patch only changed existing rows.
+
 ---
 
 ## License
