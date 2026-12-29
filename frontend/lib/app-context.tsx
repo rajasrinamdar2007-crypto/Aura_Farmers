@@ -195,14 +195,10 @@ export function AppProvider({ children }: PropsWithChildren) {
   const setDocMut = trpc.vault.setDocument.useMutation();
 
   const refreshAll = useCallback(async () => {
-    await Promise.all([
-      utils.eligibility.getMatches.invalidate().catch(() => {}),
-      utils.farmers.list.invalidate().catch(() => {}),
-      utils.schemes.list.invalidate().catch(() => {}),
-      utils.database.overview.invalidate().catch(() => {}),
-      utils.autofill.getBundle.invalidate().catch(() => {}),
-      utils.autofill.listApplications.invalidate().catch(() => {}),
-    ]);
+    // Invalidate every cached query so all database fields stay real-time for
+    // both farmer and admin roles (farmers, schemes, KB crops/issues, vault,
+    // eligibility, autofill, database console).
+    await utils.invalidate().catch(() => {});
   }, [utils]);
 
   const handleRealtimeEvent = useCallback(() => {

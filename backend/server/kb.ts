@@ -139,19 +139,24 @@ export interface CropTip {
   text: string;
 }
 
+/** All columns of public.crops_catalog, so any field change is visible immediately. */
 export interface CropRow {
   crop_id: string;
   crop_name_en: string;
   crop_name_mr: string | null;
   regions: string[];
+  season: string[] | null;
   varieties: string[];
   tips_advice: CropTip[];
   stage_operations: string[];
   associated_pests: string[];
   associated_diseases: string[];
   source_refs: Array<{ source_title: string; pages: number[] }>;
+  updated_at?: string | null;
+  [field: string]: unknown;
 }
 
+/** All columns of public.diseases_pests_catalog, so any field change is visible immediately. */
 export interface IssueRow {
   issue_id: string;
   name_en: string;
@@ -165,6 +170,8 @@ export interface IssueRow {
   biological_and_mechanical_controls: string[];
   cultural_preventive_measures: string[];
   source_refs: Array<{ source_title: string; pages: number[] }>;
+  updated_at?: string | null;
+  [field: string]: unknown;
 }
 
 /**
@@ -377,7 +384,7 @@ export const kbRouter = router({
     )
     .query(async ({ input }) => {
       const rows = await supabaseGet<CropRow[]>(
-        "crops_catalog?select=crop_id,crop_name_en,crop_name_mr,regions,varieties,tips_advice&order=crop_name_en.asc",
+        "crops_catalog?select=*&order=crop_name_en.asc",
       );
       const search = input?.search?.trim().toLowerCase();
       const resolvedSearchCrop = resolveCropAlias(search);
@@ -399,11 +406,7 @@ export const kbRouter = router({
           return true;
         })
         .map((r) => ({
-          crop_id: r.crop_id,
-          crop_name_en: r.crop_name_en,
-          crop_name_mr: r.crop_name_mr,
-          regions: r.regions,
-          varieties: r.varieties,
+          ...r,
           tipCount: Array.isArray(r.tips_advice) ? r.tips_advice.length : 0,
         }));
     }),
@@ -435,7 +438,7 @@ export const kbRouter = router({
     )
     .query(async ({ input }) => {
       const rows = await supabaseGet<IssueRow[]>(
-        "diseases_pests_catalog?select=issue_id,name_en,type,affected_crops&order=name_en.asc",
+        "diseases_pests_catalog?select=*&order=name_en.asc",
       );
       const search = input?.search?.trim().toLowerCase();
       const cropId = resolveCropAlias(input?.cropId);
@@ -469,9 +472,7 @@ export const kbRouter = router({
       }),
     )
     .mutation(async ({ input }) => {
-      const allCrops = await supabaseGet<CropRow[]>(
-        "crops_catalog?select=crop_id,crop_name_en,crop_name_mr,regions,varieties,tips_advice,source_refs",
-      );
+      const allCrops = await supabaseGet<CropRow[]>("crops_catalog?select=*");
 
       // Intent + extracted metadata drive retrieval. Only non-null extracted fields are used.
       const hints = cleanHints(input.metadata);
@@ -523,9 +524,7 @@ export const kbRouter = router({
         ? selectRelevantTips(matchedCrop.tips_advice ?? [], searchQuery, 4)
         : [];
 
-      const allIssues = await supabaseGet<IssueRow[]>(
-        "diseases_pests_catalog?select=issue_id,name_en,type,affected_crops,chemical_controls,biological_and_mechanical_controls,cultural_preventive_measures,source_refs",
-      );
+      const allIssues = await supabaseGet<IssueRow[]>("diseases_pests_catalog?select=*");
       const issueHint = hints.diseaseOrPest?.toLowerCase();
       // Filter issues to the asked crop and/or explicitly named issue; never dump unrelated crop issues.
       const relevantIssues = allIssues.filter((iss) => {

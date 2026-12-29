@@ -103,6 +103,7 @@ import {
 } from "./seed-data/schemesCatalog";
 
 import { ensureSupabaseSchema, getSupabaseDb } from "./supabaseDb";
+import { getSupabaseMirrorStatus, scheduleSupabaseMirrorSync, type LocalSnapshot } from "./supabaseMirror";
 
 
 
@@ -453,6 +454,8 @@ class FarmerSchemesDataStore {
             ? "MySQL"
 
             : "Local JSON",
+
+      supabaseMirror: getSupabaseMirrorStatus(),
 
     };
 
@@ -1309,6 +1312,10 @@ class FarmerSchemesDataStore {
     fs.mkdirSync(path.dirname(this.dbFilePath), { recursive: true });
 
     fs.writeFileSync(this.dbFilePath, JSON.stringify(this.localDb, null, 2), "utf-8");
+
+    // Keep every field of Supabase in real time even when this instance runs on
+    // the local JSON store (Supabase Realtime then broadcasts to all users).
+    scheduleSupabaseMirrorSync(this.localDb as unknown as LocalSnapshot);
 
   }
 

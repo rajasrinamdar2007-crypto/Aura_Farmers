@@ -8,11 +8,14 @@ import { createContext } from "./context";
 import { createCorsMiddleware } from "./cors";
 import { dataStore } from "../dataStore";
 import { realtimeHub } from "../realtime";
+import { getSupabaseRealtimeStatus, startSupabaseRealtimeBridge } from "../supabaseRealtime";
 
 async function startServer() {
   await dataStore.ensureInitialized().catch((err) => {
     console.warn("[DataStore] init failed, continuing with fallback where possible:", err);
   });
+
+  startSupabaseRealtimeBridge();
 
   const app = express();
   const server = createServer(app);
@@ -30,6 +33,19 @@ async function startServer() {
     res.json({
       ok: true,
       storage: dataStore.getStorageInfo(),
+      realtime: {
+        ...getSupabaseRealtimeStatus(),
+        hub: realtimeHub.getStats(),
+      },
+      timestamp: Date.now(),
+    });
+  });
+
+  app.get("/api/realtime/status", (_req, res) => {
+    res.json({
+      supabase: getSupabaseRealtimeStatus(),
+      mirror: dataStore.getStorageInfo().supabaseMirror,
+      hub: realtimeHub.getStats(),
       timestamp: Date.now(),
     });
   });

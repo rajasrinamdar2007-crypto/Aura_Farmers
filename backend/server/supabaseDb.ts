@@ -47,9 +47,15 @@ export async function getSupabaseDb() {
   return { db: _pgDb, pool: _pgPool };
 }
 
-export async function ensureSupabaseSchema(pool: Pool): Promise<void> {
-  const sqlPath = path.resolve(process.cwd(), "backend", "supabase", "migrations", "001_init_aura_farmers.sql");
-  if (!fs.existsSync(sqlPath)) return;
-  const sql = fs.readFileSync(sqlPath, "utf-8");
-  await pool.query(sql);
+export async function ensureSupabaseSchema(pool: Pool): Promise<void> {
+  const migrationsDir = path.resolve(process.cwd(), "backend", "supabase", "migrations");
+  if (!fs.existsSync(migrationsDir)) return;
+  const files = fs
+    .readdirSync(migrationsDir)
+    .filter((file) => file.endsWith(".sql"))
+    .sort();
+  for (const file of files) {
+    const sql = fs.readFileSync(path.join(migrationsDir, file), "utf-8");
+    await pool.query(sql);
+  }
 }

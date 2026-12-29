@@ -86,6 +86,15 @@ To sync the PMFBY enrichment into Supabase:
 2. Run `python backend/ingest/update_crops_catalog_pmfby.py` to refresh `crops_catalog.json` from the snapshot.
 3. Run `python backend/ingest/sync_crops_catalog_supabase.py --dry-run`, then without `--dry-run` to patch only changed existing rows.
 
+### Real-time Supabase updates (all fields, farmer + admin)
+
+Every field of every app table is kept live for both farmer and admin users:
+
+1. **One-time SQL setup** — run `backend/supabase/migrations/003_realtime_all_fields.sql` in the Supabase SQL Editor. It enables `REPLICA IDENTITY FULL`, adds all 12 tables to `supabase_realtime`, adds the `(farmer_id, scheme_id)` upsert index, keeps `updated_at` fresh, and creates `pg_notify('aura_db_changes', ...)` triggers with column names (never column values/PII).
+2. **Initial full-field seed** — `npx tsx backend/scripts/sync-local-to-supabase.ts` non-destructively upserts all 8 app tables from `.data/aura-farmers-db.json` using `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` (no DB password needed). Subsequent API writes automatically mirror every field via `backend/server/supabaseMirror.ts`.
+3. **Live event flow** — `backend/server/supabaseRealtime.ts` subscribes over WebSocket to `postgres_changes` on all tables and broadcasts column/ID metadata to `/api/events` (SSE). `frontend/lib/use-realtime.ts` invalidates all tRPC queries via `utils.invalidate()` so every field refreshes for both roles. Check status at `/api/realtime/status` or `/api/health`.
+4. **Verify** — after running the migration, `npx tsx backend/scripts/verify-realtime.ts` patches one field and restores it, confirming WAL → Realtime → backend → client events.
+
 ---
 
 ## License
