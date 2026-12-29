@@ -8,6 +8,8 @@ import { publicProcedure, router } from "./_core/trpc";
 import { cropAdvisoryRouter } from "./crop-advisory";
 import { kbRouter } from "./kb";
 import { analyzeVoiceQuery } from "./_core/voiceAnalysis";
+import { realtimeHub } from "./realtime";
+import { getSupabaseRealtimeStatus } from "./supabaseRealtime";
 
 const cropInputSchema = z.object({
   cropName: z.string().min(1),
@@ -206,7 +208,27 @@ export const appRouter = router({
   }),
 
   database: router({
-    overview: publicProcedure.query(() => Promise.resolve({ ok: true })),
+    overview: publicProcedure.query(async () => {
+      const [farmers, schemes, documentTypes] = await Promise.all([
+        dataStore.listFarmers(),
+        dataStore.listSchemes(),
+        dataStore.listDocumentTypes(),
+      ]);
+      return {
+        ok: true as const,
+        counts: {
+          farmers: farmers.length,
+          schemes: schemes.length,
+          documentTypes: documentTypes.length,
+          farmerDocuments: farmers.reduce((sum, f) => sum + (f.documents?.length ?? 0), 0),
+        },
+        storage: dataStore.getStorageInfo(),
+        realtime: {
+          supabase: getSupabaseRealtimeStatus(),
+          hub: realtimeHub.getStats(),
+        },
+      };
+    }),
   }),
 
   health: router({
