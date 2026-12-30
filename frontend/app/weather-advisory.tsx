@@ -19,15 +19,16 @@ type CropStage = "sowing" | "vegetative" | "flowering" | "maturity";
 
 export default function WeatherAdvisoryScreen() {
   const router = useRouter();
-  const { farmerProfile, language } = useApp();
+  const { farmerProfile, activeFarmerId, language } = useApp();
   const [crop, setCrop] = useState<WeatherCrop>("rice");
   const [stage, setStage] = useState<CropStage>("vegetative");
   const query = trpc.weather.advisory.useQuery({
     crop,
     stage,
-    district: farmerProfile.district,
-    state: farmerProfile.state,
-  }, { staleTime: 10 * 60 * 1000 });
+    farmerId: typeof activeFarmerId === "number" ? activeFarmerId : undefined,
+    district: farmerProfile.district?.trim() || undefined,
+    state: farmerProfile.state?.trim() || undefined,
+  }, { staleTime: 10 * 60 * 1000, gcTime: 30 * 60 * 1000 });
 
   const data = query.data;
   return (

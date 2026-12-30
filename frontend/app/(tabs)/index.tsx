@@ -7,6 +7,8 @@ import { ActionButton, AnimatedEntrance, BrandMark, colors, CropMotif, Icon, Ico
 import { VoiceResultCard } from "@/components/voice-result-card";
 import { ScreenContainer } from "@/components/screen-container";
 import { useApp } from "@/lib/app-context";
+import { trpc } from "@/lib/trpc";
+import { describeWeatherCode } from "@/lib/weather";
 import { useVoiceQuery } from "@/lib/useVoiceQuery";
 import { fetchLiveWeather } from "@/lib/weather";
 
