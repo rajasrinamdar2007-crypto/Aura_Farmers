@@ -1,5 +1,5 @@
 import { useRouter } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ActivityIndicator, Animated, Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { schemes, tutorialSteps } from "@/constants/app-data";
@@ -8,15 +8,46 @@ import { VoiceResultCard } from "@/components/voice-result-card";
 import { ScreenContainer } from "@/components/screen-container";
 import { useApp } from "@/lib/app-context";
 import { useVoiceQuery } from "@/lib/useVoiceQuery";
+import { fetchLiveWeather } from "@/lib/weather";
 
 export default function HomeScreen() {
-  const { t, tutorialVisible, dismissTutorial, language } = useApp();
+  const { t, tutorialVisible, dismissTutorial, language, farmerProfile, profileLoaded } = useApp();
   const router = useRouter();
   const [tutorialStep, setTutorialStep] = useState(0);
   const [pulse] = useState(() => new Animated.Value(1));
+  const [weatherResult, setWeatherResult] = useState<{
+    locationKey: string;
+    weather: { tempC: number; label: string } | null;
+  } | null>(null);
   const langCode: "en" | "mr" | "hi" = language === "English" ? "en" : (String(language).includes("हिं") ? "hi" : "mr");
   const voice = useVoiceQuery({ language: langCode });
   const matchedSchemes = schemes.slice(0, 3);
+  const locationKey = JSON.stringify([farmerProfile.district, farmerProfile.state, language]);
+
+  useEffect(() => {
+    if (!profileLoaded) return;
+    let active = true;
+    fetchLiveWeather(
+      { district: farmerProfile.district, state: farmerProfile.state },
+      language,
+    )
+      .then((live) => {
+        if (active) {
+          setWeatherResult({
+            locationKey,
+            weather: { tempC: live.tempC, label: live.label },
+          });
+        }
+      })
+      .catch((error: unknown) => {
+        if (!active) return;
+        console.error("Could not load weather for the farmer's location.", error);
+        setWeatherResult({ locationKey, weather: null });
+      });
+    return () => { active = false; };
+  }, [farmerProfile.district, farmerProfile.state, language, locationKey, profileLoaded]);
+
+  const weather = weatherResult?.locationKey === locationKey ? weatherResult.weather : null;
 
   const pulseOnce = () => {
     Animated.sequence([
@@ -57,8 +88,8 @@ export default function HomeScreen() {
             </View>
             <Animated.View style={[styles.sunBadge, { transform: [{ scale: pulse }] }]}>
               <Icon name="wb-sunny" size={27} color={colors.paper} />
-              <Text style={styles.sunTemp}>28Â°</Text>
-              <Text style={styles.sunLabel}>warm</Text>
+              <Text style={styles.sunTemp}>{weather ? `${weather.tempC}°` : "--°"}</Text>
+              <Text style={styles.sunLabel}>{weather?.label ?? "live"}</Text>
             </Animated.View>
           </View>
         </AnimatedEntrance>
@@ -167,7 +198,7 @@ const styles = StyleSheet.create({
   heroSource: { color: "#B7D4C2", fontSize: 10, fontWeight: "700" },
   sunBadge: { position: "absolute", right: 18, top: 20, width: 70, height: 80, borderRadius: 24, backgroundColor: "#D88D3B", alignItems: "center", justifyContent: "center", transform: [{ rotate: "4deg" }] },
   sunTemp: { color: colors.paper, fontSize: 16, fontWeight: "900", marginTop: 2 },
-  sunLabel: { color: "#FFE9B3", fontSize: 10, fontWeight: "700" },
+  sunLabel: { color: "#FFE9B3", fontSize: 10, fontWeight: "700", textTransform: "capitalize" },
   questionCard: { flexDirection: "row", alignItems: "center", gap: 11, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, borderRadius: 20, padding: 12, shadowColor: colors.deepLeaf, shadowOpacity: 0.05, shadowRadius: 12, shadowOffset: { width: 0, height: 5 }, elevation: 2 },
   questionIcon: { width: 40, height: 40, backgroundColor: colors.mist, borderRadius: 14, alignItems: "center", justifyContent: "center" },
   questionCopy: { flex: 1 },
