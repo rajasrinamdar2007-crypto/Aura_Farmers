@@ -95,6 +95,15 @@ Every field of every app table is kept live for both farmer and admin users:
 3. **Live event flow** — `backend/server/supabaseRealtime.ts` subscribes over WebSocket to `postgres_changes` on all tables and broadcasts column/ID metadata to `/api/events` (SSE). `frontend/lib/use-realtime.ts` invalidates all tRPC queries via `utils.invalidate()` so every field refreshes for both roles. Check status at `/api/realtime/status` or `/api/health`.
 4. **Verify** — after running the migration, `npx tsx backend/scripts/verify-realtime.ts` patches one field and restores it, confirming WAL → Realtime → backend → client events.
 
+### Weather from the farmer's Supabase district
+
+Weather always resolves against `farmers.district` stored in Supabase, so it follows whichever farmer is active:
+
+1. **Location** — `weather.location({ farmerId })` (`backend/server/farmerLocation.ts`) reads `id, full_name, district, state, crops` from the Supabase REST API using `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY`, falling back to the local mirror and then to a default station. The response reports `source: "supabase" | "local" | "client" | "default"` plus `crops` (the farmer's sown crops, main crop first) and `weatherCrops` (the subset with advisory rules — onion, grape, rice, cotton), so the advisory screen only offers crop options the farmer actually grows and defaults to their main crop.
+2. **Forecast** — `weather.current({ farmerId })` and `weather.advisory({ crop, stage, farmerId })` geocode that district (built-in coordinates for every Maharashtra district and division names such as `Vidarbha`, otherwise Open-Meteo geocoding) and then call Open-Meteo. A place name that cannot be resolved falls back to the default station and is flagged with `isDefaultLocation: true`.
+3. **Resilience** — forecasts are cached for 20 minutes per coordinate pair and replayed with `isStale: true` when Open-Meteo is unreachable; Open-Meteo rate limits surface as a `SERVICE_UNAVAILABLE` error with a readable message.
+4. **Verify** — `npx tsx backend/scripts/verify-weather-advisory.ts` walks every Supabase farmer row: district → coordinates inside Maharashtra → live current weather → 7-day advisory, plus the geocoding fallback. Unit coverage lives in `backend/tests/weather-advisory.test.ts` (18 tests).
+
 ---
 
 ## License

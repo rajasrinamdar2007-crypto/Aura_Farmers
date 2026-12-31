@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { ScreenContainer } from "@/components/screen-container";
@@ -16,6 +16,12 @@ const cropOptions = [
 ] as const;
 type WeatherCrop = (typeof cropOptions)[number]["id"];
 type CropStage = "sowing" | "vegetative" | "flowering" | "maturity";
+const defaultStages: { id: CropStage; label: string }[] = [
+  { id: "sowing", label: "Sowing" },
+  { id: "vegetative", label: "Vegetative" },
+  { id: "flowering", label: "Flowering" },
+  { id: "maturity", label: "Maturity" },
+];
 
 export default function WeatherAdvisoryScreen() {
   const router = useRouter();
@@ -31,18 +37,43 @@ export default function WeatherAdvisoryScreen() {
   }, { staleTime: 10 * 60 * 1000, gcTime: 30 * 60 * 1000 });
 
   const data = query.data;
+  // Only offer advisory options for crops the farmer actually grows (main
+  // crop first, from Supabase `farmers.crops`). Falls back to the full list
+  // when nothing matches so the screen stays usable.
+  const weatherCrops = data?.location.weatherCrops ?? [];
+  const cropList = (
+    weatherCrops.length > 0
+      ? weatherCrops.map((id: WeatherCrop) => cropOptions.find((o) => o.id === id)).filter((o) => o !== undefined)
+      : [...cropOptions]
+  ) as (typeof cropOptions)[number][];
+  useEffect(() => {
+    if (cropList.length > 0 && !cropList.some((c) => c.id === crop)) setCrop(cropList[0].id);
+  }, [cropList, crop]);
+  const stageList = (data?.cropStages?.length ? data.cropStages : defaultStages) as { id: CropStage; label: string }[];
+  const resolvedLocation = data?.location;
+  const locationLabel = resolvedLocation
+    ? `${resolvedLocation.district}, ${resolvedLocation.state}`
+    : `${farmerProfile.district}, ${farmerProfile.state}`;
+  const locationSourceLabel =
+    resolvedLocation?.source === "supabase"
+      ? "Supabase"
+      : resolvedLocation?.source === "local"
+        ? "local mirror"
+        : resolvedLocation?.source === "client"
+          ? "device"
+          : "default";
   return (
     <ScreenContainer safeAreaClassName="bg-[#FFFDF7]" containerClassName="bg-[#FFFDF7]">
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <TopBar title="Weather advisory" subtitle={`${farmerProfile.district}, ${farmerProfile.state}`} right={<Pressable onPress={() => router.back()} style={styles.backBtn}><Icon name="arrow-back" size={18} color={colors.leaf} /><Text style={styles.backText}>Back</Text></Pressable>} />
+        <TopBar title="Weather advisory" subtitle={locationLabel} right={<Pressable onPress={() => router.back()} style={styles.backBtn}><Icon name="arrow-back" size={18} color={colors.leaf} /><Text style={styles.backText}>Back</Text></Pressable>} />
         <SectionCard style={styles.card}>
           <Text style={styles.label}>Crop</Text>
-          <View style={styles.row}>{cropOptions.map((c) => (
+          <View style={styles.row}>{cropList.map((c) => (
             <Pressable key={c.id} onPress={() => setCrop(c.id)} style={[styles.chip, crop===c.id && styles.chipActive]}><Text style={[styles.chipText, crop===c.id && styles.chipTextActive]}>{c.label}</Text></Pressable>
           ))}</View>
           <Text style={[styles.label,{marginTop:12}]}>Stage</Text>
-          <View style={styles.row}>{(["sowing","vegetative","flowering","maturity"] as CropStage[]).map((s) => (
-            <Pressable key={s} onPress={() => setStage(s)} style={[styles.chip, stage===s && styles.chipActive]}><Text style={[styles.chipText, stage===s && styles.chipTextActive]}>{s}</Text></Pressable>
+          <View style={styles.row}>{stageList.map((s) => (
+            <Pressable key={s.id} onPress={() => setStage(s.id)} style={[styles.chip, stage===s.id && styles.chipActive]}><Text style={[styles.chipText, stage===s.id && styles.chipTextActive]}>{s.label}</Text></Pressable>
           ))}</View>
         </SectionCard>
 
@@ -53,10 +84,35 @@ export default function WeatherAdvisoryScreen() {
           <>
             <SectionCard style={styles.card}>
               <Text style={styles.sectionTitle}>Current weather</Text>
-              <Text style={styles.temp}>{Math.round(data.current.temperatureC)}?C</Text>
-              <Text style={styles.muted}>{describeWeatherCode(data.current.weatherCode, language)} ? Humidity {(data.current.humidityPercent ?? 0)}% ? Wind {Math.round(data.current.windKmph)} km/h</Text>
-              <Text style={styles.muted}>Location: {((data as any).location?.name ?? (data as any).requestedLocation?.district ?? farmerProfile.district)}{(data as any).location?.admin1 ? `, ${(data as any).location.admin1}` : ''}</Text>
+              <Text style={styles.temp}>{Math.round(data.current.temperatureC)}°C</Text>
+              <Text style={styles.muted}>{describeWeatherCode(data.current.weatherCode, language)} · Humidity {(data.current.humidityPercent ?? 0)}% · Wind {Math.round(data.current.windKmph)} km/h</Text>
+              <Text style={styles.muted}>Location: {locationLabel} · {locationSourceLabel}{data.isDefaultLocation ? " · approximate" : ""}</Text>
+              {data.isStale ? <Text style={styles.muted}>Live forecast unavailable — showing the last known data ({new Date(data.lastUpdated).toLocaleString()}).</Text> : null}
             </SectionCard>
+
+            <SectionCard style={styles.card}>
+              <Text style={styles.label}>Farm Weather Metrics</Text>
+              <View style={styles.row}>
+                <View style={styles.chip}><Text style={styles.chipText}>Rain: {data.rainChanceToday ?? "--"}%</Text></View>
+                <View style={styles.chip}><Text style={styles.chipText}>Humidity: {data.humidity ?? "--"}%</Text></View>
+                <View style={styles.chip}><Text style={styles.chipText}>Wind: {data.windSpeed != null ? Math.round(data.windSpeed) : "--"} / {data.windGusts != null ? Math.round(data.windGusts) : "--"} km/h</Text></View>
+                <View style={styles.chip}><Text style={styles.chipText}>Feels Like: {data.apparentTemp != null ? Math.round(data.apparentTemp) : "--"}°C</Text></View>
+                <View style={styles.chip}><Text style={styles.chipText}>ET₀ Loss: {data.et0Today != null ? data.et0Today.toFixed(1) : "--"} mm/day</Text></View>
+                <View style={styles.chip}><Text style={styles.chipText}>Soil Moisture: {data.soilMoistureSurface != null ? data.soilMoistureSurface.toFixed(2) : "--"}</Text></View>
+              </View>
+            </SectionCard>
+
+            {data.alerts?.length ? (
+              <>
+                <Text style={styles.sectionTitle}>Farm Alerts</Text>
+                {data.alerts.map((al: any, idx: number) => (
+                  <SectionCard key={idx} style={[styles.card, { borderLeftWidth: 4, borderLeftColor: al.severity === "warning" ? "#D97706" : colors.leaf }]}>
+                    <Text style={[styles.category, { color: al.severity === "warning" ? "#B45309" : colors.leaf }]}>{al.type.toUpperCase()} · {al.severity.toUpperCase()}</Text>
+                    <Text style={styles.body}>{al.message}</Text>
+                  </SectionCard>
+                ))}
+              </>
+            ) : null}
 
             <Text style={styles.sectionTitle}>Actions</Text>
             {data.advisories.length === 0 ? <SectionCard style={styles.card}><Text style={styles.muted}>No specific alert for this crop/stage right now.</Text></SectionCard> : null}
@@ -72,11 +128,13 @@ export default function WeatherAdvisoryScreen() {
               );
             })}
 
-            <Text style={styles.sectionTitle}>Next 3 days</Text>
-            {data.forecast.map((day) => (
+            <Text style={styles.sectionTitle}>7-Day Forecast</Text>
+            {(data.forecast7Days ?? data.forecast).map((day: any) => (
               <SectionCard key={day.date} style={styles.card}>
                 <Text style={styles.action}>{day.date}</Text>
-                <Text style={styles.muted}>{describeWeatherCode(day.weatherCode, language)} ? {Math.round(day.minTempC)}? / {Math.round(day.maxTempC)}?C ? Rain {day.rainMm}mm</Text>
+                <Text style={styles.muted}>
+                  {describeWeatherCode(day.weatherCode, language)} · {Math.round(day.tempMinC ?? day.minTempC)}° / {Math.round(day.tempMaxC ?? day.maxTempC)}°C · Rain {day.rainChancePct ?? "--"}% ({day.precipitationSumMm ?? day.rainMm}mm)
+                </Text>
               </SectionCard>
             ))}
             <Text style={styles.disclaimer}>Forecast-based guidance only. Confirm with local agricultural guidance / IMD warnings.</Text>

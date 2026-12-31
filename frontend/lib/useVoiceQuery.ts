@@ -15,6 +15,13 @@ import type { VoiceAnalysisResult } from "@shared/voice";
 
 export type VoiceQueryStatus = "idle" | "recording" | "processing";
 
+/**
+ * Phase of the KB advisor lookup for the current voice question:
+ * "pending" while the answer is being fetched, then done/failed/skipped.
+ * Consumers use it to know when a Q&A pair is final (e.g. to log history).
+ */
+export type AdvisorStatus = "idle" | "pending" | "done" | "failed" | "skipped";
+
 export type AdvisorAnswer = {
   cropId: string | null;
   cropName: string | null;
@@ -165,6 +172,7 @@ export function useVoiceQuery(options?: { language?: "en" | "mr" | "hi" }) {
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<VoiceAnalysisResult | null>(null);
   const [advisor, setAdvisor] = useState<AdvisorAnswer | null>(null);
+  const [advisorStatus, setAdvisorStatus] = useState<AdvisorStatus>("idle");
   const stoppingRef = useRef(false);
   const finalizeRef = useRef<(uri: string) => void>(() => {});
   const analyzeMutation = trpc.voice.analyze.useMutation();
@@ -204,6 +212,7 @@ export function useVoiceQuery(options?: { language?: "en" | "mr" | "hi" }) {
           const isAdvisory = response.category === "CROP_ADVISORY" || response.category === "OTHER";
           const queryText = (response.englishTranslation || response.originalTranscription || "").trim();
           if (isAdvisory && queryText.length >= 2) {
+            setAdvisorStatus("pending");
             try {
               const ans = await advisorMutation.mutateAsync({
                 query: queryText,
@@ -216,9 +225,13 @@ export function useVoiceQuery(options?: { language?: "en" | "mr" | "hi" }) {
                 metadata: response.metadata,
               });
               setAdvisor(ans);
+              setAdvisorStatus("done");
             } catch {
               // Keep the voice classification result visible even if advisor lookup fails.
+              setAdvisorStatus("failed");
             }
+          } else {
+            setAdvisorStatus("skipped");
           }
         } catch (caught) {
           setError(friendlyError(caught));
@@ -238,6 +251,9 @@ export function useVoiceQuery(options?: { language?: "en" | "mr" | "hi" }) {
     if (status !== "idle") return;
     setError(null);
     setResult(null);
+    // Clear the previous answer so a stale reply never shows next to a new question.
+    setAdvisor(null);
+    setAdvisorStatus("idle");
     stoppingRef.current = false;
     try {
       await ensureMicrophonePermission();
@@ -264,6 +280,7 @@ export function useVoiceQuery(options?: { language?: "en" | "mr" | "hi" }) {
   const reset = useCallback(() => {
     setResult(null);
     setAdvisor(null);
+    setAdvisorStatus("idle");
     setError(null);
     setStatus("idle");
   }, []);
@@ -273,6 +290,7 @@ export function useVoiceQuery(options?: { language?: "en" | "mr" | "hi" }) {
     error,
     result,
     advisor,
+    advisorStatus,
     recordingSeconds: Math.floor(recorderState.durationMillis / 1000),
     startRecording,
     stopRecording,
