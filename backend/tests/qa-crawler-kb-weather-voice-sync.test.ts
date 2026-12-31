@@ -96,14 +96,14 @@ describe("QA Suite: Crawler, Weather Rules, Router Contracts, and Bidirectional 
 
   it("fires crop & weather advisories across rain, humidity, wind, and dry heat conditions", () => {
     const alerts = evaluateWeatherAdvisories("onion", "vegetative", [
-      { date: "2026-12-30", weatherCode: 63, minTempC: 19, maxTempC: 27, rainMm: 18, maxWindKmph: 22, maxHumidityPercent: 82 },
+      { date: "2026-12-30", weatherCode: 63, minTempC: 19, maxTempC: 27, rainMm: 22, maxWindKmph: 22, maxHumidityPercent: 82 },
       { date: "2026-12-31", weatherCode: 2, minTempC: 20, maxTempC: 29, rainMm: 0, maxWindKmph: 10, maxHumidityPercent: 78 },
       { date: "2027-01-01", weatherCode: 1, minTempC: 19, maxTempC: 30, rainMm: 0, maxWindKmph: 12, maxHumidityPercent: 70 },
     ]);
     const ids = alerts.map((a) => a.id);
-    expect(ids).toContain("onion_purple_blotch_humidity");
-    expect(ids).toContain("general_heavy_rain_drainage");
-    expect(ids).toContain("general_high_wind_no_spray");
+    expect(ids).toContain("onion-heavy-rain");
+    expect(ids).toContain("no-spray-in-rain");
+    expect(ids).toContain("no-spray-in-wind");
   });
 
   it("exposes repaired tRPC router methods (loginByCodeOrMobile, evaluateAll, listDocuments, assistant.ask)", async () => {

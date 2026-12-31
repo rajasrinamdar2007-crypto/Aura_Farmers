@@ -1,71 +1,34 @@
 import { useRouter } from "expo-router";
-import { useEffect, useState } from "react";
-import { ActivityIndicator, Animated, Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useState } from "react";
+import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { rankedToSchemeCard, schemes, tutorialSteps } from "@/constants/app-data";
-import { ActionButton, AnimatedEntrance, BrandMark, colors, CropMotif, Icon, IconButton, LanguageButton, Pill, ProgressBar, SchemeCard, SectionCard, SectionTitle, TopBar } from "@/components/farmer-ui";
-import { VoiceResultCard } from "@/components/voice-result-card";
+import { ActionButton, AnimatedEntrance, BrandMark, colors, Icon, IconButton, LanguageButton, ProgressBar, SchemeCard, SectionCard, SectionTitle, TopBar } from "@/components/farmer-ui";
 import { ScreenContainer } from "@/components/screen-container";
 import { useApp } from "@/lib/app-context";
 import { trpc } from "@/lib/trpc";
 import { describeWeatherCode } from "@/lib/weather";
-import { useVoiceQuery } from "@/lib/useVoiceQuery";
-import { fetchLiveWeather } from "@/lib/weather";
 
 export default function HomeScreen() {
-  const { t, tutorialVisible, dismissTutorial, language, farmerProfile, profileLoaded, rankedSchemes, evaluationSummary } = useApp();
+  const { t, tutorialVisible, dismissTutorial, language, activeFarmerId, rankedSchemes, evaluationSummary } = useApp();
   const router = useRouter();
   const [tutorialStep, setTutorialStep] = useState(0);
-  const [pulse] = useState(() => new Animated.Value(1));
-  const [weatherResult, setWeatherResult] = useState<{
-    locationKey: string;
-    weather: { tempC: number; label: string } | null;
-  } | null>(null);
   const langCode: "en" | "mr" | "hi" = language === "English" ? "en" : (String(language).includes("हिं") ? "hi" : "mr");
-  const voice = useVoiceQuery({ language: langCode });
   const matchedSchemes = rankedSchemes.length > 0 ? rankedSchemes.slice(0, 3).map(rankedToSchemeCard) : schemes.slice(0, 3);
-  const locationKey = JSON.stringify([farmerProfile.district, farmerProfile.state, language]);
 
-  useEffect(() => {
-    if (!profileLoaded) return;
-    let active = true;
-    fetchLiveWeather(
-      { district: farmerProfile.district, state: farmerProfile.state },
-      language,
-    )
-      .then((live) => {
-        if (active) {
-          setWeatherResult({
-            locationKey,
-            weather: { tempC: live.tempC, label: live.label },
-          });
-        }
-      })
-      .catch((error: unknown) => {
-        if (!active) return;
-        console.error("Could not load weather for the farmer's location.", error);
-        setWeatherResult({ locationKey, weather: null });
-      });
-    return () => { active = false; };
-  }, [farmerProfile.district, farmerProfile.state, language, locationKey, profileLoaded]);
+  // Live weather is resolved from the farmer's district stored in Supabase
+  // (weather.location -> open-meteo), so it follows the active farmer record.
+  const weatherQuery = trpc.weather.current.useQuery(
+    { farmerId: typeof activeFarmerId === "number" && activeFarmerId > 0 ? activeFarmerId : undefined },
+    { staleTime: 5 * 60 * 1000, refetchOnWindowFocus: true, retry: 1 },
+  );
 
-  const weather = weatherResult?.locationKey === locationKey ? weatherResult.weather : null;
-
-  const pulseOnce = () => {
-    Animated.sequence([
-      Animated.timing(pulse, { toValue: 1.06, duration: 180, useNativeDriver: true }),
-      Animated.spring(pulse, { toValue: 1, useNativeDriver: true }),
-    ]).start();
-  };
-
-  const handleMicPress = () => {
-    pulseOnce();
-    if (voice.status === "recording") {
-      void voice.stopRecording();
-      return;
-    }
-    void voice.startRecording();
-  };
+  const weather = weatherQuery.data
+    ? {
+        tempC: Math.round(weatherQuery.data.tempC),
+        label: describeWeatherCode(weatherQuery.data.weatherCode, language),
+      }
+    : null;
 
   return (
     <ScreenContainer safeAreaClassName="bg-[#FFFDF7]" containerClassName="bg-[#FFFDF7]">
@@ -78,69 +41,41 @@ export default function HomeScreen() {
           />
         </AnimatedEntrance>
 
+        {/* Two attractive advisory entry points: crop (speech-to-text + history) and weather. */}
         <AnimatedEntrance delay={70}>
-          <View style={styles.heroCard}>
-            <CropMotif color="#B7DEC6" dense />
-            <View style={styles.heroCopy}>
-              <View style={styles.brandLine}><BrandMark small /><Text style={styles.brandWordmark}>FarmSahayak</Text></View>
-              <Text style={styles.heroKicker}>{t("advisory")}</Text>
-              <Text style={styles.heroTitle}>{t("advisoryTitle")}</Text>
-              <Text style={styles.heroBody}>{t("advisoryBody")}</Text>
-              <View style={styles.heroMeta}><Pill tone="yellow" icon="verified">{t("verified")}</Pill><Text style={styles.heroSource}>IMD · Soil & Water note</Text></View>
-            </View>
-            <Animated.View style={[styles.sunBadge, { transform: [{ scale: pulse }] }]}>
-              <Icon name="wb-sunny" size={27} color={colors.paper} />
-              <Text style={styles.sunTemp}>{weather ? `${weather.tempC}°` : "--°"}</Text>
-              <Text style={styles.sunLabel}>{weather?.label ?? "live"}</Text>
-            </Animated.View>
-          </View>
-        </AnimatedEntrance>
-
-        <AnimatedEntrance delay={130}>
-          <View style={styles.questionCard}>
-            <View style={styles.questionIcon}><Icon name="graphic-eq" size={20} color={colors.leaf} /></View>
-            <View style={styles.questionCopy}><Text style={styles.questionTitle}>{t("ask")}</Text><Text style={styles.questionHint}>{t("askHint")}</Text></View>
+          <View style={styles.advisoryContainer}>
             <Pressable
-              onPress={handleMicPress}
-              disabled={voice.status === "processing"}
-              style={({ pressed }) => [styles.micButton, voice.status === "recording" && styles.micRecording, pressed && styles.micPressed]}
+              onPress={() => router.push("/crop-advisory" as any)}
+              style={({ pressed }) => [styles.advisoryCard, pressed && styles.advisoryCardPressed]}
             >
-              <Icon name={voice.status === "recording" ? "stop" : "mic-none"} size={20} color={colors.paper} />
+              <View style={styles.advisoryCardBg}>
+                <View style={styles.advisoryCardIcon}>
+                  <Icon name="graphic-eq" size={28} color={colors.leaf} />
+                </View>
+                <View style={styles.advisoryCardContent}>
+                  <Text style={styles.advisoryCardTitle}>{t("cropAdvisory")}</Text>
+                  <Text style={styles.advisoryCardSub}>{t("askByVoice")}</Text>
+                </View>
+              </View>
+            </Pressable>
+            <Pressable
+              onPress={() => router.push("/weather-advisory" as any)}
+              style={({ pressed }) => [styles.advisoryCard, pressed && styles.advisoryCardPressed]}
+            >
+              <View style={styles.advisoryCardBg}>
+                <View style={styles.advisoryCardIcon}>
+                  <Icon name="wb-sunny" size={28} color="#D88D3B" />
+                </View>
+                <View style={styles.advisoryCardContent}>
+                  <Text style={styles.advisoryCardTitle}>{t("weatherAdvisory")}</Text>
+                  <Text style={styles.advisoryCardSub}>
+                    {weather ? `${weather.tempC}° · ${weather.label}` : t("currentWeather")}
+                  </Text>
+                </View>
+              </View>
             </Pressable>
           </View>
         </AnimatedEntrance>
-
-        {voice.status === "recording" || voice.status === "processing" ? (
-          <AnimatedEntrance>
-            <View style={styles.voiceStatus}>
-              {voice.status === "processing" ? (
-                <ActivityIndicator size="small" color={colors.leaf} />
-              ) : (
-                <View style={styles.recordingDot} />
-              )}
-              <Text style={styles.voiceStatusText}>
-                {voice.status === "processing"
-                  ? t("processing")
-                  : `${t("recording")} · 0:${String(voice.recordingSeconds).padStart(2, "0")}`}
-              </Text>
-            </View>
-          </AnimatedEntrance>
-        ) : null}
-
-        {voice.error ? (
-          <AnimatedEntrance>
-            <View style={styles.voiceError}>
-              <Icon name="error-outline" size={17} color={colors.terracotta} />
-              <Text style={styles.voiceErrorText}>{voice.error}</Text>
-            </View>
-          </AnimatedEntrance>
-        ) : null}
-
-        {voice.result ? (
-          <AnimatedEntrance>
-            <VoiceResultCard result={voice.result} advisor={voice.advisor} />
-          </AnimatedEntrance>
-        ) : null}
 
         <AnimatedEntrance delay={190}>
           <SectionCard style={styles.eligibilityCard}>
@@ -201,6 +136,21 @@ const styles = StyleSheet.create({
   sunBadge: { position: "absolute", right: 18, top: 20, width: 70, height: 80, borderRadius: 24, backgroundColor: "#D88D3B", alignItems: "center", justifyContent: "center", transform: [{ rotate: "4deg" }] },
   sunTemp: { color: colors.paper, fontSize: 16, fontWeight: "900", marginTop: 2 },
   sunLabel: { color: "#FFE9B3", fontSize: 10, fontWeight: "700", textTransform: "capitalize" },
+
+  advisoryContainer: { flexDirection: "row", justifyContent: "space-around", marginTop: 24, paddingHorizontal: 12 },
+
+  advisoryCard: { width: "48%", borderRadius: 20, overflow: "hidden", borderWidth: 1, borderColor: colors.line },
+
+  advisoryCardBg: { padding: 20, alignItems: "center", justifyContent: "center" },
+
+  advisoryCardIcon: { marginBottom: 12 },
+  advisoryCardContent: { alignItems: "center" },
+
+  advisoryCardTitle: { color: colors.ink, fontSize: 18, fontWeight: "800", marginBottom: 4 },
+
+  advisoryCardSub: { color: colors.muted, fontSize: 12 },
+
+  advisoryCardPressed: { borderColor: colors.leaf, transform: [{ scale: 0.96 }] },
   questionCard: { flexDirection: "row", alignItems: "center", gap: 11, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, borderRadius: 20, padding: 12, shadowColor: colors.deepLeaf, shadowOpacity: 0.05, shadowRadius: 12, shadowOffset: { width: 0, height: 5 }, elevation: 2 },
   questionIcon: { width: 40, height: 40, backgroundColor: colors.mist, borderRadius: 14, alignItems: "center", justifyContent: "center" },
   questionCopy: { flex: 1 },
