@@ -304,6 +304,44 @@ async function replaceMatchesByFarmer(
   return written;
 }
 
+export function mapSupabaseRowToLocal(row: Record<string, unknown>, spec: TableMirrorSpec): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const [localKey, column] of Object.entries(spec.fields)) {
+    if (Object.prototype.hasOwnProperty.call(row, column)) {
+      out[localKey] = row[column];
+    }
+  }
+  return out;
+}
+
+export async function pullSnapshotFromSupabase(
+  onlyTables?: string[],
+): Promise<Partial<Record<LocalCollection, Record<string, unknown>[]>>> {
+  const config = getSupabaseRealtimeConfig();
+  if (!config) return {};
+  const out: Partial<Record<LocalCollection, Record<string, unknown>[]>> = {};
+  const targetSpecs = onlyTables?.length
+    ? MIRROR_SPECS.filter((s) => onlyTables.includes(s.table))
+    : MIRROR_SPECS.filter((s) => s.collection !== "matches");
+
+  for (const spec of targetSpecs) {
+    const orderCol = spec.conflict.includes(",") ? "" : `&order=${spec.conflict}.asc`;
+    const res = await fetch(`${config.url}/rest/v1/${spec.table}?select=*${orderCol}&limit=1000`, {
+      headers: {
+        apikey: config.key,
+        Authorization: `Bearer ${config.key}`,
+        Accept: "application/json",
+      },
+    });
+    if (!res.ok) continue;
+    const rows = (await res.json()) as Record<string, unknown>[];
+    if (Array.isArray(rows)) {
+      out[spec.collection] = rows.map((r) => mapSupabaseRowToLocal(r, spec));
+    }
+  }
+  return out;
+}
+
 export function mapRowToSupabase(row: Record<string, unknown>, spec: TableMirrorSpec): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   for (const [localKey, column] of Object.entries(spec.fields)) {
@@ -422,6 +460,7 @@ export function scheduleSupabaseMirrorSync(snapshot: LocalSnapshot): void {
     debounceTimer = null;
     syncQueue = syncQueue
       .then(async () => {
+        lastSyncAt = Date.now();
         const result = await syncSnapshotToSupabase(snapshot, { continueOnError: true });
         lastSyncAt = Date.now();
         lastRowCounts = result.rowCounts;
@@ -436,4 +475,8 @@ export function scheduleSupabaseMirrorSync(snapshot: LocalSnapshot): void {
         pending = false;
       });
   }, 250);
+}
+
+export function wasRecentlyMirroredLocally(windowMs = 1800): boolean {
+  return lastSyncAt !== null && Date.now() - lastSyncAt < windowMs;
 }

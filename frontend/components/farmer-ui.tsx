@@ -147,7 +147,7 @@ export function AnimatedEntrance({ children, delay = 0, style }: { children: Rea
 export function LanguageButton() {
   const { language } = useApp();
   const router = useRouter();
-  return <Pressable onPress={() => router.push("/language")} style={({ pressed }) => [styles.languageButton, pressed && styles.pressed]}><Text style={styles.languageButtonText}>{language}</Text><Icon name="keyboard-arrow-down" size={16} color={colors.leaf} /></Pressable>;
+  return <Pressable onPress={() => router.push("/language" as any)} style={({ pressed }) => [styles.languageButton, pressed && styles.pressed]}><Text style={styles.languageButtonText}>{language}</Text><Icon name="keyboard-arrow-down" size={16} color={colors.leaf} /></Pressable>;
 }
 
 export const colors = {

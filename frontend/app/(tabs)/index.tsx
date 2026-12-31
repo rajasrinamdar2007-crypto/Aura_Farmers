@@ -2,7 +2,7 @@ import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Animated, Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
-import { schemes, tutorialSteps } from "@/constants/app-data";
+import { rankedToSchemeCard, schemes, tutorialSteps } from "@/constants/app-data";
 import { ActionButton, AnimatedEntrance, BrandMark, colors, CropMotif, Icon, IconButton, LanguageButton, Pill, ProgressBar, SchemeCard, SectionCard, SectionTitle, TopBar } from "@/components/farmer-ui";
 import { VoiceResultCard } from "@/components/voice-result-card";
 import { ScreenContainer } from "@/components/screen-container";
@@ -13,7 +13,7 @@ import { useVoiceQuery } from "@/lib/useVoiceQuery";
 import { fetchLiveWeather } from "@/lib/weather";
 
 export default function HomeScreen() {
-  const { t, tutorialVisible, dismissTutorial, language, farmerProfile, profileLoaded } = useApp();
+  const { t, tutorialVisible, dismissTutorial, language, farmerProfile, profileLoaded, rankedSchemes, evaluationSummary } = useApp();
   const router = useRouter();
   const [tutorialStep, setTutorialStep] = useState(0);
   const [pulse] = useState(() => new Animated.Value(1));
@@ -23,7 +23,7 @@ export default function HomeScreen() {
   } | null>(null);
   const langCode: "en" | "mr" | "hi" = language === "English" ? "en" : (String(language).includes("हिं") ? "hi" : "mr");
   const voice = useVoiceQuery({ language: langCode });
-  const matchedSchemes = schemes.slice(0, 3);
+  const matchedSchemes = rankedSchemes.length > 0 ? rankedSchemes.slice(0, 3).map(rankedToSchemeCard) : schemes.slice(0, 3);
   const locationKey = JSON.stringify([farmerProfile.district, farmerProfile.state, language]);
 
   useEffect(() => {
@@ -86,7 +86,7 @@ export default function HomeScreen() {
               <Text style={styles.heroKicker}>{t("advisory")}</Text>
               <Text style={styles.heroTitle}>{t("advisoryTitle")}</Text>
               <Text style={styles.heroBody}>{t("advisoryBody")}</Text>
-              <View style={styles.heroMeta}><Pill tone="yellow" icon="verified">{t("verified")}</Pill><Text style={styles.heroSource}>IMD Â· Soil & Water note</Text></View>
+              <View style={styles.heroMeta}><Pill tone="yellow" icon="verified">{t("verified")}</Pill><Text style={styles.heroSource}>IMD · Soil & Water note</Text></View>
             </View>
             <Animated.View style={[styles.sunBadge, { transform: [{ scale: pulse }] }]}>
               <Icon name="wb-sunny" size={27} color={colors.paper} />
@@ -121,7 +121,7 @@ export default function HomeScreen() {
               <Text style={styles.voiceStatusText}>
                 {voice.status === "processing"
                   ? t("processing")
-                  : `${t("recording")} Â· 0:${String(voice.recordingSeconds).padStart(2, "0")}`}
+                  : `${t("recording")} · 0:${String(voice.recordingSeconds).padStart(2, "0")}`}
               </Text>
             </View>
           </AnimatedEntrance>
@@ -144,16 +144,16 @@ export default function HomeScreen() {
 
         <AnimatedEntrance delay={190}>
           <SectionCard style={styles.eligibilityCard}>
-            <View style={styles.eligibilityTop}><View><Text style={styles.eyebrow}>{t("eligible")}</Text><Text style={styles.eligibilityTitle}>{t("eligibleSub")}</Text></View><View style={styles.matchCircle}><Text style={styles.matchNumber}>03</Text><Text style={styles.matchLabel}>matched</Text></View></View>
-            <View style={styles.eligibilityProgress}><ProgressBar value={72} color={colors.leaf} /><Text style={styles.progressText}>72%</Text></View>
-            <Pressable onPress={() => router.push("/schemes")} style={styles.linkRow}><Text style={styles.linkText}>{t("seeSchemes")}</Text><Icon name="arrow-forward" size={18} color={colors.leaf} /></Pressable>
+            <View style={styles.eligibilityTop}><View><Text style={styles.eyebrow}>{t("eligible")}</Text><Text style={styles.eligibilityTitle}>{t("eligibleSub")}</Text></View><View style={styles.matchCircle}><Text style={styles.matchNumber}>{String(evaluationSummary.likelyEligibleCount).padStart(2, "0")}</Text><Text style={styles.matchLabel}>matched</Text></View></View>
+            <View style={styles.eligibilityProgress}><ProgressBar value={evaluationSummary.avgReadinessPct} color={colors.leaf} /><Text style={styles.progressText}>{evaluationSummary.avgReadinessPct}%</Text></View>
+            <Pressable onPress={() => router.push("/schemes" as any)} style={styles.linkRow}><Text style={styles.linkText}>{t("seeSchemes")}</Text><Icon name="arrow-forward" size={18} color={colors.leaf} /></Pressable>
           </SectionCard>
         </AnimatedEntrance>
 
         <AnimatedEntrance delay={240}>
           <SectionTitle eyebrow={t("shortcuts")} title={t("nextStep")} />
           <View style={styles.nextStepCard}><View style={styles.stepNumber}><Text style={styles.stepNumberText}>01</Text></View><View style={styles.nextStepText}><Text style={styles.nextStepTitle}>{t("prepare")}</Text><Text style={styles.nextStepBody}>{t("nextStepBody")}</Text></View><Icon name="chevron-right" size={21} color={colors.muted} /></View>
-          <View style={styles.actionRow}><ActionButton title={t("startAutofill")} icon="auto-awesome" onPress={() => router.push("/autofill")} compact /><ActionButton title={t("scanForm")} icon="document-scanner" onPress={() => router.push("/autofill")} secondary compact /></View>
+          <View style={styles.actionRow}><ActionButton title={t("startAutofill")} icon="auto-awesome" onPress={() => router.push("/autofill" as any)} compact /><ActionButton title={t("scanForm")} icon="document-scanner" onPress={() => router.push("/autofill" as any)} secondary compact /></View>
           <View style={{ marginTop: 10 }}>
             <ActionButton
               title={langCode === "mr" ? "विमा दावा करा" : langCode === "hi" ? "बीमा दावा करें" : "Claim Insurance"}
@@ -164,8 +164,8 @@ export default function HomeScreen() {
         </AnimatedEntrance>
 
         <AnimatedEntrance delay={300}>
-          <SectionTitle title={t("recommended")} action={t("seeSchemes")} onAction={() => router.push("/schemes")} />
-          <View style={styles.schemesStack}>{matchedSchemes.map((scheme) => <SchemeCard key={scheme.id} scheme={scheme} onPress={() => router.push(`/scheme/${scheme.id}`)} compact />)}</View>
+          <SectionTitle title={t("recommended")} action={t("seeSchemes")} onAction={() => router.push("/schemes" as any)} />
+          <View style={styles.schemesStack}>{matchedSchemes.map((scheme) => <SchemeCard key={scheme.id} scheme={scheme} onPress={() => router.push(`/scheme/${scheme.id}` as any)} compact />)}</View>
         </AnimatedEntrance>
       </ScrollView>
 

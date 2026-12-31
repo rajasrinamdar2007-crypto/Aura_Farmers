@@ -78,9 +78,9 @@ async function supabaseRpc<T>(fn: string, body: Record<string, unknown>): Promis
 }
 
 async function embedQuery(text: string): Promise<number[] | null> {
-  const apiKey = process.env.GEMINI_API_KEY || process.env.GEMINI_API_KEY_LLM;
+  const apiKey = process.env.GEMINI_API_KEY || process.env.GEMINI_API_KEY_LLM || process.env.GEMINI_API_KEY2;
   if (!apiKey) return null;
-  const model = process.env.GEMINI_EMBEDDING_MODEL || "text-embedding-004";
+  const model = process.env.GEMINI_EMBEDDING_MODEL || "gemini-embedding-001";
   try {
     const res = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/${model}:embedContent?key=${apiKey}`,
@@ -130,7 +130,38 @@ async function searchKbChunks(query: string, cropId: string | null): Promise<Chu
       : rows;
     return (filtered.length > 0 ? filtered : rows).slice(0, 5);
   } catch {
-    return [];
+    try {
+      const rawRows = await supabaseGet<Array<{
+        chunk_id: string;
+        source_title?: string;
+        crops?: string[];
+        issues?: string[];
+        page_numbers?: number[];
+        text_en?: string;
+        text_original?: string;
+      }>>("kb_chunks?select=chunk_id,source_title,crops,issues,page_numbers,text_en,text_original&limit=160");
+      const terms = query.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length >= 3);
+      const scored = rawRows.map((row) => {
+        const txt = `${row.text_en ?? ""} ${row.text_original ?? ""} ${(row.crops ?? []).join(" ")} ${(row.issues ?? []).join(" ")}`.toLowerCase();
+        let score = 0;
+        if (cropId && (row.crops ?? []).some((c) => cropReferenceMatches(c, cropId))) score += 10;
+        for (const t of terms) {
+          if (txt.includes(t)) score += 2;
+        }
+        return {
+          score,
+          match: {
+            id: row.chunk_id,
+            content: (row.text_en || row.text_original || "").trim(),
+            metadata: { source_title: row.source_title ?? "Knowledge Base", pages: row.page_numbers ?? [], crop_id: row.crops?.[0] ?? null },
+          } as ChunkMatch,
+        };
+      }).filter((x) => x.score > 0 && x.match.content.length > 15);
+      scored.sort((a, b) => b.score - a.score);
+      return scored.slice(0, 5).map((x) => x.match);
+    } catch {
+      return [];
+    }
   }
 }
 
@@ -231,7 +262,7 @@ async function callGeminiAdvisor(
   chunks: ChunkMatch[],
   hints: Record<string, string>,
 ): Promise<{ answerMarkdown: string; citations: Array<{ source_title: string; pages: number[] }>; safetyNote: string }> {
-  const apiKey = process.env.GEMINI_API_KEY || process.env.GEMINI_API_KEY_LLM;
+  const apiKey = process.env.GEMINI_API_KEY || process.env.GEMINI_API_KEY_LLM || process.env.GEMINI_API_KEY2;
   const langName = language === "mr" ? "Marathi" : language === "hi" ? "Hindi" : "English";
 
   const chunkCitations = chunks
@@ -281,7 +312,7 @@ async function callGeminiAdvisor(
           .slice(0, 3)
           .map(
             (iss) =>
-              `- ${iss.name_en} (${iss.type}, crops: ${iss.affected_crops.slice(0, 5).join(", ")}): bio=${iss.biological_and_mechanical_controls.slice(0, 2).join("; ") || "n/a"}; chem=${iss.chemical_controls
+              `- ${iss.name_en} (${iss.type}, foliar/crop disease affecting ${crop?.crop_name_en ?? iss.affected_crops.slice(0, 4).join(", ")}): cultural=${iss.cultural_preventive_measures.slice(0, 2).join("; ") || "n/a"}; bio=${iss.biological_and_mechanical_controls.slice(0, 2).join("; ") || "n/a"}; chem=${iss.chemical_controls
                 .slice(0, 3)
                 .map((c) => `${c.active_ingredient} ${c.dose || c.formulation_or_notes}`)
                 .join(", ") || "n/a"}`,
@@ -328,7 +359,7 @@ async function callGeminiAdvisor(
     `FARMER QUESTION: ${query}`,
   ].join("\n");
 
-  const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+  const model = process.env.GEMINI_MODEL || process.env.GEMINI_MODEL2 || "gemini-3.5-flash-lite";
   const res = await fetch(
     `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
     {
@@ -336,7 +367,7 @@ async function callGeminiAdvisor(
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: { temperature: 0.2, maxOutputTokens: 700 },
+        generationConfig: { temperature: 0.2, maxOutputTokens: 1400 },
       }),
     },
   );
@@ -365,9 +396,9 @@ async function callGeminiAdvisor(
     citations: mergedCitations,
     safetyNote:
       language === "mr"
-        ? "?????? ???????????? ????? ?????? ???????? ?????? ????? ??????? ???? ??????????? ????? ?????."
+        ? "कोणतीही फवारणी करण्यापूर्वी औषधाच्या लेबलवरील प्रमाण तपासा किंवा जवळच्या कृषी विज्ञान केंद्राचा सल्ला घ्या."
         : language === "hi"
-          ? "??????? ?? ???? ????? ?????? ???? ?? ?? ?? ?????? ?? ??????? ???? ??????? ?? ?????? ?????"
+          ? "किसी भी छिड़काव से पहले दवा के लेबल पर सही मात्रा जांचें या अपने नजदीकी कृषि विज्ञान केंद्र से सलाह लें।"
           : "Always verify chemical dosages on the product label or with your local Krishi Vigyan Kendra before spraying.",
   };
 }
@@ -535,11 +566,23 @@ export const kbRouter = router({
         const cropMatch = matchedCrop ? iss.affected_crops.includes(matchedCrop.crop_id) : false;
         const wantsControl =
           !!hints.diseaseOrPest ||
-          /pest|disease|insect|fungus|blight|wilt|mildew|spray|dose|chemical|fungicide|insecticide/.test(
+          /pest|disease|insect|fungus|blight|wilt|mildew|spot|spots|leaf|leaves|yellow|curl|rot|rust|dry|hole|damage|spray|dose|chemical|fungicide|insecticide|धब्ब|पत्त|डाग|रोग|किड|कीट|किडी|फवारणी|छिड़काव|पील|पिवळ|सड़|कुज|करपा|भुरी|बुरशी/.test(
             searchLower,
           );
         if (matchedCrop) return namedInQuery || namedInHints || (cropMatch && wantsControl);
         return namedInQuery || namedInHints;
+      });
+      const prefersDisease = /spot|spots|leaf|leaves|blight|rot|mildew|rust|yellow|wilt|fungus|धब्ब|डाग|रोग/.test(searchLower);
+      relevantIssues.sort((a, b) => {
+        const scoreIssue = (iss: IssueRow) => {
+          let sc = 0;
+          const nm = iss.name_en.toLowerCase();
+          if (searchLower.includes(nm)) sc += 20;
+          if (prefersDisease && iss.type === "disease") sc += 10;
+          if (prefersDisease && nm.includes("blight")) sc += 6;
+          return sc;
+        };
+        return scoreIssue(b) - scoreIssue(a);
       });
 
       const chunks = await searchKbChunks(searchQuery, matchedCrop?.crop_id ?? null);
@@ -560,9 +603,14 @@ export const kbRouter = router({
         input.region || hints.district || hints.location,
         matchedCrop?.regions?.[0],
       );
-      const answerWithHelpline = helpline
-        ? `${answerMarkdown}\n\nFor local guidance, contact ${helpline.kvkName} on ${helpline.number}. ${helpline.note}`
-        : answerMarkdown;
+      const helplineLine = helpline
+        ? input.language === "mr"
+          ? `स्थानिक मार्गदर्शनासाठी ${helpline.kvkName} (${helpline.number}) येथे संपर्क साधा.`
+          : input.language === "hi"
+            ? `स्थानीय मार्गदर्शन के लिए ${helpline.kvkName} (${helpline.number}) पर संपर्क करें।`
+            : `For local guidance, contact ${helpline.kvkName} on ${helpline.number}. ${helpline.note}`
+        : "";
+      const answerWithHelpline = helplineLine ? `${answerMarkdown}\n\n${helplineLine}` : answerMarkdown;
 
       return {
         cropId: matchedCrop?.crop_id ?? null,

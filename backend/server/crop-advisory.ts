@@ -2,7 +2,149 @@ import { z } from "zod";
 
 
 
-const cropRulesJson = { crops: {}, weather_rules: [] };
+const cropRulesJson = {
+  crops: {
+    onion: {
+      name: "Onion",
+      stages: [
+        { id: "sowing", label: "Transplanting / Nursery" },
+        { id: "vegetative", label: "Vegetative Growth" },
+        { id: "flowering", label: "Bulb Development" },
+        { id: "maturity", label: "Harvest & Curing" },
+      ],
+      rules: [
+        {
+          id: "onion_purple_blotch_humidity",
+          stages: ["vegetative", "flowering"],
+          when: { humidity_min: 75, tmax_min: 20 },
+          advice: {
+            category: "Disease Prevention",
+            priority: "high",
+            action: "Monitor onion foliage for Purple Blotch & Stemphylium blight",
+            message: "High humidity (>75%) and warm temperatures accelerate Purple Blotch on onion leaves. Ensure field drainage and inspect tips for water-soaked lesions.",
+            reason: "Relative humidity reaches >=75% in the 3-day forecast.",
+          },
+        },
+        {
+          id: "onion_harvest_rain",
+          stages: ["maturity"],
+          when: { rain_mm_min: 4 },
+          advice: {
+            category: "Harvest Protection",
+            priority: "high",
+            action: "Delay onion uprooting or cover harvested bulbs",
+            message: "Rain during bulb maturity/curing increases neck rot and storage losses. Harvest only during dry windows and keep bulbs under ventilated shade.",
+            reason: "Rain >=4mm forecast during maturity stage.",
+          },
+        },
+      ],
+    },
+    grape: {
+      name: "Grape",
+      stages: [
+        { id: "sowing", label: "Pruning" },
+        { id: "vegetative", label: "Shoot & Canopy Growth" },
+        { id: "flowering", label: "Flowering & Berry Set" },
+        { id: "maturity", label: "Ripening & Harvest" },
+      ],
+      rules: [
+        {
+          id: "grape_downy_mildew",
+          stages: ["vegetative", "flowering"],
+          when: { humidity_min: 72 },
+          advice: {
+            category: "Fungal Advisory",
+            priority: "high",
+            action: "Inspect grapevine leaves for Downy & Powdery Mildew",
+            message: "Morning humidity above 72% promotes downy mildew sporulation on tender shoots and bunches. Open canopy air-flow and follow KVK spray schedule.",
+            reason: "Forecast humidity >=72% in vineyard microclimate.",
+          },
+        },
+      ],
+    },
+    rice: {
+      name: "Rice",
+      stages: [
+        { id: "sowing", label: "Nursery / Transplanting" },
+        { id: "vegetative", label: "Tillering" },
+        { id: "flowering", label: "Panicle / Flowering" },
+        { id: "maturity", label: "Grain Filling / Harvest" },
+      ],
+      rules: [
+        {
+          id: "rice_dry_spell_irrigation",
+          stages: ["sowing", "vegetative", "flowering"],
+          when: { rain_mm_max_next3days: 3, tmax_min: 28 },
+          advice: {
+            category: "Irrigation",
+            priority: "medium",
+            action: "Maintain 2-5 cm standing water in paddy bunds",
+            message: "Low rainfall (<3mm over 3 days) with warm daytime highs can stress tillering or panicle initiation. Schedule shallow protective irrigation.",
+            reason: "Cumulative 3-day rain <=3mm and max temp >=28C.",
+          },
+        },
+      ],
+    },
+    cotton: {
+      name: "Cotton",
+      stages: [
+        { id: "sowing", label: "Sowing & Emergence" },
+        { id: "vegetative", label: "Vegetative & Squaring" },
+        { id: "flowering", label: "Flowering & Boll Formation" },
+        { id: "maturity", label: "Boll Opening & Picking" },
+      ],
+      rules: [
+        {
+          id: "cotton_sucking_pest_warm",
+          stages: ["vegetative", "flowering"],
+          when: { humidity_min: 65, tmax_min: 26 },
+          advice: {
+            category: "Pest Watch",
+            priority: "medium",
+            action: "Scout undersides of cotton leaves for aphids, jassids & whitefly",
+            message: "Warm humid spells encourage sucking pests. Install yellow sticky traps before considering chemical sprays.",
+            reason: "Humidity >=65% and max temp >=26C.",
+          },
+        },
+      ],
+    },
+  },
+  weather_rules: [
+    {
+      id: "general_heavy_rain_drainage",
+      when: { rain_mm_min: 15 },
+      advice: {
+        category: "Waterlogging Alert",
+        priority: "high",
+        action: "Clear field drainage channels and pause pesticide spraying",
+        message: "Moderate to heavy rain (>=15mm) can wash away foliar sprays and waterlog root zones. Postpone spraying until foliage dries.",
+        reason: "Daily rainfall >=15mm in forecast.",
+      },
+    },
+    {
+      id: "general_high_wind_no_spray",
+      when: { wind_kmph_min: 18 },
+      advice: {
+        category: "Spray Drift Warning",
+        priority: "medium",
+        action: "Avoid daytime spraying when winds exceed 18 km/h",
+        message: "Strong wind gusts cause uneven chemical drift and wasted spray. Spray early morning when winds are calm.",
+        reason: "Peak wind speed >=18 km/h forecast.",
+      },
+    },
+    {
+      id: "general_heat_moisture_stress",
+      when: { tmax_min: 35, rain_mm_max_next3days: 2 },
+      advice: {
+        category: "Heat & Moisture Stress",
+        priority: "medium",
+        action: "Irrigate during cool morning/evening hours and apply mulch",
+        message: "High temperatures (>=35C) with dry weather increase evapotranspiration. Avoid midday flood irrigation.",
+        reason: "Max temperature >=35C with dry 3-day outlook.",
+      },
+    },
+  ],
+};
 
 const geocodingResponseSchema = z.object({
   results: z.array(z.object({ name: z.string(), latitude: z.number(), longitude: z.number(), country_code: z.string(), admin1: z.string().nullish(), admin2: z.string().nullish() })).nullish(),
@@ -385,7 +527,7 @@ export function evaluateWeatherAdvisories(
 
     ? cropRuleSet.filter((rule) => rule.stages?.includes(stage))
 
-    : [];
+    : cropRuleSet;
 
   const rules = [...cropRules.weather_rules, ...stageRules];
 
@@ -434,7 +576,7 @@ export function evaluateWeatherAdvisories(
 export async function fetchWeatherAdvisory(input: WeatherAdvisoryInput) {
 
   const { latitude, longitude, isDefaultLocation } = await resolveWeatherCoordinates(input);
-  const cacheKey = `${latitude.toFixed(2)},${longitude.toFixed(2)}`;
+  const cacheKey = `${latitude.toFixed(2)},${longitude.toFixed(2)}:${input.crop}:${input.stage ?? "all"}`;
   const cachedEntry = weatherForecastCache.get(cacheKey);
   if (cachedEntry && Date.now() - cachedEntry.timestamp < WEATHER_CACHE_TTL_MS) {
     return { ...cachedEntry.data, isDefaultLocation, isStale: false, lastUpdated: cachedEntry.lastUpdated };
@@ -618,10 +760,10 @@ async function fetchFarmerLocationFromSupabase(farmerId?: number): Promise<{ dis
   const url = process.env.SUPABASE_URL?.replace(/\/$/, "");
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_KEY || process.env.SUPABASE_ANON_KEY;
   if (!url || !key) return {};
-  const filter = typeof farmerId === "number" ? `id=eq.&` : "";
+  const filter = typeof farmerId === "number" ? `id=eq.${farmerId}&` : "";
   try {
-    const res = await fetch(`/rest/v1/farmers?select=district,state&limit=1`, {
-      headers: { apikey: key, Authorization: `Bearer `, Accept: "application/json" },
+    const res = await fetch(`${url}/rest/v1/farmers?${filter}select=district,state&limit=1`, {
+      headers: { apikey: key, Authorization: `Bearer ${key}`, Accept: "application/json" },
     });
     if (!res.ok) return {};
     const rows = (await res.json()) as Array<{ district?: string | null; state?: string | null }>;

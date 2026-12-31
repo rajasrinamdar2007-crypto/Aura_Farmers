@@ -100,3 +100,7 @@ Thumbs.db
 
 # Webdev artifacts (checkpoint zips, migrations, etc.)
 .webdev/
+Keys_all.txt
+keys_all.txt
+.env.local
+.env.*.local

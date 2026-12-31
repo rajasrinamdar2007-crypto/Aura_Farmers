@@ -55,6 +55,10 @@ interface PhoenixMessage {
 }
 
 const CHANNEL_TOPIC = "realtime:aura_all_fields";
+let remoteDbSyncHook: ((table?: string) => Promise<void>) | null = null;
+export function setRemoteDbSyncHook(hook: ((table?: string) => Promise<void>) | null): void {
+  remoteDbSyncHook = hook;
+}
 const HEARTBEAT_MS = 25000;
 const MAX_BACKOFF_MS = 30000;
 
@@ -297,7 +301,13 @@ class SupabaseRealtimeBridge {
         const event = change ? mapPostgresChangeToEvent(change) : null;
         if (!event) return;
         this.lastEventAt = event.timestamp;
-        realtimeHub.publish(event);
+        if (remoteDbSyncHook) {
+          void remoteDbSyncHook(event.table).catch(() => {}).finally(() => {
+            realtimeHub.publish(event);
+          });
+        } else {
+          realtimeHub.publish(event);
+        }
       }
     };
 

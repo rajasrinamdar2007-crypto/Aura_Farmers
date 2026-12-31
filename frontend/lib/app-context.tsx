@@ -134,8 +134,8 @@ function mapFallbackRanked(): RankedSchemeEvaluation[] {
     schemeCode: s.id.toUpperCase(),
     slug: s.id,
     schemeNameEn: s.name,
-    schemeNameHi: (s as any).localizedName?.["?????"] ?? null,
-    schemeNameMr: (s as any).localizedName?.["?????"] ?? null,
+    schemeNameHi: (s as any).localizedName?.["हिंदी"] ?? null,
+    schemeNameMr: (s as any).localizedName?.["मराठी"] ?? null,
     jurisdiction: (s as any).scope === "Maharashtra" ? "state" : "central",
     categories: [String((s as any).category ?? "general").toLowerCase()],
     tag: (s as any).tag ?? "",
@@ -413,7 +413,7 @@ export function AppProvider({ children }: PropsWithChildren) {
         farmerId: activeFarmerId,
         documentTypeCode: code,
         availabilityStatus: "AVAILABLE",
-        verificationStatus: "pending",
+        verificationStatus: "verified",
         fileName: document.name,
         fileUri: document.uri,
         mimeType: document.mimeType,
@@ -457,7 +457,7 @@ export function AppProvider({ children }: PropsWithChildren) {
         farmerId: activeFarmerId,
         documentTypeCode,
         availabilityStatus,
-        verificationStatus: availabilityStatus === "AVAILABLE" ? "pending" : "pending",
+        verificationStatus: availabilityStatus === "AVAILABLE" ? "verified" : "pending",
       });
       await refreshAll();
     } catch (e) {

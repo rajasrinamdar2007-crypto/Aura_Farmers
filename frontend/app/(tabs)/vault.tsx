@@ -216,7 +216,7 @@ export default function VaultScreen() {
 
             title={t("vault")}
 
-            subtitle={`${farmerProfile.fullName} ┬╖ ${readyCount} / ${canonicalDocTypes.length || 17} ${t("ready")}`}
+            subtitle={`${farmerProfile.fullName} · ${readyCount} / ${canonicalDocTypes.length || 17} ${t("ready")}`}
 
             right={
 
@@ -388,7 +388,7 @@ export default function VaultScreen() {
 
                       <Text style={styles.attachChipText}>
 
-                        {busyCode === dt.code ? ui("OpeningΓÇª") : ui("Attach")}
+                        {busyCode === dt.code ? ui("Opening…") : ui("Attach")}
 
                       </Text>
 
@@ -440,7 +440,7 @@ export default function VaultScreen() {
 
                       {document.name}
 
-                      {document.size ? ` ┬╖ ${bytesLabel(document.size)}` : ""}
+                      {document.size ? ` · ${bytesLabel(document.size)}` : ""}
 
                     </Text>
 
@@ -524,7 +524,7 @@ export default function VaultScreen() {
 
               icon="edit"
 
-              onPress={() => router.push("/profile-editor")}
+              onPress={() => router.push("/profile-editor" as any)}
 
             />
 

@@ -247,13 +247,13 @@ export default function SchemeDetailScreen() {
             <ActionButton
               title={t("openPortal")}
               icon="open-in-new"
-              onPress={() => router.push({ pathname: "/portal/[id]", params: { id: item.slug } })}
+              onPress={() => router.push({ pathname: "/portal/[id]" as any, params: { id: item.slug } })}
             />
             <ActionButton
               title={t("guideForm")}
               icon="auto-awesome"
               secondary
-              onPress={() => router.push({ pathname: "/autofill", params: { scheme: item.slug } })}
+              onPress={() => router.push({ pathname: "/autofill" as any, params: { scheme: item.slug } })}
             />
           </View>
           <View style={styles.helpCard}>

@@ -82,6 +82,9 @@ export default function AdminDatabaseConsole() {
   const schemesQuery = trpc.schemes.list.useQuery(undefined, { refetchOnWindowFocus: true });
   const upsertFarmerMut = trpc.farmers.upsert.useMutation();
   const evaluateAllMut = trpc.eligibility.evaluateAll.useMutation();
+  const crawlAllMut = (trpc.schemes as any).crawlAll.useMutation();
+  const syncSupaMut = (trpc.database as any).syncFromSupabase.useMutation();
+  const [crawlSummary, setCrawlSummary] = useState<string | null>(null);
 
   const farmers = farmersQuery.data ?? [];
   const schemes = schemesQuery.data ?? [];
@@ -167,7 +170,7 @@ export default function AdminDatabaseConsole() {
                 <LanguageButton />
                 <Pressable
                   onPress={() => {
-                    void logoutRole().then(() => router.replace("/login"));
+                    void logoutRole().then(() => router.replace("/login" as any));
                   }}
                   style={styles.signOutBtn}
                 >
@@ -263,16 +266,65 @@ export default function AdminDatabaseConsole() {
           </View>
 
           {activeTab === "farmers" ? (
-            <ActionButton
-              title={evaluateAllMut.isPending ? ui("Re-evaluating…") : ui("Re-evaluate All Farmers Live")}
-              icon="calculate"
-              compact
-              secondary
-              onPress={() => {
-                evaluateAllMut.mutate(undefined, { onSuccess: () => void refreshAll() });
-              }}
-            />
-          ) : null}
+            <View style={{ flexDirection: "row", gap: 8 }}>
+              <View style={{ flex: 1 }}>
+                <ActionButton
+                  title={evaluateAllMut.isPending ? ui("Re-evaluating…") : ui("Re-evaluate All Farmers Live")}
+                  icon="calculate"
+                  compact
+                  secondary
+                  onPress={() => {
+                    evaluateAllMut.mutate(undefined, { onSuccess: () => void refreshAll() });
+                  }}
+                />
+              </View>
+              <ActionButton
+                title={syncSupaMut.isPending ? ui("Syncing…") : ui("Pull Supabase")}
+                icon="cloud-download"
+                compact
+                secondary
+                onPress={() => {
+                  syncSupaMut.mutate(undefined, { onSuccess: () => void refreshAll() });
+                }}
+              />
+            </View>
+          ) : (
+            <View style={{ gap: 8 }}>
+              <ActionButton
+                title={
+                  crawlAllMut.isPending
+                    ? ui("Crawling official portals…")
+                    : ui("Crawl, Verify & Enrich All Schemes")
+                }
+                icon="travel-explore"
+                compact
+                secondary
+                onPress={() => {
+                  setCrawlSummary(null);
+                  crawlAllMut.mutate(
+                    { useLlmEnrichment: true, updateDatabase: true },
+                    {
+                      onSuccess: (rep: any) => {
+                        setCrawlSummary(
+                          `Crawled ${rep.totalSchemes} schemes in ${Math.round(rep.durationMs / 1000)}s: ${rep.verifiedCount} verified, ${rep.jsOrAuthWallCount} reachable, ${rep.enrichedSchemeCount} enriched in DB.`,
+                        );
+                        void refreshAll();
+                      },
+                      onError: (err: any) => {
+                        setCrawlSummary(`Crawler error: ${err?.message || "Failed"}`);
+                      },
+                    },
+                  );
+                }}
+              />
+              {crawlSummary ? (
+                <View style={styles.syncNote}>
+                  <Icon name="verified" size={15} color={colors.leaf} />
+                  <Text style={styles.syncText}>{crawlSummary}</Text>
+                </View>
+              ) : null}
+            </View>
+          )}
         </AnimatedEntrance>
 
         {activeTab === "farmers" ? (
@@ -377,7 +429,7 @@ export default function AdminDatabaseConsole() {
                           title={ui("Open Scheme Detail")}
                           icon="open-in-new"
                           compact
-                          onPress={() => router.push(`/scheme/${s.slug}`)}
+                          onPress={() => router.push(`/scheme/${s.slug}` as any)}
                         />
                       </>
                     ) : null}

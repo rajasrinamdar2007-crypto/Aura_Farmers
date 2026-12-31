@@ -244,7 +244,7 @@ export default function AutofillScreen() {
 
     router.push({
 
-      pathname: "/portal/[id]",
+      pathname: "/portal/[id]" as any,
 
       params: {
 
@@ -464,7 +464,7 @@ export default function AutofillScreen() {
 
                 <Text style={styles.selectedSub}>
 
-                  {localizeSchemeTag(selected.tag, language)} ┬╖ {selected.documentReadinessPct}% {"docs ready"}
+                  {localizeSchemeTag(selected.tag, language)} · {selected.documentReadinessPct}% {"docs ready"}
 
                 </Text>
 
@@ -498,7 +498,7 @@ export default function AutofillScreen() {
 
                   <Text key={idx} style={styles.portalNoticeText}>
 
-                    ΓÇó {localizePortalInstruction(note, language)}
+                    • {localizePortalInstruction(note, language)}
 
                   </Text>
 
@@ -574,7 +574,7 @@ export default function AutofillScreen() {
 
                         {hasVal
 
-                          ? `${localizeAutofillValue(field.universalProfileField, field.maskedPreview, language)} ┬╖ ${Math.round(field.confidence * 100)}% (${localizeMappingSource(field.mappingSource, language)})`
+                          ? `${localizeAutofillValue(field.universalProfileField, field.maskedPreview, language)} · ${Math.round(field.confidence * 100)}% (${localizeMappingSource(field.mappingSource, language)})`
 
                           : "Missing from profile"}
 
@@ -602,7 +602,7 @@ export default function AutofillScreen() {
 
                   ? "Saving draft..."
 
-                  : `${"Approve fields"} (${approvedKeys.size}) ┬╖ ${t("openPortal")}`
+                  : `${"Approve fields"} (${approvedKeys.size}) · ${t("openPortal")}`
 
               }
 
@@ -646,7 +646,7 @@ export default function AutofillScreen() {
 
                     {app.confirmedFieldKeys.length} {"approved fields"}
 
-                    {app.referenceNumber ? ` ┬╖ ${"Reference"}: ${app.referenceNumber}` : ""}
+                    {app.referenceNumber ? ` · ${"Reference"}: ${app.referenceNumber}` : ""}
 
                   </Text>
 
@@ -698,7 +698,7 @@ export default function AutofillScreen() {
 
 
 
-        <Pressable onPress={() => router.push(`/scheme/${selected.slug}`)} style={styles.detailLink}>
+        <Pressable onPress={() => router.push(`/scheme/${selected.slug}` as any)} style={styles.detailLink}>
 
           <Text style={styles.detailLinkText}>{"Read scheme checklist"}</Text>
 

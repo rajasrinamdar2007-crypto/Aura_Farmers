@@ -1,4 +1,6 @@
 import "dotenv/config";
+import dotenv from "dotenv";
+dotenv.config({ path: ".env.local" });
 import express from "express";
 import { createServer } from "http";
 import { createExpressMiddleware } from "@trpc/server/adapters/express";
@@ -8,13 +10,16 @@ import { createContext } from "./context";
 import { createCorsMiddleware } from "./cors";
 import { dataStore } from "../dataStore";
 import { realtimeHub } from "../realtime";
-import { getSupabaseRealtimeStatus, startSupabaseRealtimeBridge } from "../supabaseRealtime";
+import { getSupabaseRealtimeStatus, setRemoteDbSyncHook, startSupabaseRealtimeBridge } from "../supabaseRealtime";
 
 async function startServer() {
   await dataStore.ensureInitialized().catch((err) => {
     console.warn("[DataStore] init failed, continuing with fallback where possible:", err);
   });
 
+  setRemoteDbSyncHook(async (table) => {
+    await dataStore.pullFromSupabaseRest(table ? [table] : undefined, true);
+  });
   startSupabaseRealtimeBridge();
 
   const app = express();

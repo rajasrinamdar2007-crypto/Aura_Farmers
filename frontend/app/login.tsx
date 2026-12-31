@@ -164,7 +164,7 @@ export default function RoleLoginAndRegisterScreen() {
 
       if (newId) {
 
-        router.replace("/(tabs)");
+        router.replace("/(tabs)" as any);
 
       } else {
 
@@ -200,7 +200,7 @@ export default function RoleLoginAndRegisterScreen() {
 
         await loginAsFarmer(directId);
 
-        router.replace("/(tabs)");
+        router.replace("/(tabs)" as any);
 
         return;
 
@@ -228,7 +228,7 @@ export default function RoleLoginAndRegisterScreen() {
 
       await loginAsFarmer(res.farmer.id);
 
-      router.replace("/(tabs)");
+      router.replace("/(tabs)" as any);
 
     } catch {
 
@@ -266,7 +266,7 @@ export default function RoleLoginAndRegisterScreen() {
 
       await loginAsAdmin();
 
-      router.replace("/(tabs)/database");
+      router.replace("/(tabs)/database" as any);
 
     } catch {
 
@@ -316,7 +316,7 @@ export default function RoleLoginAndRegisterScreen() {
 
               <View>
 
-                <Text style={styles.brandText}>{ui("FARMSAHAYAK ┬╖ SUPABASE LIVE")}</Text>
+                <Text style={styles.brandText}>{ui("FARMSAHAYAK · SUPABASE LIVE")}</Text>
 
                 <Text style={styles.brandSub}>{ui("Maharashtra & Central Scheme Portal")}</Text>
 
@@ -754,7 +754,7 @@ export default function RoleLoginAndRegisterScreen() {
 
                   <ActionButton
 
-                    title={busy ? ui("Registering in SupabaseΓÇª") : ui("Register & Check My Schemes")}
+                    title={busy ? ui("Registering in Supabase…") : ui("Register & Check My Schemes")}
 
                     icon="how-to-reg"
 
@@ -798,7 +798,7 @@ export default function RoleLoginAndRegisterScreen() {
 
                   <ActionButton
 
-                    title={busy ? ui("Signing inΓÇª") : ui("Sign In as Farmer")}
+                    title={busy ? ui("Signing in…") : ui("Sign In as Farmer")}
 
                     icon="login"
 
@@ -840,7 +840,7 @@ export default function RoleLoginAndRegisterScreen() {
 
                             <Text style={styles.quickFarmerMeta}>
 
-                              {f.farmerCode} ┬╖ {f.district} ┬╖ {f.crops.map((c) => c.cropName).join(", ")}
+                              {f.farmerCode} · {f.district} · {f.crops.map((c) => c.cropName).join(", ")}
 
                             </Text>
 
@@ -918,7 +918,7 @@ export default function RoleLoginAndRegisterScreen() {
 
               <ActionButton
 
-                title={busy ? ui("VerifyingΓÇª") : ui("Sign In as Admin")}
+                title={busy ? ui("Verifying…") : ui("Sign In as Admin")}
 
                 icon="admin-panel-settings"
 

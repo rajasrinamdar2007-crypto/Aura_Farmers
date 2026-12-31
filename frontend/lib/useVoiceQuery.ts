@@ -10,6 +10,7 @@ import { EncodingType, readAsStringAsync } from "expo-file-system/legacy";
 import { Platform } from "react-native";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { useApp } from "@/lib/app-context";
 import { trpc } from "@/lib/trpc";
 import type { VoiceAnalysisResult } from "@shared/voice";
 
@@ -167,8 +168,10 @@ export function useVoiceQuery(options?: { language?: "en" | "mr" | "hi" }) {
   const [advisor, setAdvisor] = useState<AdvisorAnswer | null>(null);
   const stoppingRef = useRef(false);
   const finalizeRef = useRef<(uri: string) => void>(() => {});
+  const { activeFarmerId, language: appLanguage } = useApp();
   const analyzeMutation = trpc.voice.analyze.useMutation();
   const advisorMutation = trpc.kb.askAdvisor.useMutation();
+  const schemeAssistantMutation = trpc.assistant.ask.useMutation();
   const language = options?.language ?? "en";
 
   const handleRecorderStatus = useCallback((recordingStatus: RecordingStatus) => {
@@ -199,20 +202,34 @@ export function useVoiceQuery(options?: { language?: "en" | "mr" | "hi" }) {
           const response = await analyzeMutation.mutateAsync(audio);
           setResult(response);
 
-          // For crop-advisory questions, fetch a grounded, crop-specific KB answer
-          // (only the relevant crop/tips) instead of returning generic/noisy output.
-          const isAdvisory = response.category === "CROP_ADVISORY" || response.category === "OTHER";
           const queryText = (response.englishTranslation || response.originalTranscription || "").trim();
-          if (isAdvisory && queryText.length >= 2) {
+          if (response.category === "FARMER_SCHEME" && queryText.length >= 2) {
+            try {
+              const schemeAns = await schemeAssistantMutation.mutateAsync({
+                farmerId: activeFarmerId,
+                query: queryText,
+                language: appLanguage,
+              });
+              setAdvisor({
+                cropId: null,
+                cropName: response.metadata.schemeName || "Scheme Eligibility",
+                answerMarkdown: schemeAns.answer,
+                relevantTips: [],
+                citations: (schemeAns.citedSchemes || []).map((cs) => ({
+                  source_title: `${cs.name} (${cs.eligibilityStatus} · ${Math.round(cs.rankScore)}%)`,
+                })),
+                safetyNote: "Eligibility shown is evaluated live against your farmer profile & document vault.",
+                helpline: null,
+              });
+            } catch {
+              // Keep classification visible on failure
+            }
+          } else if (queryText.length >= 2) {
             try {
               const ans = await advisorMutation.mutateAsync({
                 query: queryText,
                 language,
-                // Region from the farmer's own words lets the answer include
-                // the right Krishi Vigyan Kendra helpline.
                 region: response.metadata.district || response.metadata.location || undefined,
-                // Let the KB match intent + extracted metadata (crop, symptoms,
-                // growth stage, specific intent) and answer from that evidence.
                 metadata: response.metadata,
               });
               setAdvisor(ans);
@@ -228,7 +245,7 @@ export function useVoiceQuery(options?: { language?: "en" | "mr" | "hi" }) {
         }
       })();
     },
-    [advisorMutation, analyzeMutation, language],
+    [activeFarmerId, advisorMutation, analyzeMutation, appLanguage, language, schemeAssistantMutation],
   );
   useEffect(() => {
     finalizeRef.current = finalize;

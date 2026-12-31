@@ -68,7 +68,7 @@ export default function AdvisoryScreen() {
 
   const crops = cropsQuery.data ?? cachedCrops;
   const issues = issuesQuery.data ?? cachedIssues;
-  const langCode: "en" | "mr" | "hi" = language === "English" ? "en" : (String(language).includes("?") ? "hi" : "mr");
+  const langCode: "en" | "mr" | "hi" = language === "English" ? "en" : (language === "हिंदी" || String(language).includes("हिं") ? "hi" : "mr");
 
   const handleAsk = () => {
     const q = question.trim();

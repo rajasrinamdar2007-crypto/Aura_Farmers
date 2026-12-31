@@ -26,8 +26,8 @@ export default function WeatherAdvisoryScreen() {
     crop,
     stage,
     farmerId: typeof activeFarmerId === "number" ? activeFarmerId : undefined,
-    district: farmerProfile.district?.trim() || undefined,
-    state: farmerProfile.state?.trim() || undefined,
+    district: farmerProfile.district?.trim() || "Pune",
+    state: farmerProfile.state?.trim() || "Maharashtra",
   }, { staleTime: 10 * 60 * 1000, gcTime: 30 * 60 * 1000 });
 
   const data = query.data;
@@ -53,14 +53,14 @@ export default function WeatherAdvisoryScreen() {
           <>
             <SectionCard style={styles.card}>
               <Text style={styles.sectionTitle}>Current weather</Text>
-              <Text style={styles.temp}>{Math.round(data.current.temperatureC)}?C</Text>
-              <Text style={styles.muted}>{describeWeatherCode(data.current.weatherCode, language)} ? Humidity {(data.current.humidityPercent ?? 0)}% ? Wind {Math.round(data.current.windKmph)} km/h</Text>
+              <Text style={styles.temp}>{Math.round(data.current.temperatureC)}°C</Text>
+              <Text style={styles.muted}>{describeWeatherCode(data.current.weatherCode, language)} · Humidity {(data.current.humidityPercent ?? 0)}% · Wind {Math.round(data.current.windKmph)} km/h</Text>
               <Text style={styles.muted}>Location: {((data as any).location?.name ?? (data as any).requestedLocation?.district ?? farmerProfile.district)}{(data as any).location?.admin1 ? `, ${(data as any).location.admin1}` : ''}</Text>
             </SectionCard>
 
             <Text style={styles.sectionTitle}>Actions</Text>
             {data.advisories.length === 0 ? <SectionCard style={styles.card}><Text style={styles.muted}>No specific alert for this crop/stage right now.</Text></SectionCard> : null}
-            {data.advisories.map((item) => {
+            {data.advisories.map((item: any) => {
               const a = localizeWeatherAdvisory(item as any, language);
               return (
                 <SectionCard key={item.id} style={styles.card}>
@@ -73,10 +73,10 @@ export default function WeatherAdvisoryScreen() {
             })}
 
             <Text style={styles.sectionTitle}>Next 3 days</Text>
-            {data.forecast.map((day) => (
+            {data.forecast.map((day: any) => (
               <SectionCard key={day.date} style={styles.card}>
                 <Text style={styles.action}>{day.date}</Text>
-                <Text style={styles.muted}>{describeWeatherCode(day.weatherCode, language)} ? {Math.round(day.minTempC)}? / {Math.round(day.maxTempC)}?C ? Rain {day.rainMm}mm</Text>
+                <Text style={styles.muted}>{describeWeatherCode(day.weatherCode, language)} ? {Math.round(day.minTempC)}° / {Math.round(day.maxTempC)}°C · Rain {day.rainMm}mm</Text>
               </SectionCard>
             ))}
             <Text style={styles.disclaimer}>Forecast-based guidance only. Confirm with local agricultural guidance / IMD warnings.</Text>

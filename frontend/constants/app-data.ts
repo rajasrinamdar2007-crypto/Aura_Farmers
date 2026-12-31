@@ -416,3 +416,44 @@ export const tutorialSteps = [
   { eyebrow: "SCHEME MATCH", title: "Know what you can apply for", body: "Open any scheme to see why it may fit, what it offers, and which documents are still missing.", icon: "verified-user" as const, color: "#5FAF78" },
   { eyebrow: "LESS PAPERWORK", title: "Fill forms with confidence", body: "Use Autofill for official portals or Scan form at a center for field-by-field help in your language.", icon: "auto-awesome" as const, color: "#8A72C8" },
 ];
+
+export function rankedToSchemeCard(item: {
+  slug: string;
+  schemeCode: string;
+  schemeNameEn: string;
+  schemeNameHi: string | null;
+  schemeNameMr: string | null;
+  jurisdiction: "central" | "state";
+  categories: string[];
+  tag: string;
+  benefitDescriptionEn: string;
+  explanationEn: string;
+  primaryPortalUrl: string | null;
+  accent: string;
+  documentReadinessPct: number;
+  rankPosition: number;
+  documentChecklist: Array<{ nameEn: string }>;
+}): Scheme {
+  return {
+    id: item.slug,
+    name: item.schemeNameEn,
+    localizedName: {
+      English: item.schemeNameEn,
+      "हिंदी": item.schemeNameHi || item.schemeNameEn,
+      "मराठी": item.schemeNameMr || item.schemeNameEn,
+    },
+    scope: item.jurisdiction === "state" ? "Maharashtra" : "Central",
+    category: item.categories[0] || "income",
+    tag: `#${item.rankPosition} · ${item.tag}`,
+    benefit: item.benefitDescriptionEn,
+    eligibility: item.explanationEn,
+    documents: (item.documentChecklist || []).map((d) => d.nameEn),
+    url: item.primaryPortalUrl || "https://mahadbt.maharashtra.gov.in/",
+    routeNote: item.schemeCode,
+    helpLine: "18001801551",
+    helpLineNote: "Kisan Call Centre",
+    offlineForm: "CSC / MahaDBT",
+    ready: item.documentReadinessPct,
+    accent: item.accent || "#2F7654",
+  };
+}

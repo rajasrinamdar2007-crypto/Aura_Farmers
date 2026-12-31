@@ -20,9 +20,9 @@ function AppNavigation() {
   const { profileLoaded, hasTestLogin } = useApp();
   const pathname = usePathname();
   if (!profileLoaded) return <View style={{ flex:  1, alignItems: "center", justifyContent: "center", backgroundColor: "#FFFDF7" }}><ActivityIndicator color="#2F7654" /></View>;
-  if (!hasTestLogin && pathname !== "/login") return <Redirect href="/login" />;
+  if (!hasTestLogin && pathname !== "/login") return <Redirect href={"/login" as any} />;
   return <>
-    <Stack initialRouteName="login" screenOptions={{ headerShown: false }}>
+    <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="login" />
       <Stack.Screen name="(tabs)" />
       <Stack.Screen name="oauth/callback" />

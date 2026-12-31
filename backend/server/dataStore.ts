@@ -103,7 +103,7 @@ import {
 } from "./seed-data/schemesCatalog";
 
 import { ensureSupabaseSchema, getSupabaseDb } from "./supabaseDb";
-import { getSupabaseMirrorStatus, scheduleSupabaseMirrorSync, type LocalSnapshot } from "./supabaseMirror";
+import { getSupabaseMirrorStatus, isSupabaseMirrorEnabled, pullSnapshotFromSupabase, scheduleSupabaseMirrorSync, wasRecentlyMirroredLocally, type LocalSnapshot } from "./supabaseMirror";
 
 
 
@@ -201,7 +201,7 @@ export interface StoredFarmer extends FarmerRecordForEngine {
 
   farmerIdCode: string | null;
 
-  preferredLanguage: "English" | "añ¦añ+añéañªaÑÇ" | "añ«añ¦añ+añáaÑÇ";
+  preferredLanguage: "English" | "हिंदी" | "मराठी";
 
   profileCompletenessPct: number;
 
@@ -453,7 +453,9 @@ class FarmerSchemesDataStore {
 
             ? "MySQL"
 
-            : "Local JSON",
+            : isSupabaseMirrorEnabled() && !this.forceLocalOnly
+              ? "Supabase REST · Live Realtime"
+              : "Local JSON",
 
       supabaseMirror: getSupabaseMirrorStatus(),
 
@@ -564,7 +566,13 @@ class FarmerSchemesDataStore {
     this.storageMode = "local_json";
 
     this.loadOrSeedLocal();
-
+    if (!this.forceLocalOnly && isSupabaseMirrorEnabled()) {
+      try {
+        await this.pullFromSupabaseRest();
+      } catch (err) {
+        console.warn("[DataStore] Initial Supabase REST pull skipped:", err instanceof Error ? err.message : "");
+      }
+    }
     this.initialized = true;
 
   }
@@ -1945,7 +1953,7 @@ class FarmerSchemesDataStore {
 
 
 
-  async listSchemes(): Promise<StoredScheme[]> {
+  async listSchemes(q?: string, category?: string): Promise<StoredScheme[]> {
 
     await this.ensureInitialized();
 
@@ -1963,11 +1971,123 @@ class FarmerSchemesDataStore {
 
     }
 
-    return this.localDb!.schemes;
+    let list = this.localDb!.schemes;
+    if (category && category.trim()) {
+      const cLow = category.trim().toLowerCase();
+      list = list.filter((s) => s.categories.some((c) => c.toLowerCase() === cLow));
+    }
+    if (q && q.trim()) {
+      const qLow = q.trim().toLowerCase();
+      list = list.filter((s) => `${s.schemeCode} ${s.nameEn} ${s.nameHi ?? ""} ${s.nameMr ?? ""} ${s.summaryEn} ${s.tag}`.toLowerCase().includes(qLow));
+    }
+    return list;
 
   }
 
 
+
+
+  async pullFromSupabaseRest(onlyTables?: string[], skipIfEcho = false): Promise<void> {
+    if (this.forceLocalOnly || !isSupabaseMirrorEnabled() || !this.localDb) return;
+    if (skipIfEcho && wasRecentlyMirroredLocally()) return;
+
+    const remote = await pullSnapshotFromSupabase(onlyTables);
+    let updated = false;
+
+    const mergeById = <T extends { id: number }>(localRows: T[], incoming?: Record<string, unknown>[]): T[] => {
+      if (!incoming || incoming.length === 0) return localRows;
+      const byId = new Map<number, T>(localRows.map((r) => [r.id, r]));
+      for (const raw of incoming) {
+        const id = Number(raw.id);
+        if (!Number.isFinite(id)) continue;
+        const prev = byId.get(id) ?? ({} as T);
+        const cleaned: Record<string, unknown> = { ...prev };
+        for (const [k, v] of Object.entries(raw)) {
+          if (v !== undefined) cleaned[k] = v;
+        }
+        cleaned.id = id;
+        byId.set(id, cleaned as T);
+      }
+      updated = true;
+      return Array.from(byId.values()).sort((a, b) => a.id - b.id);
+    };
+
+    if (remote.categories) {
+      this.localDb.categories = mergeById(this.localDb.categories, remote.categories);
+      this.localDb.nextIds.categories = Math.max(this.localDb.nextIds.categories, ...this.localDb.categories.map((x) => x.id + 1), 1);
+    }
+    if (remote.documentTypes) {
+      this.localDb.documentTypes = mergeById(this.localDb.documentTypes, remote.documentTypes);
+      this.localDb.nextIds.documentTypes = Math.max(this.localDb.nextIds.documentTypes, ...this.localDb.documentTypes.map((x) => x.id + 1), 1);
+    }
+    if (remote.portals) {
+      this.localDb.portals = mergeById(this.localDb.portals, remote.portals);
+      this.localDb.nextIds.portals = Math.max(this.localDb.nextIds.portals, ...this.localDb.portals.map((x) => x.id + 1), 1);
+    }
+    if (remote.schemes) {
+      this.localDb.schemes = mergeById(this.localDb.schemes, remote.schemes);
+      this.localDb.nextIds.schemes = Math.max(this.localDb.nextIds.schemes, ...this.localDb.schemes.map((x) => x.id + 1), 1);
+    }
+    if (remote.farmers) {
+      this.localDb.farmers = mergeById(this.localDb.farmers, remote.farmers);
+      this.localDb.nextIds.farmers = Math.max(this.localDb.nextIds.farmers, ...this.localDb.farmers.map((x) => x.id + 1), 1);
+    }
+    if (remote.farmerDocuments) {
+      this.localDb.farmerDocuments = mergeById(this.localDb.farmerDocuments, remote.farmerDocuments);
+      this.localDb.nextIds.farmerDocuments = Math.max(this.localDb.nextIds.farmerDocuments, ...this.localDb.farmerDocuments.map((x) => x.id + 1), 1);
+    }
+    if (remote.applications) {
+      this.localDb.applications = mergeById(this.localDb.applications, remote.applications);
+      this.localDb.nextIds.applications = Math.max(this.localDb.nextIds.applications, ...this.localDb.applications.map((x) => x.id + 1), 1);
+    }
+
+    if (updated) {
+      fs.mkdirSync(path.dirname(this.dbFilePath), { recursive: true });
+      fs.writeFileSync(this.dbFilePath, JSON.stringify(this.localDb, null, 2), "utf-8");
+    }
+  }
+
+  async getSchemeBySlug(slug: string): Promise<StoredScheme | null> {
+    return this.getSchemeBySlugOrId(slug);
+  }
+
+  async loginByCodeOrMobile(identifier: string) {
+    const q = identifier.trim().toLowerCase();
+    const digits = q.replace(/\D/g, "");
+    const farmersList = await this.listFarmers();
+    const found = farmersList.find((f) => {
+      const mobDigits = (f.mobileNumber || "").replace(/\D/g, "");
+      return (
+        f.farmerCode.toLowerCase() === q ||
+        f.fullName.toLowerCase() === q ||
+        (digits.length >= 6 && mobDigits.endsWith(digits.slice(-10)))
+      );
+    });
+    if (!found) {
+      return { ok: false as const, farmer: null, message: "No matching farmer account found" };
+    }
+    return { ok: true as const, farmer: found, message: "Signed in" };
+  }
+
+  async listDocuments(farmerId: number): Promise<StoredFarmerDocument[]> {
+    const farmer = await this.getFarmer(farmerId);
+    return farmer.documents ?? [];
+  }
+
+  async getMatches(farmerId: number): Promise<RankedSchemeEvaluation[]> {
+    const evalRes = await this.evaluateFarmer(farmerId);
+    return evalRes.results;
+  }
+
+  async evaluateAllFarmers() {
+    const all = await this.listFarmers();
+    const summaries = [];
+    for (const f of all) {
+      const res = await this.evaluateFarmer(f.id);
+      summaries.push({ farmerId: f.id, farmerCode: f.farmerCode, fullName: f.fullName, summary: res.summary });
+    }
+    return summaries;
+  }
 
   async getSchemeBySlugOrId(identifier: string | number): Promise<StoredScheme | null> {
 
@@ -3194,6 +3314,13 @@ class FarmerSchemesDataStore {
     summaryEn: string;
 
     howToApply?: string | null;
+    eligibilitySummary?: string | null;
+    helpLine?: string;
+    helpLineNote?: string | null;
+    summaryHi?: string | null;
+    summaryMr?: string | null;
+    verificationStatus?: "verified" | "pending_verification" | "needs_review";
+    formInfo?: StoredScheme["formInfo"] & { crawlerAudit?: Record<string, unknown> };
 
     tag?: string;
 
@@ -3440,13 +3567,10 @@ class FarmerSchemesDataStore {
           const prev = this.localDb.schemes[idx];
 
           this.localDb.schemes[idx] = {
-
             ...prev,
-
             ...input,
-
+            formInfo: input.formInfo ? { ...prev.formInfo, ...input.formInfo } : prev.formInfo,
             updatedAt: now,
-
           };
 
           this.recomputeAllLocalMatches();
