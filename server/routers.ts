@@ -2,6 +2,7 @@ import { z } from "zod";
 import { dataStore } from "./dataStore";
 import { mapFormFieldsToFarmerProfile } from "./engines/autofill/fieldMapper";
 import { askFarmerAssistant } from "./engines/llm/assistant";
+import { extractSchemeFormFromDataUrl } from "./engines/ocr/extractor";
 import {
   isBhashiniConfigured,
   synthesizeWithBhashini,
@@ -323,6 +324,19 @@ export const appRouter = router({
         portals: allPortals,
       };
     }),
+  }),
+  ocr: router({
+    extractForm: publicProcedure
+      .input(
+        z.object({
+          dataUrl: z.string().min(1),
+          mimeType: z.string().default("image/jpeg"),
+          fileName: z.string().default("document.jpg"),
+        }),
+      )
+      .mutation(async ({ input }) => {
+        return extractSchemeFormFromDataUrl(input);
+      }),
   }),
 });
 

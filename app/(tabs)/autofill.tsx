@@ -34,18 +34,63 @@ import { trpc } from "@/lib/trpc";
 
 export default function AutofillScreen() {
   const { t, language, activeFarmerId, rankedSchemes, realtimeStatus, refreshAll } = useApp();
-  const params = useLocalSearchParams<{ scheme?: string }>();
+  const params = useLocalSearchParams<{ scheme?: string; ocrData?: string }>();
   const router = useRouter();
 
   const [selectedSlug, setSelectedSlug] = useState<string>(
     params.scheme || rankedSchemes[0]?.slug || "pm-kisan",
   );
+  const [customOcrForms, setCustomOcrForms] = useState<
+    {
+      slug: string;
+      name: string;
+      description: string;
+      fields: { label: string; value: string }[];
+      requiredDocuments: string[];
+    }[]
+  >([]);
   const [approvedKeys, setApprovedKeys] = useState<Set<string>>(new Set());
   const [toast, setToast] = useState<string | null>(null);
 
   useEffect(() => {
     if (params.scheme) setSelectedSlug(params.scheme);
   }, [params.scheme]);
+
+  useEffect(() => {
+    if (params.ocrData) {
+      try {
+        const parsed = JSON.parse(params.ocrData) as {
+          schemeName: string;
+          schemeDescription: string;
+          fields: { label: string; value: string }[];
+          requiredDocuments: string[];
+        };
+        const slug = `ocr-${parsed.schemeName.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+        setCustomOcrForms((prev) =>
+          prev.some((f) => f.slug === slug)
+            ? prev
+            : [
+                ...prev,
+                {
+                  slug,
+                  name: parsed.schemeName,
+                  description: parsed.schemeDescription,
+                  fields: parsed.fields,
+                  requiredDocuments: parsed.requiredDocuments,
+                },
+              ],
+        );
+        setSelectedSlug(slug);
+      } catch {
+        // Ignore malformed OCR payload
+      }
+    }
+  }, [params.ocrData]);
+
+  const activeOcrForm = useMemo(
+    () => customOcrForms.find((f) => f.slug === selectedSlug) ?? null,
+    [customOcrForms, selectedSlug],
+  );
 
   const selected = useMemo(
     () => rankedSchemes.find((s) => s.slug === selectedSlug) ?? rankedSchemes[0],
@@ -54,13 +99,17 @@ export default function AutofillScreen() {
 
   const bundleQuery = trpc.autofill.getBundle.useQuery(
     { farmerId: activeFarmerId, schemeIdOrSlug: selected?.slug || "pm-kisan" },
-    { enabled: Boolean(selected) },
+    { enabled: Boolean(selected) && !activeOcrForm },
   );
 
   const appsQuery = trpc.autofill.listApplications.useQuery({ farmerId: activeFarmerId });
   const saveDraftMut = trpc.autofill.saveDraft.useMutation();
 
   useEffect(() => {
+    if (activeOcrForm) {
+      setApprovedKeys(new Set(activeOcrForm.fields.map((_, idx) => `ocr_${idx}`)));
+      return;
+    }
     if (bundleQuery.data?.mappedFields) {
       setApprovedKeys(
         new Set(
@@ -85,9 +134,22 @@ export default function AutofillScreen() {
       : language === "मराठी"
         ? selected.schemeNameMr || selected.schemeNameEn
         : selected.schemeNameEn;
-  const displayName = localizeSchemeName(selectedSchemeName, language);
+  const displayName = activeOcrForm
+    ? activeOcrForm.name
+    : localizeSchemeName(selectedSchemeName, language);
 
-  const mappedFields = bundleQuery.data?.mappedFields ?? [];
+  const mappedFields = activeOcrForm
+    ? activeOcrForm.fields.map((f, idx) => ({
+        fieldKey: `ocr_${idx}`,
+        universalProfileField: f.label,
+        valueToFill: f.value || "—",
+        maskedPreview: f.value || "—",
+        confidence: 1,
+        mappingSource: "OCR",
+        isSensitive: false,
+        approved: true,
+      }))
+    : (bundleQuery.data?.mappedFields ?? []);
   const portal = bundleQuery.data?.portal;
 
   const toggleFieldApproval = (fieldKey: string) => {
@@ -178,6 +240,44 @@ export default function AutofillScreen() {
         <AnimatedEntrance delay={120}>
           <SectionTitle eyebrow={t("chooseScheme")} title={displayName} />
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.schemeRail}>
+            <Pressable
+              onPress={() =>
+                router.push({
+                  pathname: "/ocr",
+                  params: { scheme: selected.slug },
+                })
+              }
+              style={styles.schemeTile}
+            >
+              <View style={[styles.schemeTileIcon, { backgroundColor: colors.mist }]}>
+                <Icon name="document-scanner" size={21} color={colors.leaf} />
+              </View>
+              <Text style={styles.schemeTileText} numberOfLines={2}>
+                {localizeUiText("Scan Document (OCR)", language)}
+              </Text>
+            </Pressable>
+            {customOcrForms.map((ocrForm) => {
+              const active = selectedSlug === ocrForm.slug;
+              return (
+                <Pressable
+                  key={ocrForm.slug}
+                  onPress={() => setSelectedSlug(ocrForm.slug)}
+                  style={[styles.schemeTile, active && styles.schemeTileActive]}
+                >
+                  <View
+                    style={[
+                      styles.schemeTileIcon,
+                      { backgroundColor: active ? `${colors.leaf}33` : colors.mist },
+                    ]}
+                  >
+                    <Icon name="description" size={21} color={colors.leaf} />
+                  </View>
+                  <Text style={[styles.schemeTileText, active && styles.schemeTileTextActive]} numberOfLines={2}>
+                    {ocrForm.name}
+                  </Text>
+                </Pressable>
+              );
+            })}
             {rankedSchemes.map((scheme) => {
               const active = selected.slug === scheme.slug;
               const schemeName =
@@ -282,11 +382,15 @@ export default function AutofillScreen() {
                     />
                     <View style={{ flex: 1 }}>
                       <Text style={styles.mappingLabel}>
-                        {localizeCanonicalField(field.universalProfileField, language)}
+                        {field.mappingSource === "OCR"
+                          ? field.universalProfileField
+                          : localizeCanonicalField(field.universalProfileField, language)}
                       </Text>
                       <Text style={styles.mappingValue}>
                         {hasVal
-                          ? `${localizeAutofillValue(field.universalProfileField, field.maskedPreview, language)} · ${Math.round(field.confidence * 100)}% (${localizeMappingSource(field.mappingSource, language)})`
+                          ? field.mappingSource === "OCR"
+                            ? `${field.maskedPreview} · 100% (OCR)`
+                            : `${localizeAutofillValue(field.universalProfileField, field.maskedPreview, language)} · ${Math.round(field.confidence * 100)}% (${localizeMappingSource(field.mappingSource, language)})`
                           : t("missingProfile")}
                       </Text>
                     </View>

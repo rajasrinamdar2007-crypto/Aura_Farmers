@@ -93,7 +93,8 @@ export function createCorsMiddleware(
     }
     const loopbackOrigin = originHasLoopbackHostname(origin);
     const allowedLocalOrigin =
-      localApiRequest(req.hostname) && configuredLocalExpoWebOrigins().has(origin);
+      localApiRequest(req.hostname) &&
+      (loopbackOrigin || configuredLocalExpoWebOrigins().has(origin));
     const allowedConfiguredOrigin =
       !loopbackOrigin && allowedOrigins.has(origin);
     if (!allowedConfiguredOrigin && !allowedLocalOrigin) {
