@@ -84,7 +84,7 @@ function cleanModelText(text: string): string {
     .trim();
 }
 
-function configuredModels(): string[] {
+export function configuredModels(): string[] {
   const configured = process.env.GEMINI_MODEL?.trim();
   if (!configured) return [DEFAULT_GEMINI_MODEL, ...FALLBACK_GEMINI_MODELS];
   return [configured, ...FALLBACK_GEMINI_MODELS.filter((model) => model !== configured)];

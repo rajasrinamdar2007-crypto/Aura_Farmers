@@ -3,6 +3,7 @@ import { dataStore } from "./dataStore";
 import { mapFormFieldsToFarmerProfile } from "./engines/autofill/fieldMapper";
 import { crawlAllSchemes, crawlAndVerifyScheme } from "./engines/crawler/schemeCrawler";
 import { askFarmerAssistant } from "./engines/llm/assistant";
+import { extractSchemeFormFromDataUrl } from "./engines/ocr/extractor";
 import { getSessionCookieName, getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, router } from "./_core/trpc";
@@ -382,6 +383,18 @@ export const appRouter = router({
         },
       };
     }),
+  }),
+
+  ocr: router({
+    extractForm: publicProcedure
+      .input(
+        z.object({
+          dataUrl: z.string().min(1),
+          mimeType: z.string().default("image/jpeg"),
+          fileName: z.string().default("document.jpg"),
+        }),
+      )
+      .mutation(async ({ input }) => extractSchemeFormFromDataUrl(input)),
   }),
 
   health: router({

@@ -70,7 +70,7 @@ export default function AutofillScreen() {
 
   const { t, language, activeFarmerId, rankedSchemes, realtimeStatus, refreshAll } = useApp();
 
-  const params = useLocalSearchParams<{ scheme?: string }>();
+  const params = useLocalSearchParams<{ scheme?: string; ocrData?: string }>();
 
   const router = useRouter();
 
@@ -81,6 +81,15 @@ export default function AutofillScreen() {
     params.scheme || rankedSchemes[0]?.slug || "pm-kisan",
 
   );
+
+  const [ocrResults, setOcrResults] = useState<
+    {
+      schemeName: string;
+      schemeDescription: string;
+      fields: { label: string; value: string }[];
+      requiredDocuments: string[];
+    }[]
+  >([]);
 
   const [approvedKeys, setApprovedKeys] = useState<Set<string>>(new Set());
 
@@ -93,6 +102,41 @@ export default function AutofillScreen() {
     if (params.scheme) setSelectedSlug(params.scheme);
 
   }, [params.scheme]);
+
+
+
+  useEffect(() => {
+
+    if (params.ocrData) {
+
+      try {
+
+        const parsed = JSON.parse(params.ocrData) as {
+          schemeName: string;
+          schemeDescription: string;
+          fields: { label: string; value: string }[];
+          requiredDocuments: string[];
+        };
+
+        setOcrResults((prev) => [
+          ...prev,
+          {
+            schemeName: parsed.schemeName?.trim() || localizeUiText("Scanned Document", language),
+            schemeDescription: parsed.schemeDescription || "",
+            fields: Array.isArray(parsed.fields) ? parsed.fields : [],
+            requiredDocuments: Array.isArray(parsed.requiredDocuments) ? parsed.requiredDocuments : [],
+          },
+        ]);
+
+      } catch {
+
+        // Ignore malformed OCR payload
+
+      }
+
+    }
+
+  }, [params.ocrData, language]);
 
 
 
@@ -358,6 +402,22 @@ export default function AutofillScreen() {
 
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.schemeRail}>
 
+            <Pressable
+              onPress={() =>
+                router.push({
+                  pathname: "/ocr",
+                  params: { scheme: selected.slug },
+                })
+              }
+              style={styles.schemeTile}
+            >
+              <View style={[styles.schemeTileIcon, { backgroundColor: colors.mist }]}>
+                <Icon name="document-scanner" size={21} color={colors.leaf} />
+              </View>
+              <Text style={styles.schemeTileText} numberOfLines={2}>
+                {localizeUiText("Scan Document (OCR)", language)}
+              </Text>
+            </Pressable>
             {rankedSchemes.map((scheme) => {
 
               const active = selected.slug === scheme.slug;
@@ -464,7 +524,7 @@ export default function AutofillScreen() {
 
                 <Text style={styles.selectedSub}>
 
-                  {localizeSchemeTag(selected.tag, language)} · {selected.documentReadinessPct}% {"docs ready"}
+                  {`${localizeSchemeTag(selected.tag, language)} · ${selected.documentReadinessPct}% {"docs ready"}`}
 
                 </Text>
 
@@ -618,6 +678,76 @@ export default function AutofillScreen() {
 
 
 
+        {ocrResults.length > 0 ? (
+
+          <AnimatedEntrance delay={190}>
+
+            <SectionTitle
+              eyebrow={localizeUiText("Scan Document (OCR)", language)}
+              title={localizeUiText("OCR Result", language)}
+            />
+
+            <View style={{ gap: 12 }}>
+              {ocrResults.map((result, index) => (
+                <SectionCard key={`${result.schemeName}-${index}`}>
+                  <View style={styles.ocrHeader}>
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.selectedTitle}>
+                        {result.schemeName || localizeUiText("Scanned Document", language)}
+                      </Text>
+                      {result.schemeDescription ? (
+                        <Text style={styles.selectedSub}>{result.schemeDescription}</Text>
+                      ) : null}
+                    </View>
+                    <Pill tone="green">{"OCR"}</Pill>
+                  </View>
+
+                  <View style={styles.divider} />
+
+                  <Text style={styles.fieldLabel}>
+                    {localizeUiText("Extracted fields", language)} ({result.fields.length})
+                  </Text>
+
+                  <View style={styles.docList}>
+                    {result.fields.map((field, fieldIndex) => (
+                      <View key={`${field.label}-${fieldIndex}`} style={styles.ocrFieldRow}>
+                        <Icon name="description" size={16} color={colors.leaf} />
+                        <View style={{ flex: 1 }}>
+                          <Text style={styles.mappingLabel}>{field.label}</Text>
+                          <Text style={styles.mappingValue}>
+                            {field.value || localizeUiText("Blank on document", language)}
+                          </Text>
+                        </View>
+                      </View>
+                    ))}
+                  </View>
+
+                  {result.requiredDocuments.length > 0 ? (
+                    <>
+                      <View style={styles.divider} />
+                      <Text style={styles.fieldLabel}>
+                        {localizeUiText("Required documents", language)}
+                      </Text>
+                      <View style={styles.docList}>
+                        {result.requiredDocuments.map((doc, docIndex) => (
+                          <View key={`${doc}-${docIndex}`} style={styles.ocrFieldRow}>
+                            <Icon name="check-circle" size={16} color={colors.leaf} />
+                            <Text style={{ flex: 1, color: colors.ink, fontSize: 12 }}>{doc}</Text>
+                          </View>
+                        ))}
+                      </View>
+                    </>
+                  ) : null}
+                </SectionCard>
+              ))}
+            </View>
+
+          </AnimatedEntrance>
+
+        ) : null}
+
+
+
         {(appsQuery.data?.length ?? 0) > 0 ? (
 
           <AnimatedEntrance delay={210}>
@@ -682,7 +812,7 @@ export default function AutofillScreen() {
 
             <Pressable
 
-              onPress={() => notify("Offline guidance ready")}
+              onPress={() => router.push({ pathname: "/ocr", params: { scheme: selected.slug } })}
 
               style={styles.scanButton}
 
@@ -792,6 +922,8 @@ const styles = StyleSheet.create({
 
   divider: { height: 1, backgroundColor: colors.line, marginVertical: 15 },
 
+  ocrHeader: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 10 },
+  ocrFieldRow: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
   fieldLabel: { color: colors.ink, fontSize: 13, fontWeight: "900", marginBottom: 9 },
 
   docList: { gap: 10, marginBottom: 17 },
